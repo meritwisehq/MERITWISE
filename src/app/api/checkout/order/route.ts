@@ -2,7 +2,10 @@ import { z } from "zod";
 import { apiError, apiSuccess, AppError } from "@/lib/errors";
 import { getCourseBySlug } from "@/lib/data/catalogue-source";
 import { calculatePrice } from "@/lib/domain/pricing";
+import { createRazorpayClient } from "@/lib/razorpay";
 import { getCurrentUser } from "@/lib/supabase/server";
+
+const MIN_ORDER_PAISE = 100;
 
 const orderSchema = z.object({
   courseSlug: z.string().min(2).max(160),
@@ -15,13 +18,17 @@ export async function POST(request: Request) {
   try {
     const user = await getCurrentUser();
     if (!user) {
-      throw new AppError("UNAUTHORIZED", "Please sign in with Google before starting checkout.", 401);
+      throw new AppError("UNAUTHORIZED", "Please sign in before starting checkout.", 401);
     }
 
     const body = await request.json();
     const parsed = orderSchema.safeParse(body);
     if (!parsed.success) {
-      throw new AppError("VALIDATION_ERROR", "Please confirm your certificate name and accept the terms.", 400);
+      throw new AppError(
+        "VALIDATION_ERROR",
+        "Please confirm your certificate name and accept the terms.",
+        400
+      );
     }
 
     const course = await getCourseBySlug(parsed.data.courseSlug);
@@ -37,43 +44,70 @@ export async function POST(request: Request) {
       throw new AppError("VALIDATION_ERROR", pricing.error, 400);
     }
 
-    const keyId = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID?.trim();
-    const keySecret = process.env.RAZORPAY_KEY_SECRET?.trim();
-    if (!keyId || !keySecret) {
+    if (pricing.data.isComplimentary) {
+      return apiSuccess({
+        complimentary: true,
+        order_id: null,
+        amount: 0,
+        currency: "INR",
+        breakdown: pricing.data,
+      });
+    }
+
+    if (pricing.data.payableAmountPaise < MIN_ORDER_PAISE) {
+      throw new AppError(
+        "VALIDATION_ERROR",
+        `Minimum payable order amount is ${MIN_ORDER_PAISE} paise (₹1.00).`,
+        400
+      );
+    }
+
+    const rzp = createRazorpayClient();
+    if (!rzp) {
       throw new AppError(
         "INTEGRATION_UNCONFIGURED",
-        "Razorpay test credentials are not configured. No charge has been created and no access has been granted.",
+        "Online checkout is temporarily unavailable. No charge has been created.",
         503
       );
     }
 
-    // Create real Razorpay order server-side via official Orders API
     const receipt = `mw_${Date.now()}`;
-    const auth = Buffer.from(`${keyId}:${keySecret}`).toString("base64");
-    const rzpRes = await fetch("https://api.razorpay.com/v1/orders", {
-      method: "POST",
-      headers: {
-        Authorization: `Basic ${auth}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
+    let order: { id: string; amount: string | number; currency: string };
+    try {
+      order = await rzp.client.orders.create({
         amount: pricing.data.payableAmountPaise,
         currency: "INR",
         receipt,
-        notes: { course_slug: course.slug, user_id: user.id },
-      }),
-    });
-
-    if (!rzpRes.ok) {
-      throw new AppError("INTERNAL_ERROR", "Unable to create Razorpay order. Please retry shortly.", 502);
+        notes: {
+          course_slug: course.slug,
+          user_id: user.id,
+          certificate_name: parsed.data.certificateName,
+        },
+      });
+    } catch (err: unknown) {
+      const statusCode =
+        err && typeof err === "object" && "statusCode" in err
+          ? Number((err as { statusCode?: number }).statusCode)
+          : 500;
+      if (statusCode === 401) {
+        throw new AppError(
+          "UNAUTHORIZED",
+          "Payment gateway authentication failed.",
+          401
+        );
+      }
+      throw new AppError(
+        "INTERNAL_ERROR",
+        "Unable to create payment order right now. Please try again shortly.",
+        500
+      );
     }
 
-    const rzpOrder = (await rzpRes.json()) as { id: string; amount: number; currency: string };
     return apiSuccess({
-      razorpayKeyId: keyId,
-      razorpayOrderId: rzpOrder.id,
-      amountPaise: rzpOrder.amount,
-      currency: rzpOrder.currency,
+      key_id: rzp.keyId,
+      order_id: order.id,
+      amount: Number(order.amount),
+      currency: order.currency,
       breakdown: pricing.data,
     });
   } catch (err) {

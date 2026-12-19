@@ -1,10 +1,13 @@
 import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { getCourseBySlug } from "@/lib/data/catalogue-source";
 import { formatINR } from "@/lib/format";
 import { GlassSurface } from "@/components/glass/GlassSurface";
+import { RazorpayCheckoutButton } from "@/components/checkout/RazorpayCheckoutButton";
+import { getRazorpayPublicKeyId } from "@/lib/razorpay";
+import { getCurrentUser } from "@/lib/supabase/server";
 
 export default async function CheckoutPage({
   params,
@@ -14,6 +17,9 @@ export default async function CheckoutPage({
   const { course: slug } = await params;
   const course = await getCourseBySlug(slug);
   if (!course) notFound();
+
+  const user = await getCurrentUser();
+  const publicKeyId = getRazorpayPublicKeyId() || null;
 
   return (
     <div className="mx-auto max-w-[820px] px-5 sm:px-8 py-12 space-y-6">
@@ -34,12 +40,9 @@ export default async function CheckoutPage({
             Assessment &amp; Credential Summary
           </p>
           <h2 className="text-[22px] font-semibold text-[var(--mw-ink)]">{course.title}</h2>
-          <p className="text-[13.5px] text-[var(--mw-ink-muted)]">
-            Learning remains 100% free. This fee covers the formal assessment (
-            {course.assessment.questions} questions · {course.assessment.durationMinutes} min ·{" "}
-            {course.assessment.passPercent}% pass threshold · free retries after{" "}
-            {course.assessment.cooldownMinutes} min cooldown) and verified Certificate of Completion
-            upon passing.
+          <p className="text-[14px] text-[var(--mw-ink-muted)]">
+            Learning remains free. This optional fee covers the formal timed assessment and a
+            verifiable Certificate of Completion upon passing.
           </p>
         </div>
 
@@ -62,28 +65,13 @@ export default async function CheckoutPage({
           </div>
         </dl>
 
-        <div className="rounded-[14px] border border-[var(--mw-gold)]/40 bg-[var(--mw-gold-soft)] p-4 text-[13.5px] text-[var(--mw-ink)] flex items-start gap-2.5">
-          <ShieldCheck className="w-4 h-4 text-[var(--mw-deep-gold)] shrink-0 mt-0.5" />
-          <span>
-            Online checkout is temporarily unavailable right now. All course lessons remain free to
-            study, and you can return anytime to complete certification.
-          </span>
-        </div>
-
-        <div className="flex flex-wrap gap-3">
-          <Link
-            href={`/login?next=${encodeURIComponent(`/checkout/${course.slug}`)}`}
-            className="min-h-[48px] px-7 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] font-semibold text-[15px] inline-flex items-center justify-center"
-          >
-            Sign in to continue — {formatINR(course.certificationFeePaise)}
-          </Link>
-          <Link
-            href="/refund-policy"
-            className="min-h-[48px] px-5 rounded-full border border-[var(--mw-border-strong)] text-[14px] font-medium inline-flex items-center justify-center"
-          >
-            Refund policy
-          </Link>
-        </div>
+        <RazorpayCheckoutButton
+          courseSlug={course.slug}
+          courseTitle={course.title}
+          amountPaise={course.certificationFeePaise}
+          isSignedIn={Boolean(user)}
+          publicKeyId={publicKeyId}
+        />
       </GlassSurface>
     </div>
   );
