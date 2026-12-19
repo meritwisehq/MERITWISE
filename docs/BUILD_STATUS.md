@@ -1,45 +1,51 @@
-# MERITWISE — Build Status & Requirements Matrix
+# MERITWISE — Phase 2 Production Readiness & Requirements Audit
 
 Authoritative specification: [MERITWISE_Master_Prompt.md](./MERITWISE_Master_Prompt.md)
 Production domain: `https://meritwise.in` (`www.meritwise.in` permanent redirect to apex)
+GitHub Repository: `https://github.com/meritwisehq/MERITWISE` (`main`)
+Vercel Project: `meritwise` (`prj_GzKma4q3jit4KWPJQ0B4ezIFpNfx`, Node `22.x` LTS, Next.js)
+Supabase Project: `MERITWISE` (`isftyoqqweuyfwlfbges`, Postgres `17.12`, `eu-central-1`, **35/35 tables, RLS enabled**)
 
-## Environment & Provider Dependencies Status
+## Live Integration Status
 
-| Dependency | Local Status | Notes |
+| Integration | Status | Evidence / Blocker |
 |---|---|---|
-| Node.js | v22.22.2 | Vercel LTS compatible |
-| Git | Initialized (`main`) | Remote GitHub repo not yet connected in workspace |
-| Docker / Local Supabase | CLI `3.6.0` installed; Docker daemon unavailable in sandbox | Migrations, RLS, SQL functions, and seed written under `supabase/`; requires running Docker/Supabase project to execute `supabase db reset` |
-| Brand Assets | Verified & Processed | Original `logo-gold.webp`, `logo-reference.webp`, `favicon.ico` preserved; pixel-exact alpha-masked `logo-dark`, `logo-light`, and square icons generated in `public/brand/` |
-| Supabase Credentials | Missing (env template ready) | Configure `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, and Google OAuth in Supabase Console |
-| Cloudflare R2 Audio | Missing (adapter ready) | Configure `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_AUDIO_BUCKET` and CORS |
-| YouTube Data API | Missing (optional metadata helper) | IFrame API works without key; optional `YOUTUBE_DATA_API_KEY` for admin metadata fetch |
-| Razorpay Sandbox | Missing (adapter & webhook verifier ready) | Configure `NEXT_PUBLIC_RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` |
-| Resend Delivery | Missing (`MAIL_TRANSPORT=local` active) | Strict 2-event contract (`payment_captured`, `certificate_issued`); configure `RESEND_API_KEY`, `RESEND_FROM`, `RESEND_WEBHOOK_SECRET` |
+| GitHub (`meritwisehq/MERITWISE`) | **Connected & Pushed** | `main` pushed; CI workflow active (`.github/workflows/ci.yml`) |
+| Vercel (`meritwise`) | **Deployed (`READY`)** | `meritwise-alpha.vercel.app`; Node `22.x` LTS; public Supabase envs & `MAIL_TRANSPORT=local` configured; custom domain `meritwise.in` not yet attached |
+| Supabase Database & RLS | **Live & Hardened** | 3 migrations applied (`initial_schema`, `rls_and_functions`, `security_hardening`); 35/35 tables with RLS; `SUPABASE_SECRET_KEY` still required in `.env.local` & Vercel |
+| Google OAuth | **Blocked (Manual Console Setup)** | Needs Google OAuth client configured in Supabase Auth + redirect URLs (`localhost:3000/auth/callback`, `meritwise.in/auth/callback`) |
+| Cloudflare R2 Audio | **Adapter Ready / Unconfigured** | Key generator, MIME validator & dedicated HTML5 audio player (`±15s`, speed, clock) built; needs `R2_*` bucket/CORS credentials |
+| YouTube Unlisted Video | **Adapter Ready** | URL/ID parser, SSRF allowlist & dedicated video player built; shows honest unavailable state when media missing |
+| Google Drive Notes & Slides PDF | **Adapter Ready** | Separate independent PDF validators rejecting raw `.ppt`/`.pptx`/Google Slides; preview + open-original links |
+| Razorpay Orders & Webhooks | **Adapter Ready / Unconfigured** | Server-side order creation, HMAC-SHA256 callback & raw-body webhook verification built & unit-tested; needs `NEXT_PUBLIC_RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` |
+| Resend (Strict 2-Email Policy) | **Local Safe Transport** | Strictly `payment_captured` & `certificate_issued` allowlisted; XSS escaping, idempotency keys & replay dedup unit-tested; needs verified `meritwise.in` DNS + `RESEND_*` keys |
 
-## Completion Matrix
+## Master Prompt Section-by-Section Readiness Matrix
 
-Columns: **Implemented** | **Tested locally** | **Verified in provider sandbox** | **Verified in preview** | **Blocked / Remaining**
+Status legend: **Implemented** | **Partially implemented** | **Blocked (external)** | **Untested (live)**
 
-| # | Requirement (Master Prompt §) | Routes / Modules / Tables | Impl | Local Test | Sandbox | Preview | Blocked / Remaining |
-|---|---|---|---|---|---|---|---|
-| 1 | Repo, brand variants, env template (§01–04) | `public/brand/*`, `.env.example`, `scripts/check-env.mjs` | Done | Passed (`env:check`) | N/A | Pending | Connect private GitHub remote |
-| 2 | Liquid Glass design system (§04) | `src/components/glass/*`, `src/app/globals.css` | Done | Passed (build + browser QA desktop/mobile/light/dark) | N/A | Pending | — |
-| 3 | Database schema, RLS, SQL functions, seed (§15) | `supabase/migrations/*`, `supabase/seed.sql` | Done | SQL syntax reviewed | Pending | Pending | Running Docker daemon / live Supabase project |
-| 4 | Auth (Google OAuth, callback, session) (§02, §05) | `/login`, `/auth/callback`, `src/lib/supabase/*` | Done | Open-redirect test passed | Pending | Pending | Supabase Google OAuth client |
-| 5 | Public site & catalogue (§05) | `/`, `/courses`, `/courses/[category]`, `/course/[slug]`, info pages | Done | Passed (build + links) | N/A | Pending | Owner-approved live courses |
-| 6 | Lesson studio & media adapters (§07) | `/learn/[course]/[lesson]`, `src/lib/domain/media.ts` | Done | Passed (unit tests) | Pending | Pending | Owner-approved YouTube/R2/Drive media |
-| 7 | Live progress sync & golden calendar (§08) | `/api/progress/batch`, `/api/lessons/[id]/complete`, `ActivityGrid` | Done | Passed (9/9 unit tests incl. 52.5%, IST, leap day) | Pending | Pending | — |
-| 8 | Student workspace & history (§06) | `/dashboard`, `/my-learning`, `/history`, `/saved`, `/notes`, `/assessments`, `/certificates`, `/purchases`, `/notifications`, `/profile`, `/settings`, `/support`, `/u/[handle]` | Done | Passed (build) | N/A | Pending | — |
-| 9 | Pricing, Razorpay checkout & ledger (§09) | `/checkout/[course]`, `/api/checkout/*`, `/api/webhooks/razorpay` | Done | Passed (HMAC, coupons, ₹0 complimentary) | Pending | Pending | Razorpay test keys |
-| 10 | Assessments & scoring (§10) | `/assessments/[course]/instructions`, `src/lib/domain/assessments.ts` | Done | Passed (17/25 fail, 18/25 pass, key stripped) | N/A | Pending | Approved 100-question bank |
-| 11 | PDF Certificate, QR & Verification (§10) | `/api/credentials/sample-pdf`, `/verify`, `/verify/[code]`, `src/lib/domain/credentials.ts` | Done | Passed (valid A4 PDF + QR tests) | Pending | Pending | Approved signature & legal issuer details |
-| 12 | Strict 2-event mail outbox (§11) | `src/lib/domain/mail.ts`, `/api/webhooks/resend` | Done | Passed (2/1/0 mail count + replay ignore + XSS escape) | Pending | Pending | Resend verified domain |
-| 13 | Admin Operations Console (§12) | `/admin` (12 sidebar modules, live Import Validator, 10-role RBAC matrix) | Done | Passed (supplied `course.draft.json` & `questions.private.json`) | N/A | Pending | Owner `super_admin` ID bootstrap |
-| 14 | Real Analytics Suite (§13) | `/admin/analytics` (10 subviews, dynamic ECharts), `docs/METRICS.md` | Done | Passed (zero-vs-unavailable honesty) | N/A | Pending | Live SQL rollups & optional GSC/Bing |
-| 15 | Legal Centre (19 routes) & Help (38 Q&As) (§14) | `/legal`, 19 canonical policy routes, `/help`, `/faq` | Done | Passed (build) | N/A | Pending | Qualified legal review & operator details |
-| 16 | SEO, JSON-LD, sitemap, robots (§14) | `src/app/sitemap.ts`, `src/app/robots.ts`, `next.config.ts` | Done | Passed (noindex on `/verify/[code]`) | N/A | Pending | — |
-| 17 | Automated tests, CI, docs (§16) | `tests/unit/*`, `.github/workflows/ci.yml`, `docs/*`, `README.md` | Done | 26/26 Vitest passed, ESLint 0 errors, TS 0 errors, browser QA passed | N/A | Pending | Live Playwright E2E + provider sandbox testing |
+| § | Area | Status | Notes / Remaining Action |
+|---|---|---|---|
+| §01 | Repo, Git, status tracking | **Implemented** | Pushed to private GitHub repo; rotate pasted PAT |
+| §02 | Fixed product decisions & `meritwise.in` origin | **Implemented** | Apex redirect, `INR`/paise, `IST`, free learning, 2-email contract enforced |
+| §03 | Engineering contract | **Implemented** | Next.js App Router, strict TS, Tailwind v4, Zod, dynamic ECharts, clean domain layer |
+| §04 | WWDC25 Liquid Glass & Brand Identity | **Implemented** | Multi-layer glass rim, pointer-tracked specular + caustic spill, SVG `#mw-liquid-refract`, exact logo & detached gold dot, reduced-motion/transparency fallbacks |
+| §05 | Public site & customer-first copy | **Implemented** | Phase 2 scrubbed all dev jargon from public pages; home redesigned with requested hero copy, student benefits & immediate course discovery |
+| §06 | Student workspace & history | **Partially implemented** | All 13 routes built with honest empty states & golden calendar; live DB reads/writes activate once `SUPABASE_SECRET_KEY` + Google OAuth are connected |
+| §07 | Lesson studio & media | **Implemented** | Proper `<h1>`, dedicated video/audio/reading interfaces (never substitutes reading for missing audio/video), real audio controls (`±15s`, speed), completion animation, local progress persistence |
+| §08 | Live progress engine & golden calendar | **Implemented** | Monotonic seek-rejection, interval union, 90% threshold, exact `52.5%`, IST midnight/leap-day streaks (9/9 unit tests passing) |
+| §09 | Pricing, Razorpay checkout & ledger | **Partially implemented** | Pricing/coupon/HMAC/webhook code & unit tests complete; customer-friendly unavailable checkout state active until Razorpay test keys configured |
+| §10 | Assessments & certificate redesign | **Implemented (UI/engine)** / **Blocked (bank)** | Unified editorial certificate with guilloché corners, embossed gold seal, signature area, `SAMPLE` watermark (no technical dims, no valid QR on samples); live exam bank pending owner-approved 100 questions |
+| §11 | Strict 2-email mail outbox | **Implemented** | Unit-tested 2/1/0 counts & replay dedup; live Resend delivery blocked until domain verification |
+| §12 | Admin Operations Console | **Partially implemented** | 12 modules, live diagnostics, JSON Import Dry-Run Validator, 10-role RBAC matrix; live CRUD & visual certificate drag-editor expand after owner `super_admin` bootstrap |
+| §13 | Analytics suite | **Partially implemented** | 10 subviews with dynamic ECharts & honest unavailable states; SQL rollup jobs & GSC/Bing connectors pending live data |
+| §14 | Legal Centre (19 drafts), Help (38 Q&As) & SEO | **Implemented** | Plain-English India-specific drafts cleanly marked awaiting legal review; `sitemap.xml`, `robots.txt`, JSON-LD |
+| §15 | Database schema, RLS & security | **Implemented** | Live Postgres 17 verified (35/35 RLS, security advisors checked) |
+| §16 | Automated testing & QA | **Implemented** | 26/26 Vitest tests, TS 0 errors, ESLint 0 errors, Next.js build 73/73 routes, desktop + mobile browser QA |
 
-## Next Exact Action
-Connect private GitHub remote, provision isolated dev Supabase / R2 / Razorpay test / Resend credentials in `.env.local` (never committed), execute `supabase db reset`, and verify live sandbox paths before setting up Vercel Preview.
+## Next Exact Actions for Production Launch
+1. Add server-only secrets (`SUPABASE_SECRET_KEY`, Razorpay test keys, R2, Resend, `CRON_SECRET`) to Vercel & `.env.local`.
+2. Configure Google OAuth inside Supabase and nominate the first `super_admin` in `public.staff_roles`.
+3. Attach `meritwise.in` and `www.meritwise.in` redirect in Vercel Domains.
+4. Create a **separate production Supabase project** before enabling real learner payments.
+5. Complete qualified Indian legal review of all 19 policy drafts and replace dev-fixture courses with owner-approved content & 100-question banks.

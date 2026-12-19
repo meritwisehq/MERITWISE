@@ -28,7 +28,11 @@ as $$
   );
 $$;
 
--- Enable RLS on ALL exposed public tables
+-- Enable RLS on ALL exposed public tables and private schema tables (defense in depth)
+alter table mw_private.webhook_inbox enable row level security;
+alter table mw_private.question_keys enable row level security;
+alter table mw_private.mail_outbox enable row level security;
+alter table mw_private.audit_events enable row level security;
 alter table public.profiles enable row level security;
 alter table public.staff_roles enable row level security;
 alter table public.user_consents enable row level security;
