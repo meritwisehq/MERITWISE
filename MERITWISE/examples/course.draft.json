@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1, "status": "draft", "externalId": "sample-web-01",
+  "title": "Accessible Web Interfaces", "slug": "accessible-web-interfaces",
+  "language": "en-IN", "level": "beginner", "category": "Web development",
+  "learningFeePaise": 0, "certificationFeePaise": 29900, "currency": "INR",
+  "assessment": {"questions":25,"passPercent":70,"durationMinutes":30,"cooldownMinutes":30},
+  "modules": [{"title":"Keyboard navigation","position":1,"lessons":[
+    {"externalId":"web-01a","position":1,"title":"Focus order","kind":"video","required":true,"youtubeUrl":null,"audioKey":null,"notesDrivePdf":null,"slidesDrivePdf":null,"topic":"focus"},
+    {"externalId":"web-01b","position":2,"title":"Review by ear","kind":"audio","required":false,"audioKey":null,"topic":"focus"}
+  ]}]
+}

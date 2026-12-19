@@ -1,0 +1,300 @@
+@import "tailwindcss";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+ * MERITWISE Design Tokens & WWDC25 Liquid Glass Material System
+ * Reference: Apple WWDC 2025 Session 219 — Meet Liquid Glass
+ * Brand Palette: obsidian #101011, graphite #252527, porcelain #F5F5F7,
+ *                ivory #F8F5EF, gold #BD9953, champagne #E8D5A3, deep-gold #927139
+ */
+
+@theme inline {
+  --color-obsidian: #101011;
+  --color-graphite: #252527;
+  --color-porcelain: #f5f5f7;
+  --color-ivory: #f8f5ef;
+  --color-gold: #bd9953;
+  --color-champagne: #e8d5a3;
+  --color-deep-gold: #927139;
+  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: var(--font-serif-editorial), "Georgia", "Times New Roman", serif;
+}
+
+:root {
+  color-scheme: light;
+  --mw-bg: #f8f5ef;
+  --mw-bg-alt: #f1ede4;
+  --mw-surface: #ffffff;
+  --mw-surface-muted: #f5f5f7;
+  --mw-ink: #101011;
+  --mw-ink-muted: #4a4a4e;
+  --mw-ink-subtle: #66666c;
+  --mw-border: rgba(16, 16, 17, 0.09);
+  --mw-border-strong: rgba(16, 16, 17, 0.16);
+
+  /* Brand accents */
+  --mw-gold: #bd9953;
+  --mw-champagne: #e8d5a3;
+  --mw-deep-gold: #927139;
+  --mw-gold-ink: #101011;
+  --mw-gold-soft: rgba(189, 153, 83, 0.14);
+
+  /* Liquid Glass — Regular Material (light canvas) */
+  --mw-glass-bg: rgba(255, 255, 255, 0.56);
+  --mw-glass-bg-elevated: rgba(255, 255, 255, 0.72);
+  --mw-glass-bg-clear: rgba(255, 255, 255, 0.24);
+  --mw-glass-border: rgba(255, 255, 255, 0.78);
+  --mw-glass-border-outer: rgba(16, 16, 17, 0.08);
+  --mw-glass-specular: rgba(255, 255, 255, 0.92);
+  --mw-glass-shadow:
+    0 12px 36px -8px rgba(16, 16, 17, 0.11),
+    0 2px 6px -1px rgba(16, 16, 17, 0.06),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.9),
+    inset 0 -0.5px 0 0 rgba(16, 16, 17, 0.05);
+  --mw-glass-blur: 26px;
+  --mw-glass-sat: 150%;
+
+  /* Golden calendar exact light scale (§08) */
+  --mw-streak-0: #ebebeb;
+  --mw-streak-1: #f6ebcb;
+  --mw-streak-2: #ebd495;
+  --mw-streak-3: #ddbb65;
+  --mw-streak-4: #c9a227;
+  --mw-streak-5: #987414;
+
+  /* Status tokens */
+  --mw-success: #166534;
+  --mw-success-bg: rgba(22, 101, 52, 0.1);
+  --mw-warning: #854d0e;
+  --mw-warning-bg: rgba(189, 153, 83, 0.16);
+  --mw-danger: #991b1b;
+  --mw-danger-bg: rgba(153, 27, 27, 0.1);
+  --mw-radius-panel: 26px;
+  --mw-radius-control: 14px;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --mw-bg: #101011;
+  --mw-bg-alt: #171719;
+  --mw-surface: #1b1b1e;
+  --mw-surface-muted: #252527;
+  --mw-ink: #f8f5ef;
+  --mw-ink-muted: #c8c5be;
+  --mw-ink-subtle: #96948e;
+  --mw-border: rgba(248, 245, 239, 0.1);
+  --mw-border-strong: rgba(248, 245, 239, 0.18);
+
+  --mw-gold-soft: rgba(189, 153, 83, 0.18);
+
+  /* Liquid Glass — Regular Material (dark canvas) */
+  --mw-glass-bg: rgba(37, 37, 39, 0.64);
+  --mw-glass-bg-elevated: rgba(44, 44, 47, 0.78);
+  --mw-glass-bg-clear: rgba(24, 24, 26, 0.34);
+  --mw-glass-border: rgba(255, 255, 255, 0.18);
+  --mw-glass-border-outer: rgba(0, 0, 0, 0.45);
+  --mw-glass-specular: rgba(232, 213, 163, 0.24);
+  --mw-glass-shadow:
+    0 18px 44px -10px rgba(0, 0, 0, 0.55),
+    0 2px 8px -1px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.18),
+    inset 0 -0.5px 0 0 rgba(255, 255, 255, 0.05);
+
+  /* Golden calendar exact dark scale (§08) */
+  --mw-streak-0: #252525;
+  --mw-streak-1: #493d22;
+  --mw-streak-2: #786029;
+  --mw-streak-3: #ad8936;
+  --mw-streak-4: #d4af37;
+  --mw-streak-5: #f5d77b;
+
+  --mw-success: #4ade80;
+  --mw-success-bg: rgba(74, 222, 128, 0.12);
+  --mw-warning: #e8d5a3;
+  --mw-warning-bg: rgba(189, 153, 83, 0.2);
+  --mw-danger: #f87171;
+  --mw-danger-bg: rgba(248, 113, 113, 0.14);
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--mw-bg);
+  color: var(--mw-ink);
+  overflow-x: clip;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--mw-bg);
+  color: var(--mw-ink);
+  min-height: 100svh;
+  overflow-x: clip;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Warm quiet ambient canvas backdrop (never purple SaaS gradients) */
+.mw-canvas-ambient {
+  background:
+    radial-gradient(60% 48% at 78% 12%, rgba(232, 213, 163, 0.28) 0%, transparent 72%),
+    radial-gradient(45% 42% at 14% 28%, rgba(189, 153, 83, 0.12) 0%, transparent 70%),
+    radial-gradient(50% 45% at 52% 95%, rgba(232, 213, 163, 0.18) 0%, transparent 75%),
+    var(--mw-bg);
+}
+
+:root[data-theme="dark"] .mw-canvas-ambient {
+  background:
+    radial-gradient(55% 46% at 80% 10%, rgba(189, 153, 83, 0.14) 0%, transparent 70%),
+    radial-gradient(45% 40% at 16% 30%, rgba(146, 113, 57, 0.1) 0%, transparent 72%),
+    radial-gradient(50% 45% at 50% 96%, rgba(189, 153, 83, 0.08) 0%, transparent 75%),
+    var(--mw-bg);
+}
+
+/* WWDC25 Liquid Glass regular floating material (layered so Tailwind fixed/sticky utilities win) */
+@layer components {
+  .mw-glass {
+    position: relative;
+    background: var(--mw-glass-bg);
+    -webkit-backdrop-filter: blur(var(--mw-glass-blur)) saturate(var(--mw-glass-sat));
+    backdrop-filter: blur(var(--mw-glass-blur)) saturate(var(--mw-glass-sat));
+    border: 1px solid var(--mw-glass-border);
+    box-shadow: var(--mw-glass-shadow), 0 0 0 0.5px var(--mw-glass-border-outer);
+    transition:
+      background-color 220ms ease,
+      border-color 220ms ease,
+      box-shadow 260ms ease,
+      transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+.mw-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    360px circle at var(--mw-mx, 50%) var(--mw-my, 0%),
+    var(--mw-glass-specular),
+    transparent 62%
+  );
+  opacity: var(--mw-spot-opacity, 0.32);
+  transition: opacity 280ms ease;
+}
+
+.mw-glass-elevated {
+  background: var(--mw-glass-bg-elevated);
+}
+
+.mw-glass-clear {
+  background: var(--mw-glass-bg-clear);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+
+/* Opaque calm reading surfaces (video, PDF, questions, dense tables) */
+.mw-surface {
+  background: var(--mw-surface);
+  border: 1px solid var(--mw-border);
+  box-shadow: 0 2px 10px -4px rgba(16, 16, 17, 0.06);
+}
+
+/* Directional golden specular sheen for progress tracks & seals */
+.mw-gold-fill {
+  background: linear-gradient(90deg, #e8d5a3 0%, #d4b06a 45%, #bd9953 75%, #927139 100%);
+}
+
+/* Tabular numerals for metrics, clocks, INR pricing */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Focus visible rings meeting WCAG 2.2 AA */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--mw-gold);
+  outline-offset: 2px;
+}
+
+/* Subtle press tactile scale */
+.mw-press:active {
+  transform: scale(0.98);
+}
+
+/* Reduced transparency / high contrast fallback */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .mw-glass,
+  .mw-glass-elevated,
+  .mw-glass-clear {
+    background: var(--mw-surface) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    border-color: var(--mw-border-strong) !important;
+  }
+  .mw-glass::before {
+    display: none;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Clean print stylesheet for certificates & legal documents */
+@media print {
+  header,
+  nav,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}
+
+/* Skip link */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: var(--mw-ink);
+  color: var(--mw-bg);
+  font-weight: 600;
+  transition: top 150ms ease;
+}
+.skip-link:focus {
+  top: 12px;
+}
+
+/* Brand logo dark/light toggle bound to data-theme */
+.dark-hidden {
+  display: block;
+}
+.dark-shown {
+  display: none;
+}
+:root[data-theme="dark"] .dark-hidden {
+  display: none;
+}
+:root[data-theme="dark"] .dark-shown {
+  display: block;
+}
+
+/* Editorial serif utility */
+.font-editorial {
+  font-family: var(--font-serif);
+  letter-spacing: -0.02em;
+}

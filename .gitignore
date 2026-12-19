@@ -1,0 +1,38 @@
+# Dependencies
+node_modules
+.pnp
+.pnp.js
+
+# Next.js
+.next/
+out/
+build/
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+.env.production
+.env.preview
+
+# Logs & Debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+
+# Testing & Coverage
+coverage/
+playwright-report/
+test-results/
+
+# OS & Editors
+.DS_Store
+*.pem
+*.tsbuildinfo
+next-env.d.ts
+
+# Supabase local temp
+supabase/.branches
+supabase/.temp

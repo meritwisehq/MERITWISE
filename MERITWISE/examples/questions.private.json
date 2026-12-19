@@ -1,0 +1,3 @@
+{"schemaVersion":1,"courseExternalId":"sample-web-01","questions":[
+{"externalId":"sample-q1","topic":"focus","difficulty":"beginner","lessonExternalId":"web-01a","prompt":"Which key normally moves focus to the next interactive element on a web page?","choices":[{"id":"a","text":"Escape"},{"id":"b","text":"Tab"},{"id":"c","text":"Caps Lock"},{"id":"d","text":"Home"}],"correctId":"b","explanation":"Tab advances keyboard focus in the normal navigation order."}
+]}
