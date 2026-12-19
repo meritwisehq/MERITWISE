@@ -233,9 +233,9 @@ export default async function CourseDetailPage({
                   {formatINR(course.certificationFeePaise)}
                 </span>
               </div>
-              <p className="text-[12px] text-[var(--mw-ink-subtle)] pt-1">
-                Unlisted videos and link-shared PDFs are never behind a paywall. Fee applies solely
-                to the optional assessment & verification ledger.
+              <p className="text-[12.5px] text-[var(--mw-ink-subtle)] pt-1">
+                All course lessons and resources remain free. The optional fee applies only if you
+                choose to take the formal certification assessment.
               </p>
             </div>
 

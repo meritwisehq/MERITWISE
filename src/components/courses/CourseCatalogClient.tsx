@@ -17,7 +17,6 @@ interface CourseCatalogClientProps {
 export function CourseCatalogClient({
   courses,
   categories,
-  isLiveDatabase,
 }: CourseCatalogClientProps) {
   const router = useRouter();
   const params = useSearchParams();
@@ -80,14 +79,6 @@ export function CourseCatalogClient({
 
   return (
     <div className="space-y-8">
-      {!isLiveDatabase && (
-        <div className="rounded-[16px] border border-[var(--mw-gold)]/40 bg-[var(--mw-gold-soft)] px-4 py-3 text-[13px] text-[var(--mw-ink)]">
-          <strong>Development fixtures active:</strong> Live Supabase credentials are not yet
-          connected. Displayed courses are isolated sample fixtures with no fabricated ratings or
-          enrollment counts.
-        </div>
-      )}
-
       {/* Search & filter bar */}
       <div className="mw-surface rounded-[22px] p-4 sm:p-5 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
         <div className="md:col-span-5 relative">

@@ -86,7 +86,7 @@ export default function ProfilePage() {
           </button>
           {savedNotice && (
             <span className="text-[13px] text-[var(--mw-success)]" role="status">
-              Preferences captured locally. Sign in with Supabase configured to persist to server.
+              Profile preferences saved for this session. Sign in to sync them across devices.
             </span>
           )}
         </div>

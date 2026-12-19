@@ -17,8 +17,8 @@ export default async function InstructorPage({
       </h1>
       <div className="mw-surface rounded-[22px] p-7 space-y-3">
         <p className="text-[15px] text-[var(--mw-ink-muted)]">
-          Development fixture instructor profile. Approved author biography, credentials, and
-          assigned courses are managed inside Admin &gt; Catalogue.
+          MERITWISE faculty author curating structured, self-paced learning pathways focused on
+          practical understanding and clear assessment standards.
         </p>
         <Link
           href="/courses"

@@ -2,19 +2,28 @@ import React from "react";
 import { InfoPage } from "@/components/layout/InfoPage";
 
 export const metadata = {
-  title: "Platform Security Practices",
-  description: "Defense-in-depth across database isolation, private storage, signed webhooks, and strict headers.",
+  title: "Security",
+  description: "How MERITWISE safeguards accounts, assessments, payments, and issued certificates.",
   alternates: { canonical: "/security" },
 };
 
 export default function Page() {
   return (
     <InfoPage
-      eyebrow={"Security"}
-      title={"Platform Security Practices"}
-      lead={"Defense-in-depth across database isolation, private storage, signed webhooks, and strict headers."}
-      sections={[{"heading":"Database & Secret Isolation","body":"PostgreSQL Row Level Security (RLS) protects every exposed table. Answer keys, mail outbox, webhook inbox, and audit events live in a private schema inaccessible to client keys."},{"heading":"Content Security Policy & Cookies","body":"Strict CSP allowlists YouTube, Google Drive, Razorpay, and Cloudflare R2. Secret keys are never bundled into frontend code or committed to Git."}]}
-      cta={{"label":"Report a concern","href":"/support?category=privacy"}}
+      eyebrow="Security"
+      title="Platform Security"
+      lead="Your learning history, assessments, and certificates are protected by modern security controls at every layer."
+      sections={[
+        {
+          heading: "Protected accounts & private records",
+          body: "Passwordless Google sign-in eliminates credential reuse risks. Private notes, study progress, payment receipts, and issued certificates remain accessible strictly to you.",
+        },
+        {
+          heading: "Fair assessment integrity",
+          body: "Exam timers, scoring, and payment confirmations are verified securely so every issued certificate reflects genuine achievement.",
+        },
+      ]}
+      cta={{ label: "Report a security concern", href: "/support?category=privacy" }}
     />
   );
 }

@@ -63,7 +63,7 @@ export function SiteFooter() {
   }
 
   return (
-    <footer className="mt-20 border-t border-[var(--mw-border)] bg-[var(--mw-bg-alt)]/70 pb-24 md:pb-12 no-print">
+    <footer className="mt-20 border-t border-[var(--mw-border)] bg-[var(--mw-bg-alt)]/70 mw-dock-safe-bottom no-print">
       <div className="mx-auto max-w-[1360px] px-5 sm:px-8 py-14">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
           <div className="md:col-span-4 space-y-4">
@@ -71,11 +71,11 @@ export function SiteFooter() {
               <BrandMark variant="auto" size="md" showWordmark />
             </Link>
             <p className="text-[14px] leading-relaxed text-[var(--mw-ink-muted)] max-w-xs">
-              Learn freely. Earn your merit. Self-paced courses for learners in India with an
-              optional verified assessment and permanent certificate ledger.
+              Learn freely. Earn your merit. Thoughtfully curated self-paced courses with optional
+              verified certification for learners across India.
             </p>
             <p className="text-[12px] text-[var(--mw-ink-subtle)]">
-              Locale: en-IN · Currency: INR · Time zone: Asia/Kolkata (IST)
+              India · INR · Indian Standard Time
             </p>
           </div>
 
@@ -103,7 +103,7 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-12 pt-6 border-t border-[var(--mw-border)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-[12px] text-[var(--mw-ink-subtle)]">
-          <p>© {new Date().getFullYear()} MERITWISE (meritwise.in). All legal drafts awaiting final operator approval before commercial launch.</p>
+          <p>© {new Date().getFullYear()} MERITWISE. All rights reserved.</p>
           <div className="flex items-center gap-4">
             <Link href="/cookie-policy" className="hover:text-[var(--mw-ink)]">
               Cookies

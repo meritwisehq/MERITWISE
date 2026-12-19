@@ -26,11 +26,11 @@ export default async function DashboardPage() {
         <GlassSurface className="p-6 flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1 max-w-xl">
             <h2 className="text-[17px] font-semibold text-[var(--mw-ink)]">
-              First-time workspace
+              Welcome to your learning workspace
             </h2>
             <p className="text-[14px] text-[var(--mw-ink-muted)]">
-              All lessons are free without signing in. Sign in with Google when you are ready to
-              record completions, build your golden streak, and unlock optional certification.
+              All lessons are free to explore anytime. Sign in with Google to save your progress
+              across devices, build your golden streak, and access optional certification.
             </p>
           </div>
           <Link

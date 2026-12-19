@@ -3,18 +3,31 @@ import { InfoPage } from "@/components/layout/InfoPage";
 
 export const metadata = {
   title: "How MERITWISE works",
-  description: "Self-paced learning is always free. Completion, optional payment, assessment pass, and credential issuance are separate permanent events.",
+  description: "Learn at your own pace for free, track steady progress, and earn an optional verified Certificate of Completion.",
   alternates: { canonical: "/how-it-works" },
 };
 
 export default function Page() {
   return (
     <InfoPage
-      eyebrow={"Platform Model"}
-      title={"How MERITWISE works"}
-      lead={"Self-paced learning is always free. Completion, optional payment, assessment pass, and credential issuance are separate permanent events."}
-      sections={[{"heading":"1. Browse & learn freely","body":"Open any published course without paying or creating an account. Watch YouTube Unlisted lessons, listen to licensed R2 audio, and view Google Drive PDF notes and exported slide PDFs."},{"heading":"2. Track verified progress","body":"Sign in with Google to synchronize disjoint playback intervals across devices, preserve 90% completion verification, and track your IST golden streak calendar."},{"heading":"3. Optional assessment & certificate","body":"Only pay the published INR assessment fee if you want formal certification. Pass at ≥70% (default) to generate a permanent A4 vector PDF certificate with QR verification at https://meritwise.in/verify/{code}."}]}
-      cta={{"label":"Explore free courses","href":"/courses"}}
+      eyebrow="How It Works"
+      title="How MERITWISE works"
+      lead="Explore curated courses completely free. Choose formal assessment and certification only when you are ready."
+      sections={[
+        {
+          heading: "1. Learn freely at your pace",
+          body: "Open any published course without paying or creating an account. Study video lessons, audio briefings, reading notes, and slide decks whenever it suits your schedule.",
+        },
+        {
+          heading: "2. Track your steady progress",
+          body: "Sign in anytime to synchronize your progress across devices, save bookmarks and private notes, and build your golden learning streak.",
+        },
+        {
+          heading: "3. Earn a verifiable credential",
+          body: "When ready, complete the optional formal assessment. Passing unlocks a permanent Certificate of Completion with instant QR verification for employers and institutions.",
+        },
+      ]}
+      cta={{ label: "Explore courses", href: "/courses" }}
     />
   );
 }

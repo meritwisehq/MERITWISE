@@ -6,21 +6,19 @@ import { ArrowRight, Search } from "lucide-react";
 import { AdaptiveSheet } from "@/components/glass/AdaptiveSheet";
 
 const COMMAND_ITEMS = [
-  { label: "Explore free courses", group: "Public", href: "/courses" },
-  { label: "How MERITWISE works", group: "Public", href: "/how-it-works" },
-  { label: "Sample certificate preview", group: "Public", href: "/sample-certificate" },
-  { label: "Verify a certificate", group: "Public", href: "/verify" },
-  { label: "Certification pricing & terms", group: "Public", href: "/pricing" },
-  { label: "Student dashboard", group: "Student", href: "/dashboard" },
-  { label: "My learning & resume", group: "Student", href: "/my-learning" },
-  { label: "Certificate wallet", group: "Student", href: "/certificates" },
-  { label: "Permanent learning history", group: "Student", href: "/history" },
-  { label: "Purchases & receipts", group: "Student", href: "/purchases" },
-  { label: "Assessments", group: "Student", href: "/assessments" },
-  { label: "Help centre & 36+ Q&As", group: "Support", href: "/help" },
-  { label: "Legal centre", group: "Legal", href: "/legal" },
-  { label: "Admin operations console", group: "Operations", href: "/admin" },
-  { label: "Analytics suite", group: "Operations", href: "/admin/analytics" },
+  { label: "Explore courses", group: "Learn", href: "/courses" },
+  { label: "How MERITWISE works", group: "Learn", href: "/how-it-works" },
+  { label: "Sample certificate", group: "Credentials", href: "/sample-certificate" },
+  { label: "Verify a certificate", group: "Credentials", href: "/verify" },
+  { label: "Certification fees", group: "Learn", href: "/pricing" },
+  { label: "My dashboard", group: "Account", href: "/dashboard" },
+  { label: "My learning", group: "Account", href: "/my-learning" },
+  { label: "Certificate wallet", group: "Account", href: "/certificates" },
+  { label: "Learning history", group: "Account", href: "/history" },
+  { label: "Purchases & receipts", group: "Account", href: "/purchases" },
+  { label: "Assessments", group: "Account", href: "/assessments" },
+  { label: "Help centre", group: "Support", href: "/help" },
+  { label: "Legal & policies", group: "Policies", href: "/legal" },
 ] as const;
 
 export function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {

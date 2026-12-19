@@ -8,7 +8,7 @@ export default function CertificatesWalletPage() {
   return (
     <StudentShell
       title="Certificate wallet"
-      subtitle="Search, preview, download vector PDF/PNG files, or share your verified Certificates of Completion."
+      subtitle="Preview, download, and share your verified Certificates of Completion."
     >
       <div className="mw-surface rounded-[22px] p-10 text-center space-y-3">
         <h2 className="text-[18px] font-semibold text-[var(--mw-ink)]">

@@ -62,12 +62,11 @@ export default async function CheckoutPage({
           </div>
         </dl>
 
-        <div className="rounded-[14px] border border-[var(--mw-gold)]/45 bg-[var(--mw-gold-soft)] p-4 text-[13px] text-[var(--mw-ink)] flex items-start gap-2.5">
+        <div className="rounded-[14px] border border-[var(--mw-gold)]/40 bg-[var(--mw-gold-soft)] p-4 text-[13.5px] text-[var(--mw-ink)] flex items-start gap-2.5">
           <ShieldCheck className="w-4 h-4 text-[var(--mw-deep-gold)] shrink-0 mt-0.5" />
           <span>
-            Payment gateway integration requires live Razorpay test credentials in{" "}
-            <code>.env.local</code>. Checkout never simulates payment success or unlocks assessment
-            access from the browser.
+            Online checkout is temporarily unavailable right now. All course lessons remain free to
+            study, and you can return anytime to complete certification.
           </span>
         </div>
 

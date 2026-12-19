@@ -51,8 +51,7 @@ export default function VerifyIndexPage() {
       </GlassSurface>
 
       <div className="text-center text-[13px] text-[var(--mw-ink-subtle)] space-y-1">
-        <p>Individual verification results return minimal consented fields only — never email, phone, or exam scores.</p>
-        <p>No browseable directory exists. Verification pages are excluded from search indexing (noindex).</p>
+        <p>Verification displays only essential credential details while keeping private contact and score information hidden.</p>
       </div>
     </div>
   );

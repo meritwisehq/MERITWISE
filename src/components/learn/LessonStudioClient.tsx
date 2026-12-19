@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -14,13 +14,15 @@ import {
   Headphones,
   List,
   PlayCircle,
+  RotateCcw,
+  RotateCw,
 } from "lucide-react";
 import type { CourseDTO, LessonDTO } from "@/lib/data/catalogue-source";
 import { AdaptiveSheet } from "@/components/glass/AdaptiveSheet";
 import { MorphTabs } from "@/components/glass/MorphTabs";
 import { ProgressTrack } from "@/components/glass/ProgressTrack";
 import { computeCourseProgress } from "@/lib/domain/progress";
-import { formatDuration } from "@/lib/format";
+import { formatClock, formatDuration } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 interface LessonStudioClientProps {
@@ -38,7 +40,9 @@ export function LessonStudioClient({ course, currentLesson }: LessonStudioClient
   const nextLesson =
     currentIndex >= 0 && currentIndex < allLessons.length - 1 ? allLessons[currentIndex + 1] : null;
 
+  const storageKey = `mw-progress:${course.slug}`;
   const [completedIds, setCompletedIds] = useState<string[]>([]);
+  const [justCompleted, setJustCompleted] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [splitView, setSplitView] = useState(false);
@@ -48,6 +52,37 @@ export function LessonStudioClient({ course, currentLesson }: LessonStudioClient
   const [notes, setNotes] = useState<Array<{ id: string; text: string; at: string }>>([]);
   const [bookmarks, setBookmarks] = useState<Array<{ id: string; label: string }>>([]);
   const [courseCompleted, setCourseCompleted] = useState(false);
+
+  // Audio player state for real R2/HTML5 audio lessons
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const [audioRate, setAudioRate] = useState(1);
+  const [audioTime, setAudioTime] = useState(0);
+  const [audioDuration, setAudioDuration] = useState(currentLesson.durationSeconds);
+
+  // Restore saved progress on mount so progress persists across reloads
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(storageKey);
+      if (saved) {
+        const parsed = JSON.parse(saved) as { completedIds?: string[]; courseCompleted?: boolean };
+        if (Array.isArray(parsed.completedIds)) setCompletedIds(parsed.completedIds);
+        if (parsed.courseCompleted) setCourseCompleted(true);
+      }
+    } catch {
+      // Ignore storage read errors
+    }
+  }, [storageKey]);
+
+  const persistLocal = (nextIds: string[], nextCourseDone: boolean) => {
+    try {
+      localStorage.setItem(
+        storageKey,
+        JSON.stringify({ completedIds: nextIds, courseCompleted: nextCourseDone })
+      );
+    } catch {
+      // Ignore quota errors
+    }
+  };
 
   const isLessonComplete = completedIds.includes(currentLesson.id);
 
@@ -65,7 +100,11 @@ export function LessonStudioClient({ course, currentLesson }: LessonStudioClient
   const markComplete = async () => {
     if (isLessonComplete) return;
     setSaveState("saving");
-    setCompletedIds((prev) => [...prev, currentLesson.id]);
+    const nextIds = [...completedIds, currentLesson.id];
+    setCompletedIds(nextIds);
+    setJustCompleted(true);
+    setTimeout(() => setJustCompleted(false), 600);
+    persistLocal(nextIds, courseCompleted);
     try {
       const res = await fetch(`/api/lessons/${encodeURIComponent(currentLesson.id)}/complete`, {
         method: "POST",
@@ -78,9 +117,10 @@ export function LessonStudioClient({ course, currentLesson }: LessonStudioClient
     }
   };
 
-  const completeCourse = async () => {
+  const completeCourse = () => {
     if (!courseProgress.canCompleteCourse) return;
     setCourseCompleted(true);
+    persistLocal(completedIds, true);
   };
 
   const addNote = () => {
@@ -94,18 +134,33 @@ export function LessonStudioClient({ course, currentLesson }: LessonStudioClient
   };
 
   const addBookmark = () => {
+    const timeNote =
+      currentLesson.kind === "audio" && audioTime > 0 ? ` at ${formatClock(audioTime)}` : "";
     setBookmarks((prev) => [
-      { id: `${Date.now()}`, label: `${currentLesson.title} — saved bookmark` },
+      { id: `${Date.now()}`, label: `${currentLesson.title}${timeNote}` },
       ...prev,
     ]);
   };
 
+  const skipAudio = (delta: number) => {
+    if (!audioRef.current) return;
+    audioRef.current.currentTime = Math.max(
+      0,
+      Math.min(audioRef.current.duration || currentLesson.durationSeconds, audioRef.current.currentTime + delta)
+    );
+  };
+
+  const changeAudioRate = (rate: number) => {
+    setAudioRate(rate);
+    if (audioRef.current) audioRef.current.playbackRate = rate;
+  };
+
   const renderCurriculumList = () => (
     <div className="space-y-4">
-      <div className="p-4 rounded-[16px] bg-[var(--mw-surface-muted)]/60 border border-[var(--mw-border)]">
+      <div className="p-4 rounded-[18px] bg-[var(--mw-surface-muted)]/60 border border-[var(--mw-border)]">
         <ProgressTrack
           value={courseProgress.fraction}
-          label={`${courseProgress.completedCount} of ${courseProgress.requiredCount} required finished`}
+          label={`${courseProgress.completedCount} of ${courseProgress.requiredCount} required lessons complete`}
           showPercent
           size="sm"
         />
@@ -113,7 +168,7 @@ export function LessonStudioClient({ course, currentLesson }: LessonStudioClient
           <button
             type="button"
             onClick={completeCourse}
-            className="mt-3 w-full min-h-[42px] rounded-full mw-gold-fill text-[#101011] text-[13.5px] font-semibold"
+            className="mt-3 w-full min-h-[44px] rounded-full mw-gold-fill text-[#101011] text-[13.5px] font-semibold mw-press"
           >
             Complete course
           </button>
@@ -121,9 +176,9 @@ export function LessonStudioClient({ course, currentLesson }: LessonStudioClient
         {courseCompleted && (
           <Link
             href={`/checkout/${course.slug}`}
-            className="mt-3 w-full min-h-[42px] rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[13.5px] font-semibold flex items-center justify-center gap-1.5"
+            className="mt-3 w-full min-h-[44px] rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[13.5px] font-semibold flex items-center justify-center gap-1.5"
           >
-            Proceed to optional cert <ArrowRight className="w-3.5 h-3.5" />
+            Proceed to certification <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         )}
       </div>
@@ -133,9 +188,9 @@ export function LessonStudioClient({ course, currentLesson }: LessonStudioClient
         const done = req.filter((l) => completedIds.includes(l.id)).length;
         return (
           <div key={mod.id} className="space-y-1.5">
-            <div className="flex items-center justify-between px-2 text-[12px] font-semibold text-[var(--mw-ink-subtle)] uppercase tracking-wider">
+            <div className="flex items-center justify-between px-2 text-[11.5px] font-semibold text-[var(--mw-ink-subtle)] uppercase tracking-wider">
               <span className="truncate">
-                M{mod.position}. {mod.title}
+                Module {mod.position} · {mod.title}
               </span>
               <span className="tabular shrink-0 ml-2">
                 {req.length === 0 ? "Optional" : `${done}/${req.length}`}
@@ -184,75 +239,163 @@ export function LessonStudioClient({ course, currentLesson }: LessonStudioClient
   );
 
   const renderMediaArea = () => {
-    if (currentLesson.kind === "video" && currentLesson.youtubeVideoId) {
+    // 1. Video Lesson — Never silently substitute reading content for missing video
+    if (currentLesson.kind === "video") {
+      if (currentLesson.youtubeVideoId) {
+        return (
+          <div className="relative w-full aspect-video rounded-[20px] overflow-hidden bg-black border border-[var(--mw-border)]">
+            <iframe
+              src={`https://www.youtube.com/embed/${currentLesson.youtubeVideoId}?rel=0&modestbranding=1&enablejsapi=1`}
+              title={currentLesson.title}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+              className="w-full h-full border-0"
+            />
+          </div>
+        );
+      }
       return (
-        <div className="relative w-full aspect-video rounded-[20px] overflow-hidden bg-black border border-[var(--mw-border)]">
-          <iframe
-            src={`https://www.youtube.com/embed/${currentLesson.youtubeVideoId}?rel=0&modestbranding=1&enablejsapi=1`}
-            title={currentLesson.title}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowFullScreen
-            className="w-full h-full border-0"
-          />
+        <div className="mw-surface rounded-[22px] p-8 sm:p-10 text-center space-y-3">
+          <div className="w-12 h-12 rounded-2xl bg-[var(--mw-gold-soft)] flex items-center justify-center mx-auto">
+            <PlayCircle className="w-6 h-6 text-[var(--mw-deep-gold)]" />
+          </div>
+          <p className="text-[12px] uppercase tracking-[0.16em] font-semibold text-[var(--mw-deep-gold)]">
+            Video Lesson
+          </p>
+          <p className="text-[16px] font-semibold text-[var(--mw-ink)]">
+            This video is temporarily unavailable
+          </p>
+          <p className="text-[14px] text-[var(--mw-ink-muted)] max-w-md mx-auto">
+            We couldn&apos;t load the video stream right now. Please check back soon or report an
+            issue below.
+          </p>
         </div>
       );
     }
 
-    if (currentLesson.kind === "audio" && currentLesson.r2AudioKey) {
-      return (
-        <div className="mw-surface rounded-[20px] p-8 space-y-4">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-[var(--mw-gold-soft)] flex items-center justify-center">
-              <Headphones className="w-6 h-6 text-[var(--mw-deep-gold)]" />
+    // 2. Audio Lesson — Dedicated real audio player interface; NEVER silently substitutes reading
+    if (currentLesson.kind === "audio") {
+      if (currentLesson.r2AudioKey) {
+        return (
+          <div className="mw-surface rounded-[22px] p-6 sm:p-8 space-y-5">
+            <div className="flex items-center gap-3.5">
+              <div className="w-12 h-12 rounded-2xl bg-[var(--mw-gold-soft)] flex items-center justify-center shrink-0">
+                <Headphones className="w-6 h-6 text-[var(--mw-deep-gold)]" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[11.5px] uppercase tracking-[0.16em] text-[var(--mw-deep-gold)] font-semibold">
+                  Audio Lesson
+                </p>
+                <p className="text-[17px] font-semibold text-[var(--mw-ink)] truncate">
+                  {currentLesson.title}
+                </p>
+              </div>
             </div>
-            <div>
-              <p className="text-[12px] uppercase tracking-wider text-[var(--mw-deep-gold)] font-semibold">
-                Audio Lesson
-              </p>
-              <h2 className="text-[18px] font-semibold text-[var(--mw-ink)]">
-                {currentLesson.title}
-              </h2>
+
+            <audio
+              ref={audioRef}
+              controls
+              preload="metadata"
+              className="w-full"
+              onTimeUpdate={(e) => setAudioTime(e.currentTarget.currentTime)}
+              onLoadedMetadata={(e) => {
+                if (Number.isFinite(e.currentTarget.duration)) {
+                  setAudioDuration(e.currentTarget.duration);
+                }
+              }}
+            >
+              <source src={`/api/audio/${encodeURIComponent(currentLesson.r2AudioKey)}`} />
+              Your browser does not support audio playback.
+            </audio>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--mw-border)] text-[13px]">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => skipAudio(-15)}
+                  aria-label="Rewind 15 seconds"
+                  className="min-h-[38px] px-3 rounded-full border border-[var(--mw-border)] inline-flex items-center gap-1 hover:bg-[var(--mw-surface-muted)]"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" /> 15s
+                </button>
+                <button
+                  type="button"
+                  onClick={() => skipAudio(15)}
+                  aria-label="Forward 15 seconds"
+                  className="min-h-[38px] px-3 rounded-full border border-[var(--mw-border)] inline-flex items-center gap-1 hover:bg-[var(--mw-surface-muted)]"
+                >
+                  15s <RotateCw className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <div className="flex items-center gap-1.5 tabular text-[var(--mw-ink-muted)]">
+                <span>
+                  {formatClock(audioTime)} / {formatClock(audioDuration)}
+                </span>
+                <select
+                  aria-label="Playback speed"
+                  value={audioRate}
+                  onChange={(e) => changeAudioRate(Number(e.target.value))}
+                  className="ml-2 h-[34px] px-2 rounded-full border border-[var(--mw-border)] bg-[var(--mw-bg)] text-[12px]"
+                >
+                  {[0.75, 1, 1.25, 1.5, 2].map((r) => (
+                    <option key={r} value={r}>
+                      {r}×
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
           </div>
-          <audio controls className="w-full" preload="metadata">
-            <source src={`/api/audio/${encodeURIComponent(currentLesson.r2AudioKey)}`} />
-            Your browser does not support HTML5 audio playback.
-          </audio>
+        );
+      }
+
+      return (
+        <div className="mw-surface rounded-[22px] p-8 sm:p-10 text-center space-y-3">
+          <div className="w-12 h-12 rounded-2xl bg-[var(--mw-gold-soft)] flex items-center justify-center mx-auto">
+            <Headphones className="w-6 h-6 text-[var(--mw-deep-gold)]" />
+          </div>
+          <p className="text-[12px] uppercase tracking-[0.16em] font-semibold text-[var(--mw-deep-gold)]">
+            Audio Lesson
+          </p>
+          <p className="text-[16px] font-semibold text-[var(--mw-ink)]">
+            Audio player is temporarily unavailable
+          </p>
+          <p className="text-[14px] text-[var(--mw-ink-muted)] max-w-md mx-auto">
+            This audio lesson is being prepared for streaming. You can continue with the rest of
+            the course and return anytime.
+          </p>
         </div>
       );
     }
 
-    // Reading lesson or dev fixture with unattached media
+    // 3. Reading Lesson — Calm editorial typography with generous line height
     return (
-      <div className="mw-surface rounded-[22px] p-6 sm:p-10 space-y-5">
+      <article className="mw-surface rounded-[24px] p-6 sm:p-10 space-y-5">
         <div className="flex items-center justify-between gap-3 flex-wrap">
-          <span className="inline-flex items-center gap-1.5 text-[12px] uppercase tracking-[0.16em] font-semibold text-[var(--mw-deep-gold)]">
+          <span className="inline-flex items-center gap-1.5 text-[11.5px] uppercase tracking-[0.18em] font-semibold text-[var(--mw-deep-gold)]">
             <FileText className="w-4 h-4" />
-            {currentLesson.kind === "reading" ? "Reading Lesson" : "Media Pending Attachment"}
+            Reading Lesson
           </span>
-          <span className="text-[12px] text-[var(--mw-ink-subtle)] tabular">
-            Estimated time: {formatDuration(currentLesson.durationSeconds)}
+          <span className="text-[12.5px] text-[var(--mw-ink-subtle)] tabular">
+            {formatDuration(currentLesson.durationSeconds)} read
           </span>
         </div>
-        <h2 className="font-editorial text-[26px] sm:text-[34px] leading-snug text-[var(--mw-ink)]">
-          {currentLesson.title}
-        </h2>
-        <p className="text-[16px] leading-[1.75] text-[var(--mw-ink-muted)] max-w-[68ch]">
+        <p className="text-[16px] sm:text-[17px] leading-[1.78] text-[var(--mw-ink-muted)] max-w-[68ch]">
           {currentLesson.summary}
         </p>
         {currentLesson.transcript && (
-          <blockquote className="border-l-2 border-[var(--mw-gold)] pl-4 py-1 text-[15px] leading-[1.7] text-[var(--mw-ink)] max-w-[66ch]">
+          <blockquote className="border-l-2 border-[var(--mw-gold)] pl-5 py-1 text-[15.5px] leading-[1.72] text-[var(--mw-ink)] max-w-[66ch]">
             {currentLesson.transcript}
           </blockquote>
         )}
-      </div>
+      </article>
     );
   };
 
   return (
-    <div className="min-h-screen bg-[var(--mw-bg)]">
-      {/* Compact Lesson Studio top bar */}
-      <div className="sticky top-0 z-30 border-b border-[var(--mw-border)] bg-[var(--mw-bg)]/95 backdrop-blur-md px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+    <div className="min-h-screen bg-[var(--mw-bg)] pb-12">
+      {/* Compact Lesson Studio header */}
+      <div className="sticky top-0 z-30 border-b border-[var(--mw-border)] bg-[var(--mw-bg)]/92 backdrop-blur-lg px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <Link
             href={`/course/${course.slug}`}
@@ -261,12 +404,9 @@ export function LessonStudioClient({ course, currentLesson }: LessonStudioClient
           >
             <ArrowLeft className="w-4 h-4" />
           </Link>
-          <div className="min-w-0">
-            <p className="text-[12px] text-[var(--mw-ink-subtle)] truncate">{course.title}</p>
-            <p className="text-[14px] font-semibold text-[var(--mw-ink)] truncate">
-              {currentLesson.title}
-            </p>
-          </div>
+          <p className="text-[13.5px] font-medium text-[var(--mw-ink-muted)] truncate">
+            {course.title}
+          </p>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
@@ -284,7 +424,7 @@ export function LessonStudioClient({ course, currentLesson }: LessonStudioClient
                     : "bg-[#BD9953]"
               )}
             />
-            {saveState === "saved" ? "Saved" : saveState === "saving" ? "Saving…" : "Local preview"}
+            {saveState === "saved" ? "Synced" : saveState === "saving" ? "Saving…" : "Saved locally"}
           </span>
 
           <button
@@ -302,7 +442,7 @@ export function LessonStudioClient({ course, currentLesson }: LessonStudioClient
             className="hidden lg:inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-full border border-[var(--mw-border)] text-[12.5px] font-medium hover:bg-[var(--mw-surface-muted)]"
           >
             <List className="w-3.5 h-3.5" />
-            {sidebarOpen ? "Hide list" : "Curriculum"}
+            {sidebarOpen ? "Hide list" : "Modules"}
           </button>
 
           <button
@@ -317,21 +457,32 @@ export function LessonStudioClient({ course, currentLesson }: LessonStudioClient
       </div>
 
       {/* Main studio body */}
-      <div className="mx-auto max-w-[1600px] px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="mx-auto max-w-[1560px] px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div
           className={cn(
-            "space-y-6",
+            "space-y-5",
             sidebarOpen && !splitView ? "lg:col-span-8" : "lg:col-span-12"
           )}
         >
+          {/* Proper H1 landmark for lesson title */}
+          <div className="space-y-1">
+            <p className="text-[12px] font-medium text-[var(--mw-deep-gold)] uppercase tracking-[0.14em]">
+              {currentLesson.moduleTitle}
+              {!currentLesson.required ? " · Optional" : ""}
+            </p>
+            <h1 className="font-editorial text-[28px] sm:text-[36px] leading-tight text-[var(--mw-ink)]">
+              {currentLesson.title}
+            </h1>
+          </div>
+
           <div className={cn(splitView && "grid grid-cols-1 xl:grid-cols-2 gap-6 items-start")}>
             <div>{renderMediaArea()}</div>
 
             {splitView && (
-              <div className="mw-surface rounded-[22px] p-6 space-y-3 min-h-[320px]">
-                <h3 className="text-[15px] font-semibold text-[var(--mw-ink)]">
-                  Reference Notes & Slides (PDF)
-                </h3>
+              <div className="mw-surface rounded-[22px] p-6 space-y-3 min-h-[300px]">
+                <h2 className="text-[15px] font-semibold text-[var(--mw-ink)]">
+                  Lesson Notes &amp; Slides
+                </h2>
                 {currentLesson.notesDriveFileId ? (
                   <iframe
                     src={`https://drive.google.com/file/d/${currentLesson.notesDriveFileId}/preview`}
@@ -340,66 +491,67 @@ export function LessonStudioClient({ course, currentLesson }: LessonStudioClient
                   />
                 ) : (
                   <p className="text-[14px] text-[var(--mw-ink-muted)]">
-                    No Google Drive PDF notes attached to this fixture lesson yet. Staff attach
-                    separate Notes PDF and Presentation Slides (PDF) fields inside Admin &gt;
-                    Curriculum.
+                    No accompanying PDF notes are attached to this lesson yet.
                   </p>
                 )}
               </div>
             )}
           </div>
 
-          {/* Action bar (never overlays YouTube player) */}
-          <div className="flex flex-wrap items-center justify-between gap-3 mw-surface rounded-[18px] p-4">
-            <div className="flex flex-wrap items-center gap-2">
+          {/* Clean responsive action bar (no orphaned mobile rows) */}
+          <div className="mw-surface rounded-[20px] p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={markComplete}
                 disabled={isLessonComplete}
                 className={cn(
-                  "min-h-[44px] px-5 rounded-full text-[14px] font-semibold inline-flex items-center gap-2 transition-colors mw-press",
+                  "flex-1 sm:flex-none min-h-[44px] px-5 rounded-full text-[14px] font-semibold inline-flex items-center justify-center gap-2 transition-colors mw-press",
+                  justCompleted && "mw-complete-pop",
                   isLessonComplete
                     ? "bg-[var(--mw-success-bg)] text-[var(--mw-success)] cursor-default"
                     : "bg-[var(--mw-ink)] text-[var(--mw-bg)] hover:opacity-90"
                 )}
               >
                 <CheckCircle2 className="w-4 h-4" />
-                {isLessonComplete ? "Lesson completed" : "Mark as completed"}
+                {isLessonComplete ? "Completed" : "Mark as completed"}
               </button>
 
               <button
                 type="button"
                 onClick={addBookmark}
-                className="min-h-[44px] px-4 rounded-full border border-[var(--mw-border)] text-[13.5px] font-medium inline-flex items-center gap-1.5 hover:bg-[var(--mw-surface-muted)]"
+                aria-label="Bookmark this lesson"
+                className="min-w-[44px] min-h-[44px] px-3.5 rounded-full border border-[var(--mw-border)] text-[13.5px] font-medium inline-flex items-center justify-center gap-1.5 hover:bg-[var(--mw-surface-muted)]"
               >
                 <Bookmark className="w-4 h-4" />
-                Bookmark
+                <span className="hidden sm:inline">Bookmark</span>
               </button>
 
               <Link
                 href="/support?category=media"
-                className="min-h-[44px] px-4 rounded-full border border-[var(--mw-border)] text-[13.5px] text-[var(--mw-ink-muted)] inline-flex items-center gap-1.5 hover:text-[var(--mw-ink)]"
+                aria-label="Report a playback issue"
+                className="min-w-[44px] min-h-[44px] px-3 rounded-full border border-[var(--mw-border)] text-[13px] text-[var(--mw-ink-muted)] inline-flex items-center justify-center gap-1.5 hover:text-[var(--mw-ink)]"
               >
                 <Flag className="w-3.5 h-3.5" />
-                Report issue
+                <span className="hidden md:inline">Report</span>
               </Link>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center justify-end gap-2">
               {prevLesson && (
                 <Link
                   href={`/learn/${course.slug}/${prevLesson.id}`}
-                  className="min-h-[44px] px-4 rounded-full border border-[var(--mw-border)] text-[13.5px] font-medium inline-flex items-center gap-1.5 hover:bg-[var(--mw-surface-muted)]"
+                  className="flex-1 sm:flex-none min-h-[44px] px-4 rounded-full border border-[var(--mw-border)] text-[13.5px] font-medium inline-flex items-center justify-center gap-1.5 hover:bg-[var(--mw-surface-muted)]"
                 >
-                  <ArrowLeft className="w-4 h-4" /> Prev
+                  <ArrowLeft className="w-4 h-4" /> Previous
                 </Link>
               )}
               {nextLesson && (
                 <Link
                   href={`/learn/${course.slug}/${nextLesson.id}`}
-                  className="min-h-[44px] px-4 rounded-full bg-[var(--mw-gold-soft)] text-[var(--mw-ink)] text-[13.5px] font-semibold inline-flex items-center gap-1.5 hover:bg-[var(--mw-gold)]/25"
+                  className="flex-1 sm:flex-none min-h-[44px] px-5 rounded-full bg-[var(--mw-gold-soft)] text-[var(--mw-ink)] text-[13.5px] font-semibold inline-flex items-center justify-center gap-1.5 hover:bg-[var(--mw-gold)]/25"
                 >
-                  Next <ArrowRight className="w-4 h-4" />
+                  Next lesson <ArrowRight className="w-4 h-4" />
                 </Link>
               )}
             </div>
@@ -415,23 +567,22 @@ export function LessonStudioClient({ course, currentLesson }: LessonStudioClient
                 { id: "overview", label: "Overview" },
                 { id: "notes_pdf", label: "PDF notes" },
                 { id: "slides_pdf", label: "Slides (PDF)" },
-                { id: "personal", label: "My notes & bookmarks", count: notes.length + bookmarks.length },
+                { id: "personal", label: "Notes & bookmarks", count: notes.length + bookmarks.length },
               ]}
             />
 
             <div role="tabpanel" className="mw-surface rounded-[22px] p-6">
               {activeTab === "overview" && (
                 <div className="space-y-3 max-w-[68ch]">
-                  <h3 className="text-[17px] font-semibold text-[var(--mw-ink)]">
+                  <h2 className="text-[17px] font-semibold text-[var(--mw-ink)]">
                     About this lesson
-                  </h3>
+                  </h2>
                   <p className="text-[15px] text-[var(--mw-ink-muted)] leading-relaxed">
                     {currentLesson.summary}
                   </p>
-                  <p className="text-[12.5px] text-[var(--mw-ink-subtle)] pt-2 border-t border-[var(--mw-border)]">
-                    Progress rule: video/audio lessons require ≥90% unique validated coverage
-                    before Mark as completed enables; seeking forward grants zero credit. Reading
-                    lessons use manual acknowledgement.
+                  <p className="text-[13px] text-[var(--mw-ink-subtle)] pt-3 border-t border-[var(--mw-border)]">
+                    Take your time — you can pause, revisit lessons, and mark completed once you
+                    finish studying this section.
                   </p>
                 </div>
               )}
@@ -458,7 +609,7 @@ export function LessonStudioClient({ course, currentLesson }: LessonStudioClient
                     </>
                   ) : (
                     <p className="text-[14px] text-[var(--mw-ink-muted)]">
-                      No Google Drive PDF notes link is attached to this lesson yet.
+                      No downloadable PDF notes accompany this lesson yet.
                     </p>
                   )}
                 </div>
@@ -475,7 +626,7 @@ export function LessonStudioClient({ course, currentLesson }: LessonStudioClient
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--mw-deep-gold)] hover:underline"
                         >
-                          Open original slides PDF <ExternalLink className="w-3.5 h-3.5" />
+                          Open original slides <ExternalLink className="w-3.5 h-3.5" />
                         </a>
                       </div>
                       <iframe
@@ -486,9 +637,7 @@ export function LessonStudioClient({ course, currentLesson }: LessonStudioClient
                     </>
                   ) : (
                     <p className="text-[14px] text-[var(--mw-ink-muted)]">
-                      No exported Presentation Slides (PDF) link is attached yet. Raw PowerPoint
-                      (.pptx) links are intentionally rejected — export as PDF first before
-                      attaching in Admin &gt; Curriculum.
+                      No presentation slide deck accompanies this lesson yet.
                     </p>
                   )}
                 </div>
@@ -496,7 +645,7 @@ export function LessonStudioClient({ course, currentLesson }: LessonStudioClient
 
               {activeTab === "personal" && (
                 <div className="space-y-5">
-                  <div className="flex gap-2">
+                  <div className="flex flex-col sm:flex-row gap-2">
                     <input
                       type="text"
                       value={noteInput}
@@ -548,8 +697,7 @@ export function LessonStudioClient({ course, currentLesson }: LessonStudioClient
 
                   {notes.length === 0 && bookmarks.length === 0 && (
                     <p className="text-[13.5px] text-[var(--mw-ink-muted)]">
-                      No notes or bookmarks saved in this session yet. Sign in with Google to sync
-                      across devices.
+                      No notes or bookmarks saved yet. Sign in to sync them across all your devices.
                     </p>
                   )}
                 </div>

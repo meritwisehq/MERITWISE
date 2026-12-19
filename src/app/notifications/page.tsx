@@ -7,7 +7,7 @@ export default function NotificationsPage() {
   return (
     <StudentShell
       title="Notifications"
-      subtitle="All reminders, assessment updates, ticket replies, and milestone notices stay in-app under our strict two-email contract."
+      subtitle="Course updates, reminders, and support replies appear right here so your inbox stays calm and uncluttered."
     >
       <div className="mw-surface rounded-[22px] p-8 text-center text-[14px] text-[var(--mw-ink-muted)]">
         You&apos;re all caught up. Only payment receipts and first certificate-ready messages are

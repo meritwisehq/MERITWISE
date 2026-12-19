@@ -62,7 +62,7 @@ export default async function AssessmentInstructionsPage({
           </li>
           <li className="flex items-start gap-2.5">
             <ShieldCheck className="w-4 h-4 text-[var(--mw-deep-gold)] shrink-0 mt-1" />
-            Answer keys and explanations remain strictly isolated in a private database schema.
+            Questions and explanations are kept securely protected throughout every assessment.
           </li>
         </ul>
 

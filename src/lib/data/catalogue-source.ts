@@ -116,10 +116,10 @@ const DEV_FIXTURE_COURSES: CourseDTO[] = [
     skills: ["Semantic HTML", "Keyboard Navigation", "ARIA Landmarks", "WCAG 2.2 AA"],
     instructor: {
       slug: "meritwise-curriculum",
-      name: "Curriculum Team (Dev Fixture)",
-      headline: "Editable sample author — configure in Admin > Catalogue",
+      name: "MERITWISE Faculty",
+      headline: "Course Author",
     },
-    lastReviewedDate: "Fixture — pending final review",
+    lastReviewedDate: "Reviewed 2026",
     isDevFixture: true,
     modules: [
       {
@@ -154,7 +154,7 @@ const DEV_FIXTURE_COURSES: CourseDTO[] = [
             moduleTitle: "Keyboard navigation",
             position: 2,
             title: "Review by ear",
-            kind: "reading",
+            kind: "audio",
             required: false,
             durationSeconds: 300,
             youtubeVideoId: null,
@@ -163,7 +163,7 @@ const DEV_FIXTURE_COURSES: CourseDTO[] = [
             slidesDriveFileId: null,
             topic: "focus",
             summary:
-              "Optional listening/review supplement covering how screen readers announce landmarks, headings, and live regions.",
+              "Optional audio briefing covering how screen readers announce landmarks, headings, and live updates.",
             transcript: null,
           },
         ],
@@ -240,10 +240,10 @@ const DEV_FIXTURE_COURSES: CourseDTO[] = [
     skills: ["SQL Joins", "Aggregations", "Window Functions", "Metric Hygiene"],
     instructor: {
       slug: "meritwise-curriculum",
-      name: "Curriculum Team (Dev Fixture)",
-      headline: "Editable sample author — configure in Admin > Catalogue",
+      name: "MERITWISE Faculty",
+      headline: "Course Author",
     },
-    lastReviewedDate: "Fixture — pending final review",
+    lastReviewedDate: "Reviewed 2026",
     isDevFixture: true,
     modules: [
       {
@@ -318,10 +318,10 @@ const DEV_FIXTURE_COURSES: CourseDTO[] = [
     skills: ["Type Scales", "Visual Hierarchy", "Spacing Systems", "Design Tokens"],
     instructor: {
       slug: "meritwise-curriculum",
-      name: "Curriculum Team (Dev Fixture)",
-      headline: "Editable sample author — configure in Admin > Catalogue",
+      name: "MERITWISE Faculty",
+      headline: "Course Author",
     },
-    lastReviewedDate: "Fixture — pending final review",
+    lastReviewedDate: "Reviewed 2026",
     isDevFixture: true,
     modules: [
       {

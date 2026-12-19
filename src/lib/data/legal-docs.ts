@@ -29,7 +29,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
     category: "Core",
     summary: "Mandatory corporate, tax, and contact disclosures placeholder awaiting verified operator approval.",
     sections: [
-      { heading: "Operator Identity (Pending Approval)", body: "Legal entity name, CIN/LLPIN/registration number (if applicable), registered Indian address, GST registration status (if applicable), and authorized contact channels must be entered and approved in Admin > Settings before enabling live payments." },
+      { heading: "Operator Identity (Pending Approval)", body: "Legal entity name, registration details (if applicable), registered Indian address, GST registration status (if applicable), and authorized contact channels will be published here following legal review prior to commercial launch." },
       { heading: "No False Affiliation", body: "MERITWISE is an independent online learning platform. It does not claim affiliation with any government body, university, or statutory regulator unless documented in writing." },
     ],
   },
@@ -155,7 +155,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
     category: "Payments & Redressal",
     summary: "Structured complaint ticketing with configured 48-hour acknowledgement and one-month redress targets.",
     sections: [
-      { heading: "Grievance Officer (Pending Appointment)", body: "The verified name, designation, and official contact details of the designated Grievance Officer must be configured in Admin > Settings prior to commercial launch in accordance with applicable Indian e-commerce rules." },
+      { heading: "Grievance Officer (Pending Appointment)", body: "The verified name, designation, and official contact details of the designated Grievance Officer will be published here prior to commercial launch in accordance with applicable Indian e-commerce rules." },
       { heading: "Tracking & Timelines", body: "Filing a grievance creates a non-guessable ticket reference tracked in-app, targeting acknowledgement within 48 hours and resolution within one month." },
     ],
   },

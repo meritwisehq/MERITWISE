@@ -112,8 +112,8 @@ export default async function VerifyCodePage({
         ) : (
           <p className="text-[14.5px] text-[var(--mw-ink-muted)] leading-relaxed">
             {status === "unavailable"
-              ? "The live verification ledger is not connected in this environment. Configure Supabase credentials to query issued credentials."
-              : "No issued credential matches this identifier. Please verify the printed Credential ID or report suspected fraud via /report-fraud."}
+              ? "Certificate verification is temporarily unavailable. Please try again shortly."
+              : "No issued credential matches this identifier. Please check the Credential ID printed on the certificate or report suspected misuse via /report-fraud."}
           </p>
         )}
       </div>

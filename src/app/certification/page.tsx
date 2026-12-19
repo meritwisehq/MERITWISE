@@ -2,19 +2,28 @@ import React from "react";
 import { InfoPage } from "@/components/layout/InfoPage";
 
 export const metadata = {
-  title: "About MERITWISE Certificates",
-  description: "Issued strictly upon completing required lessons and passing the formal assessment.",
+  title: "About Credentials",
+  description: "Understand how MERITWISE Certificates of Completion are earned, presented, and verified.",
   alternates: { canonical: "/certification" },
 };
 
 export default function Page() {
   return (
     <InfoPage
-      eyebrow={"Credentials"}
-      title={"About MERITWISE Certificates"}
-      lead={"Issued strictly upon completing required lessons and passing the formal assessment."}
-      sections={[{"heading":"Permanent A4 Vector PDF","body":"Each earned certificate carries the authentic all-gold MERITWISE mark, watermark, unique non-sequential Credential ID, and scannable QR code linked to https://meritwise.in/verify/{code}."},{"heading":"Honest Scope","body":"MERITWISE certificates confirm completion of our curriculum and assessment. They do not imply government accreditation, university credit, or guaranteed employment."}]}
-      cta={{"label":"Preview sample certificate","href":"/sample-certificate"}}
+      eyebrow="Credentials"
+      title="About MERITWISE Certificates"
+      lead="Earned strictly by completing required coursework and passing the formal assessment."
+      sections={[
+        {
+          heading: "Crafted for lasting recognition",
+          body: "Every issued certificate features your verified name, course title, achievement standing, embossed MERITWISE seal, unique Credential ID, and scannable QR code.",
+        },
+        {
+          heading: "Honest representation",
+          body: "MERITWISE issues Certificates of Completion recognizing mastery of our curriculum and assessment. They do not represent university credit, government accreditation, or guaranteed placement.",
+        },
+      ]}
+      cta={{ label: "View sample certificate", href: "/sample-certificate" }}
     />
   );
 }

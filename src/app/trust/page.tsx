@@ -2,19 +2,28 @@ import React from "react";
 import { InfoPage } from "@/components/layout/InfoPage";
 
 export const metadata = {
-  title: "Built for verification and learner trust",
-  description: "Every core invariant — free lessons, server-side grading, raw-byte webhook checks, and two-email restraint — is enforced in code.",
+  title: "Trust Centre",
+  description: "How MERITWISE protects learner privacy, assessment fairness, and credential authenticity.",
   alternates: { canonical: "/trust" },
 };
 
 export default function Page() {
   return (
     <InfoPage
-      eyebrow={"Trust Centre"}
-      title={"Built for verification and learner trust"}
-      lead={"Every core invariant — free lessons, server-side grading, raw-byte webhook checks, and two-email restraint — is enforced in code."}
-      sections={[{"heading":"Privacy-first verification","body":"Public credential checks disclose only minimal consented fields. Individual /verify/{code} URLs are noindex and excluded from sitemap.xml."},{"heading":"Transparent drafts","body":"Legal policies are visibly marked DRAFT until final operator details and qualified counsel review are recorded."}]}
-      cta={{"label":"Verify a certificate","href":"/verify"}}
+      eyebrow="Trust Centre"
+      title="Built for trust and authenticity"
+      lead="Free learning, fair assessments, private learner records, and instant public verification."
+      sections={[
+        {
+          heading: "Privacy-first verification",
+          body: "Checking a certificate displays only essential credential facts while keeping personal contact information and exam scores completely private.",
+        },
+        {
+          heading: "Clear communication",
+          body: "We keep your inbox quiet by sending only essential payment receipts and certificate-ready notifications.",
+        },
+      ]}
+      cta={{ label: "Verify a certificate", href: "/verify" }}
     />
   );
 }

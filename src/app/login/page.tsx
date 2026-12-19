@@ -19,7 +19,7 @@ function LoginForm() {
     const supabase = createClient();
     if (!supabase) {
       setError(
-        "Supabase Auth credentials are not configured in this environment yet. You can continue browsing all free courses without signing in."
+        "Sign-in is temporarily unavailable right now. You can continue exploring all free courses immediately."
       );
       return;
     }
