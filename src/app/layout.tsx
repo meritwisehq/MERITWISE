@@ -5,6 +5,7 @@ import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { GlassDock } from "@/components/glass/GlassDock";
+import { LiquidGlassFilters } from "@/components/glass/LiquidGlassFilters";
 import "./globals.css";
 
 const inter = Inter({
@@ -75,6 +76,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="mw-canvas-ambient antialiased">
+        <LiquidGlassFilters />
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>

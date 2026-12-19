@@ -4,11 +4,13 @@ import React, { useRef, useCallback } from "react";
 import { cn } from "@/lib/utils";
 
 interface GlassSurfaceProps extends React.HTMLAttributes<HTMLDivElement> {
-  variant?: "regular" | "elevated" | "clear" | "opaque";
+  variant?: "regular" | "elevated" | "thin" | "clear" | "opaque";
   radius?: "panel" | "control" | "pill" | "none";
   interactive?: boolean;
-  /** Subtle pointer-tracked specular light reflection via requestAnimationFrame (no React rerender per frame) */
+  /** Subtle pointer-tracked specular highlight via requestAnimationFrame (zero React rerenders per frame) */
   specular?: boolean;
+  /** Enable localized optical edge refraction layer on capable desktop devices */
+  refract?: boolean;
 }
 
 export function GlassSurface({
@@ -16,6 +18,7 @@ export function GlassSurface({
   radius = "panel",
   interactive = false,
   specular = true,
+  refract = false,
   className,
   children,
   onPointerMove,
@@ -39,7 +42,7 @@ export function GlassSurface({
         const y = ((clientY - rect.top) / Math.max(1, rect.height)) * 100;
         el.style.setProperty("--mw-mx", `${x.toFixed(1)}%`);
         el.style.setProperty("--mw-my", `${y.toFixed(1)}%`);
-        el.style.setProperty("--mw-spot-opacity", "0.55");
+        el.style.setProperty("--mw-spot-opacity", "0.62");
       });
     },
     [specular, variant, onPointerMove]
@@ -50,7 +53,7 @@ export function GlassSurface({
       onPointerLeave?.(e);
       if (!ref.current) return;
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
-      ref.current.style.setProperty("--mw-spot-opacity", "0.28");
+      ref.current.style.setProperty("--mw-spot-opacity", "0.34");
     },
     [onPointerLeave]
   );
@@ -61,7 +64,7 @@ export function GlassSurface({
       : radius === "control"
         ? "rounded-[14px]"
         : radius === "panel"
-          ? "rounded-[24px]"
+          ? "rounded-[26px]"
           : "";
 
   const variantClass =
@@ -69,9 +72,11 @@ export function GlassSurface({
       ? "mw-surface"
       : variant === "elevated"
         ? "mw-glass mw-glass-elevated"
-        : variant === "clear"
-          ? "mw-glass mw-glass-clear"
-          : "mw-glass";
+        : variant === "thin"
+          ? "mw-glass mw-glass-thin"
+          : variant === "clear"
+            ? "mw-glass mw-glass-clear"
+            : "mw-glass";
 
   return (
     <div
@@ -86,6 +91,11 @@ export function GlassSurface({
       )}
       {...rest}
     >
+      {refract && variant !== "opaque" && (
+        <span className="mw-glass-lens-bg" aria-hidden="true">
+          <span className="block w-full h-full bg-gradient-to-br from-white/40 via-[#E8D5A3]/15 to-transparent" />
+        </span>
+      )}
       {children}
     </div>
   );

@@ -264,13 +264,13 @@ export async function generateCertificatePdf(input: CertificatePdfInput): Promis
     });
   }
 
-  // Footer left: Issue Date & Credential ID
-  const dateLabel = input.isSample ? "SAMPLE PREVIEW" : formatDateIST(input.issuedAtIso, false);
-  page.drawText("DATE OF ISSUE", { x: 74, y: 112, size: 7.5, font: sansBold, color: deepGold });
+  // Footer left: Issue Date & Credential ID (never exposes file dimensions or tech terms)
+  const dateLabel = input.isSample ? formatDateIST(input.issuedAtIso, false) : formatDateIST(input.issuedAtIso, false);
+  page.drawText("ISSUED", { x: 74, y: 112, size: 7.5, font: sansBold, color: deepGold });
   page.drawText(dateLabel, { x: 74, y: 97, size: 10.5, font: sansRegular, color: obsidian });
 
   page.drawText("CREDENTIAL ID", { x: 74, y: 76, size: 7.5, font: sansBold, color: deepGold });
-  page.drawText(input.isSample ? "SAMPLE — NOT ISSUED" : input.credentialCode, {
+  page.drawText(input.isSample ? "NOT ISSUED" : input.credentialCode, {
     x: 74,
     y: 61,
     size: 10,
@@ -278,9 +278,9 @@ export async function generateCertificatePdf(input: CertificatePdfInput): Promis
     color: obsidian,
   });
 
-  // Footer center: Approved Signatory placeholder or real name
-  const sigName = input.signerName || "Academic Board, MERITWISE";
-  const sigTitle = input.signerTitle || "Issuing Authority (Pending Final Signatory)";
+  // Footer center: Approved Signatory
+  const sigName = input.signerName || "Academic Board";
+  const sigTitle = input.signerTitle || "MERITWISE Issuing Authority";
   page.drawLine({
     start: { x: A4_WIDTH / 2 - 90, y: 92 },
     end: { x: A4_WIDTH / 2 + 90, y: 92 },
@@ -341,7 +341,7 @@ export async function generateCertificatePdf(input: CertificatePdfInput): Promis
       borderWidth: 0.9,
       color: paperDeep,
     });
-    const noQr = "NO VALID QR";
+    const noQr = "SAMPLE ONLY";
     const nqW = sansBold.widthOfTextAtSize(noQr, 6.5);
     page.drawText(noQr, {
       x: A4_WIDTH - 101 - nqW / 2,
@@ -352,15 +352,15 @@ export async function generateCertificatePdf(input: CertificatePdfInput): Promis
     });
 
     // Diagonal permanent SAMPLE overprint
-    const stamp = "SAMPLE — NOT ISSUED";
-    const stampW = sansBold.widthOfTextAtSize(stamp, 36);
+    const stamp = "SAMPLE";
+    const stampW = sansBold.widthOfTextAtSize(stamp, 52);
     page.drawText(stamp, {
-      x: A4_WIDTH / 2 - stampW / 2 + 20,
-      y: A4_HEIGHT / 2 - 20,
-      size: 36,
+      x: A4_WIDTH / 2 - stampW / 2,
+      y: A4_HEIGHT / 2 - 18,
+      size: 52,
       font: sansBold,
       color: deepGold,
-      opacity: 0.17,
+      opacity: 0.16,
     });
   } else {
     const verifyUrl = `${PRODUCTION_ORIGIN}/verify/${encodeURIComponent(input.credentialCode)}`;

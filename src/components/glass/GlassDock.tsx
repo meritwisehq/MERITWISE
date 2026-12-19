@@ -57,8 +57,8 @@ export function GlassDock() {
       aria-label="Mobile navigation"
       onFocus={() => setCompact(false)}
       className={cn(
-        "md:hidden fixed bottom-[max(12px,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 mw-glass mw-glass-elevated rounded-full px-2 w-max max-w-[calc(100vw-24px)] transition-all duration-250 no-print",
-        compact ? "py-1 scale-[0.94] opacity-95" : "py-1.5 scale-100 opacity-100"
+        "md:hidden fixed bottom-[max(12px,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 mw-glass mw-glass-elevated rounded-full px-2 w-max max-w-[calc(100vw-24px)] transition-all duration-250 no-print bg-[var(--mw-surface)]/85",
+        compact ? "py-1 scale-[0.94]" : "py-1.5 scale-100"
       )}
     >
       <ul className="flex items-center justify-center gap-1">

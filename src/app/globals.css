@@ -4,8 +4,8 @@
 /*
  * MERITWISE Design Tokens & WWDC25 Liquid Glass Material System
  * Reference: Apple WWDC 2025 Session 219 — Meet Liquid Glass
- * Brand Palette: obsidian #101011, graphite #252527, porcelain #F5F5F7,
- *                ivory #F8F5EF, gold #BD9953, champagne #E8D5A3, deep-gold #927139
+ * Palette: obsidian #101011, graphite #252527, porcelain #F5F5F7,
+ *          ivory #F8F5EF, brand gold #BD9953, champagne #E8D5A3, deep gold #927139
  */
 
 @theme inline {
@@ -22,14 +22,14 @@
 
 :root {
   color-scheme: light;
-  --mw-bg: #f8f5ef;
-  --mw-bg-alt: #f1ede4;
+  --mw-bg: #f7f3eb;
+  --mw-bg-alt: #eee8dc;
   --mw-surface: #ffffff;
-  --mw-surface-muted: #f5f5f7;
+  --mw-surface-muted: #f3f1ec;
   --mw-ink: #101011;
-  --mw-ink-muted: #4a4a4e;
-  --mw-ink-subtle: #66666c;
-  --mw-border: rgba(16, 16, 17, 0.09);
+  --mw-ink-muted: #49494e;
+  --mw-ink-subtle: #66656d;
+  --mw-border: rgba(16, 16, 17, 0.08);
   --mw-border-strong: rgba(16, 16, 17, 0.16);
 
   /* Brand accents */
@@ -39,20 +39,46 @@
   --mw-gold-ink: #101011;
   --mw-gold-soft: rgba(189, 153, 83, 0.14);
 
-  /* Liquid Glass — Regular Material (light canvas) */
-  --mw-glass-bg: rgba(255, 255, 255, 0.56);
-  --mw-glass-bg-elevated: rgba(255, 255, 255, 0.72);
-  --mw-glass-bg-clear: rgba(255, 255, 255, 0.24);
-  --mw-glass-border: rgba(255, 255, 255, 0.78);
+  /* Liquid Glass — Multi-layer optical material (light canvas) */
+  --mw-glass-bg: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.68) 0%,
+    rgba(250, 246, 238, 0.48) 52%,
+    rgba(255, 255, 255, 0.62) 100%
+  );
+  --mw-glass-bg-elevated: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.84) 0%,
+    rgba(249, 245, 237, 0.68) 58%,
+    rgba(255, 255, 255, 0.78) 100%
+  );
+  --mw-glass-bg-thin: rgba(255, 255, 255, 0.5);
+  --mw-glass-bg-clear: rgba(255, 255, 255, 0.28);
+  --mw-glass-rim: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(232, 213, 163, 0.46) 42%,
+    rgba(16, 16, 17, 0.08) 76%,
+    rgba(255, 255, 255, 0.72) 100%
+  );
+  --mw-glass-border: rgba(255, 255, 255, 0.76);
   --mw-glass-border-outer: rgba(16, 16, 17, 0.08);
   --mw-glass-specular: rgba(255, 255, 255, 0.92);
+  --mw-glass-caustic: rgba(232, 213, 163, 0.22);
   --mw-glass-shadow:
-    0 12px 36px -8px rgba(16, 16, 17, 0.11),
-    0 2px 6px -1px rgba(16, 16, 17, 0.06),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.9),
-    inset 0 -0.5px 0 0 rgba(16, 16, 17, 0.05);
-  --mw-glass-blur: 26px;
-  --mw-glass-sat: 150%;
+    0 18px 46px -14px rgba(16, 16, 17, 0.14),
+    0 4px 12px -2px rgba(16, 16, 17, 0.06),
+    inset 0 1.25px 0 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 0 rgba(189, 153, 83, 0.16),
+    inset 1px 0 0 0 rgba(255, 255, 255, 0.55);
+  --mw-glass-shadow-elevated:
+    0 26px 64px -16px rgba(16, 16, 17, 0.18),
+    0 6px 18px -4px rgba(146, 113, 57, 0.12),
+    inset 0 1.5px 0 0 rgba(255, 255, 255, 0.98),
+    inset 0 -1px 0 0 rgba(189, 153, 83, 0.22),
+    inset 1px 0 0 0 rgba(255, 255, 255, 0.65);
+  --mw-glass-blur: 28px;
+  --mw-glass-sat: 165%;
 
   /* Golden calendar exact light scale (§08) */
   --mw-streak-0: #ebebeb;
@@ -75,30 +101,56 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --mw-bg: #101011;
-  --mw-bg-alt: #171719;
-  --mw-surface: #1b1b1e;
-  --mw-surface-muted: #252527;
+  --mw-bg: #0f0f10;
+  --mw-bg-alt: #161618;
+  --mw-surface: #1a1a1d;
+  --mw-surface-muted: #242427;
   --mw-ink: #f8f5ef;
-  --mw-ink-muted: #c8c5be;
-  --mw-ink-subtle: #96948e;
-  --mw-border: rgba(248, 245, 239, 0.1);
+  --mw-ink-muted: #cac7bf;
+  --mw-ink-subtle: #97948d;
+  --mw-border: rgba(248, 245, 239, 0.09);
   --mw-border-strong: rgba(248, 245, 239, 0.18);
 
   --mw-gold-soft: rgba(189, 153, 83, 0.18);
 
-  /* Liquid Glass — Regular Material (dark canvas) */
-  --mw-glass-bg: rgba(37, 37, 39, 0.64);
-  --mw-glass-bg-elevated: rgba(44, 44, 47, 0.78);
+  /* Liquid Glass — Multi-layer optical material (dark canvas) */
+  --mw-glass-bg: linear-gradient(
+    145deg,
+    rgba(50, 50, 54, 0.62) 0%,
+    rgba(30, 30, 33, 0.52) 55%,
+    rgba(42, 40, 36, 0.58) 100%
+  );
+  --mw-glass-bg-elevated: linear-gradient(
+    155deg,
+    rgba(58, 58, 62, 0.78) 0%,
+    rgba(34, 34, 37, 0.72) 58%,
+    rgba(48, 45, 40, 0.74) 100%
+  );
+  --mw-glass-bg-thin: rgba(40, 40, 43, 0.52);
   --mw-glass-bg-clear: rgba(24, 24, 26, 0.34);
-  --mw-glass-border: rgba(255, 255, 255, 0.18);
-  --mw-glass-border-outer: rgba(0, 0, 0, 0.45);
-  --mw-glass-specular: rgba(232, 213, 163, 0.24);
+  --mw-glass-rim: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(232, 213, 163, 0.24) 40%,
+    rgba(255, 255, 255, 0.04) 76%,
+    rgba(232, 213, 163, 0.14) 100%
+  );
+  --mw-glass-border: rgba(255, 255, 255, 0.16);
+  --mw-glass-border-outer: rgba(0, 0, 0, 0.52);
+  --mw-glass-specular: rgba(232, 213, 163, 0.28);
+  --mw-glass-caustic: rgba(189, 153, 83, 0.14);
   --mw-glass-shadow:
-    0 18px 44px -10px rgba(0, 0, 0, 0.55),
-    0 2px 8px -1px rgba(0, 0, 0, 0.42),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.18),
-    inset 0 -0.5px 0 0 rgba(255, 255, 255, 0.05);
+    0 22px 54px -14px rgba(0, 0, 0, 0.62),
+    0 4px 14px -2px rgba(0, 0, 0, 0.45),
+    inset 0 1.25px 0 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 0 rgba(232, 213, 163, 0.1),
+    inset 1px 0 0 0 rgba(255, 255, 255, 0.1);
+  --mw-glass-shadow-elevated:
+    0 30px 72px -16px rgba(0, 0, 0, 0.72),
+    0 6px 20px -4px rgba(189, 153, 83, 0.08),
+    inset 0 1.5px 0 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 0 rgba(232, 213, 163, 0.14),
+    inset 1px 0 0 0 rgba(255, 255, 255, 0.14);
 
   /* Golden calendar exact dark scale (§08) */
   --mw-streak-0: #252525;
@@ -134,75 +186,168 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Warm quiet ambient canvas backdrop (never purple SaaS gradients) */
+/* Sculpted atmospheric warm canvas with subtle gold horizon fold */
 .mw-canvas-ambient {
   background:
-    radial-gradient(60% 48% at 78% 12%, rgba(232, 213, 163, 0.28) 0%, transparent 72%),
-    radial-gradient(45% 42% at 14% 28%, rgba(189, 153, 83, 0.12) 0%, transparent 70%),
-    radial-gradient(50% 45% at 52% 95%, rgba(232, 213, 163, 0.18) 0%, transparent 75%),
-    var(--mw-bg);
+    radial-gradient(64% 44% at 82% 8%, rgba(232, 213, 163, 0.42) 0%, rgba(189, 153, 83, 0.08) 42%, transparent 74%),
+    radial-gradient(48% 36% at 12% 22%, rgba(255, 252, 245, 0.9) 0%, rgba(232, 213, 163, 0.16) 45%, transparent 72%),
+    radial-gradient(56% 42% at 54% 92%, rgba(189, 153, 83, 0.18) 0%, transparent 70%),
+    linear-gradient(180deg, #faf7f1 0%, var(--mw-bg) 52%, #f2ece0 100%);
 }
 
 :root[data-theme="dark"] .mw-canvas-ambient {
   background:
-    radial-gradient(55% 46% at 80% 10%, rgba(189, 153, 83, 0.14) 0%, transparent 70%),
-    radial-gradient(45% 40% at 16% 30%, rgba(146, 113, 57, 0.1) 0%, transparent 72%),
-    radial-gradient(50% 45% at 50% 96%, rgba(189, 153, 83, 0.08) 0%, transparent 75%),
-    var(--mw-bg);
+    radial-gradient(60% 44% at 80% 10%, rgba(189, 153, 83, 0.2) 0%, rgba(146, 113, 57, 0.05) 45%, transparent 74%),
+    radial-gradient(48% 38% at 16% 24%, rgba(232, 213, 163, 0.08) 0%, transparent 70%),
+    radial-gradient(58% 42% at 50% 96%, rgba(189, 153, 83, 0.1) 0%, transparent 72%),
+    linear-gradient(180deg, #131315 0%, var(--mw-bg) 50%, #0b0b0c 100%);
 }
 
-/* WWDC25 Liquid Glass regular floating material (layered so Tailwind fixed/sticky utilities win) */
+/*
+ * WWDC25 Liquid Glass layered optical surfaces.
+ * Uses @layer components so Tailwind layout utilities (fixed, sticky, absolute) always win.
+ */
 @layer components {
   .mw-glass {
     position: relative;
+    isolation: isolate;
     background: var(--mw-glass-bg);
     -webkit-backdrop-filter: blur(var(--mw-glass-blur)) saturate(var(--mw-glass-sat));
     backdrop-filter: blur(var(--mw-glass-blur)) saturate(var(--mw-glass-sat));
     border: 1px solid var(--mw-glass-border);
     box-shadow: var(--mw-glass-shadow), 0 0 0 0.5px var(--mw-glass-border-outer);
     transition:
-      background-color 220ms ease,
-      border-color 220ms ease,
-      box-shadow 260ms ease,
-      transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+      background 240ms ease,
+      border-color 240ms ease,
+      box-shadow 280ms ease,
+      transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .mw-glass-elevated {
+    background: var(--mw-glass-bg-elevated);
+    box-shadow: var(--mw-glass-shadow-elevated), 0 0 0 0.5px var(--mw-glass-border-outer);
+  }
+
+  .mw-glass-thin {
+    background: var(--mw-glass-bg-thin);
+    -webkit-backdrop-filter: blur(18px) saturate(145%);
+    backdrop-filter: blur(18px) saturate(145%);
+  }
+
+  .mw-glass-clear {
+    background: var(--mw-glass-bg-clear);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    backdrop-filter: blur(20px) saturate(150%);
   }
 }
 
+/* Optical lensing bevel rim (dual-tone directional edge highlight) */
+.mw-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: var(--mw-glass-rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0.72;
+}
+
+/* Dynamic pointer-tracked specular highlight + soft bottom caustic spill */
 .mw-glass::before {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  background: radial-gradient(
-    360px circle at var(--mw-mx, 50%) var(--mw-my, 0%),
-    var(--mw-glass-specular),
-    transparent 62%
-  );
-  opacity: var(--mw-spot-opacity, 0.32);
-  transition: opacity 280ms ease;
+  background:
+    radial-gradient(
+      340px circle at var(--mw-mx, 36%) var(--mw-my, 0%),
+      var(--mw-glass-specular),
+      transparent 58%
+    ),
+    radial-gradient(
+      260px circle at calc(100% - var(--mw-mx, 36%)) 100%,
+      var(--mw-glass-caustic),
+      transparent 65%
+    );
+  opacity: var(--mw-spot-opacity, 0.34);
+  transition: opacity 260ms ease;
 }
 
-.mw-glass-elevated {
-  background: var(--mw-glass-bg-elevated);
-}
-
-.mw-glass-clear {
-  background: var(--mw-glass-bg-clear);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  backdrop-filter: blur(18px) saturate(140%);
+/* Localized refraction sheen strip on capable desktop browsers */
+@media (hover: hover) and (pointer: fine) {
+  .mw-glass-lens {
+    filter: none;
+  }
+  .mw-glass-lens-bg {
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: -1;
+    filter: url(#mw-liquid-refract);
+    opacity: 0.28;
+  }
 }
 
 /* Opaque calm reading surfaces (video, PDF, questions, dense tables) */
 .mw-surface {
   background: var(--mw-surface);
   border: 1px solid var(--mw-border);
-  box-shadow: 0 2px 10px -4px rgba(16, 16, 17, 0.06);
+  box-shadow: 0 4px 18px -8px rgba(16, 16, 17, 0.08);
 }
 
 /* Directional golden specular sheen for progress tracks & seals */
 .mw-gold-fill {
   background: linear-gradient(90deg, #e8d5a3 0%, #d4b06a 45%, #bd9953 75%, #927139 100%);
+}
+
+/* Embossed celebratory completion sweep (one-shot, honours reduced motion) */
+@keyframes mw-gold-sweep {
+  0% {
+    transform: translateX(-110%) skewX(-18deg);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+.mw-cert-sweep::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 250, 232, 0.65), transparent);
+  pointer-events: none;
+  animation: mw-gold-sweep 1.2s ease-out 0.25s 1 both;
+}
+
+@keyframes mw-complete-pop {
+  0% {
+    transform: scale(0.96);
+    box-shadow: 0 0 0 0 rgba(189, 153, 83, 0.45);
+  }
+  60% {
+    transform: scale(1.02);
+    box-shadow: 0 0 0 10px rgba(189, 153, 83, 0);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(189, 153, 83, 0);
+  }
+}
+.mw-complete-pop {
+  animation: mw-complete-pop 480ms cubic-bezier(0.22, 1, 0.36, 1) 1;
 }
 
 /* Tabular numerals for metrics, clocks, INR pricing */
@@ -221,18 +366,31 @@ body {
   transform: scale(0.98);
 }
 
+/* Safe area padding for pages with floating bottom mobile dock */
+.mw-dock-safe-bottom {
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
+@media (min-width: 768px) {
+  .mw-dock-safe-bottom {
+    padding-bottom: 3rem;
+  }
+}
+
 /* Reduced transparency / high contrast fallback */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .mw-glass,
   .mw-glass-elevated,
+  .mw-glass-thin,
   .mw-glass-clear {
     background: var(--mw-surface) !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
     border-color: var(--mw-border-strong) !important;
   }
-  .mw-glass::before {
-    display: none;
+  .mw-glass::before,
+  .mw-glass::after,
+  .mw-glass-lens-bg {
+    display: none !important;
   }
 }
 
@@ -245,6 +403,9 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  .mw-cert-sweep::after {
+    display: none;
   }
 }
 
