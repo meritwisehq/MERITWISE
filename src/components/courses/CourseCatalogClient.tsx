@@ -316,8 +316,7 @@ export function CourseCatalogClient({
               Courses are currently in preparation.
             </h2>
             <p className="text-[15.5px] leading-[1.65] text-[var(--mw-ink-muted)]">
-              Programs appear here dynamically as soon as they are published from our academic
-              catalogue.
+              Programs appear here dynamically as soon as they are open for enrolment.
             </p>
           </div>
           {schools.length > 0 && (
@@ -433,7 +432,7 @@ export function CourseCatalogClient({
                     </span>
                     <span className="text-[var(--mw-ink-subtle)] tabular">
                       {course.stats.modulesCount > 0
-                        ? `${course.stats.modulesCount} modules`
+                        ? `${course.stats.modulesCount} ${course.stats.modulesCount === 1 ? "module" : "modules"}`
                         : "Self-paced"}
                     </span>
                   </div>

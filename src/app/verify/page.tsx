@@ -95,7 +95,7 @@ export default function VerifyIndexPage() {
           <p className="text-[15px] leading-[1.65] text-[var(--mw-ink-muted)]">
             A typing error or a temporary service interruption can prevent verification. If a
             document differs from an active record,{" "}
-            <Link href="/report-fraud" className="underline text-[var(--mw-ink)]">
+            <Link href="/help#report-fraud" className="underline text-[var(--mw-ink)]">
               report the discrepancy
             </Link>{" "}
             and keep the original file private.

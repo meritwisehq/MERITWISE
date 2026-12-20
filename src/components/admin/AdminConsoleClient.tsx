@@ -432,7 +432,7 @@ export function AdminConsoleClient({
                   Open analytics
                 </Link>
                 <Link
-                  href="/legal"
+                  href="/terms#legal-information"
                   className="min-h-[42px] px-5 rounded-full border border-[var(--mw-border-strong)] text-[13.5px] font-medium inline-flex items-center"
                 >
                   Review legal drafts ({legalCount})

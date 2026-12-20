@@ -3,12 +3,40 @@ import { getPublicPage } from "@/lib/content/public-pages";
 import { PublicPageLayout } from "@/components/public/PublicPageLayout";
 
 export const metadata = {
-  title: "Earning your certificate",
-  description: "Understand how MERITWISE assessments, certificates, verification, and corrections work.",
+  title: "Certification",
+  description:
+    "Eligibility, assessment rules, passing criteria, reassessment, certificate issuance, download, corrections, and verification on MERITWISE.",
   alternates: { canonical: "/certification" },
 };
 
 export default function CertificationPage() {
-  const page = getPublicPage("/certification")!;
-  return <PublicPageLayout page={page} eyebrow="Certification" />;
+  const cert = getPublicPage("/certification")!;
+  const certPolicy = getPublicPage("/certification-policy")!;
+  const assessment = getPublicPage("/assessment-policy")!;
+  const integrity = getPublicPage("/academic-integrity")!;
+
+  const consolidated = {
+    ...cert,
+    actions: [
+      { label: "Verify certificate", target: "/verify" },
+      { label: "Explore courses", target: "/courses" },
+    ],
+    sections: [
+      ...cert.sections,
+      ...assessment.sections.map((s, idx) => ({
+        ...s,
+        anchor: idx === 0 ? "assessment" : `assessment-${s.anchor}`,
+      })),
+      ...certPolicy.sections.map((s) => ({
+        ...s,
+        anchor: `policy-${s.anchor}`,
+      })),
+      ...integrity.sections.map((s, idx) => ({
+        ...s,
+        anchor: idx === 0 ? "integrity" : `integrity-${s.anchor}`,
+      })),
+    ],
+  };
+
+  return <PublicPageLayout page={consolidated} eyebrow="Certification" />;
 }

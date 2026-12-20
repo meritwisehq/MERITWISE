@@ -247,11 +247,11 @@ export function PublicPageLayout({
               <div className="pt-8 border-t border-[var(--mw-border)] flex flex-wrap items-center justify-between gap-4 text-[13.5px] text-[var(--mw-ink-subtle)]">
                 <span>
                   Questions about this policy?{" "}
-                  <Link href="/contact" className="underline text-[var(--mw-ink)]">
+                  <Link href="/help#contact" className="underline text-[var(--mw-ink)]">
                     Contact us
                   </Link>{" "}
                   or{" "}
-                  <Link href="/grievance" className="underline text-[var(--mw-ink)]">
+                  <Link href="/help#grievance" className="underline text-[var(--mw-ink)]">
                     file a grievance
                   </Link>
                   .

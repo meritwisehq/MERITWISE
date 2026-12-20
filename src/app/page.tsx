@@ -40,6 +40,11 @@ export default async function HomePage() {
     getSchools(),
   ]);
 
+  const activeCategorySlugs = new Set(courses.map((c) => c.categorySlug));
+  const activeSchoolIds = new Set(courses.map((c) => c.schoolId).filter(Boolean));
+  const visibleCategories = categories.filter((cat) => activeCategorySlugs.has(cat.slug));
+  const visibleSchools = schools.filter((s) => activeSchoolIds.has(s.id));
+
   return (
     <>
       {/* 1 & 2 — Floating Liquid Glass Nav + Signature Optical Crystal Hero */}
@@ -76,14 +81,14 @@ export default async function HomePage() {
                 Courses are in preparation.
               </h3>
               <p className="text-[15.5px] leading-[1.65] text-[var(--mw-ink-muted)] max-w-[420px]">
-                Published programs across our schools will appear here automatically once curriculum
-                materials are finalized and opened for enrollment.
+                Courses across our academic schools will appear here once curriculum materials are
+                finalized and open for enrolment.
               </p>
             </div>
 
-            {schools.length > 0 && (
+            {visibleSchools.length > 0 && (
               <div className="lg:col-span-7 divide-y divide-[var(--mw-border)] border-t lg:border-t-0 border-[var(--mw-border)]">
-                {schools.map((school, idx) => (
+                {visibleSchools.map((school, idx) => (
                   <div key={school.id} className="py-5 first:pt-0 flex items-baseline gap-5">
                     <span className="text-[12.5px] font-medium tabular text-[var(--mw-gold)] shrink-0">
                       0{idx + 1}
@@ -165,7 +170,7 @@ export default async function HomePage() {
                     </span>
                     <span className="text-[var(--mw-ink-subtle)] tabular">
                       {course.stats.modulesCount > 0
-                        ? `${course.stats.modulesCount} modules`
+                        ? `${course.stats.modulesCount} ${course.stats.modulesCount === 1 ? "module" : "modules"}`
                         : "Self-paced"}
                     </span>
                   </div>
@@ -176,8 +181,10 @@ export default async function HomePage() {
         )}
       </section>
 
-      {/* 4 — Dynamic Subject Exploration */}
-      <SubjectExplorer categories={categories} courses={courses} />
+      {/* 4 — Dynamic Subject Exploration (only categories with available courses) */}
+      {visibleCategories.length > 0 && (
+        <SubjectExplorer categories={visibleCategories} courses={courses} />
+      )}
 
       {/* 5 — Interactive Learning Workspace Preview */}
       <LearningPreview />
@@ -286,8 +293,8 @@ export default async function HomePage() {
             <div className="space-y-2">
               <h3 className="text-[16px] font-medium text-[#F7F7F5]">Transparent terms</h3>
               <p className="text-[14.5px] leading-[1.6] text-[#B5B5B5]">
-                All published course fees, syllabus outlines, and certification criteria are clearly
-                displayed in INR before enrollment.
+                All course fees, syllabus outlines, and certification criteria are clearly
+                displayed in INR before enrolment.
               </p>
             </div>
           </div>

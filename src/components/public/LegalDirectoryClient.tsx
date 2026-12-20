@@ -177,13 +177,13 @@ export function LegalDirectoryClient({ groups }: { groups: PolicyDirectoryGroup[
                 and grievance officer channels appear in Legal Information and Grievance redressal.
               </p>
               <div className="flex flex-wrap gap-4 pt-1 text-[14px] font-medium">
-                <Link href="/legal-information" className="underline underline-offset-4 text-[var(--mw-ink)]">
+                <Link href="/terms#legal-information" className="underline underline-offset-4 text-[var(--mw-ink)]">
                   Legal Information
                 </Link>
-                <Link href="/contact" className="underline underline-offset-4 text-[var(--mw-ink)]">
+                <Link href="/help#contact" className="underline underline-offset-4 text-[var(--mw-ink)]">
                   Contact us
                 </Link>
-                <Link href="/grievance" className="underline underline-offset-4 text-[var(--mw-ink)]">
+                <Link href="/help#grievance" className="underline underline-offset-4 text-[var(--mw-ink)]">
                   Grievance redressal
                 </Link>
               </div>

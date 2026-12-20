@@ -113,10 +113,10 @@ export function SignatureHero({ variant = "crystal", skipIntro = false }: Signat
               initial={playIntro ? { opacity: 0, y: 12 } : false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: playIntro ? 0.42 : 0, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-6 sm:mt-8 max-w-[460px] text-[16.5px] sm:text-[18.5px] leading-[1.58] text-[var(--mw-ink-muted)] tracking-[-0.01em]"
+              className="mt-6 sm:mt-8 max-w-[490px] text-[16.5px] sm:text-[18.5px] leading-[1.58] text-[var(--mw-ink-muted)] tracking-[-0.01em]"
             >
-              Cultivate your potential through thoughtfully curated courses, practical learning and
-              professional certifications.
+              Build practical skills through structured, self-paced courses. Complete your
+              assessment and earn a verifiable professional certificate.
             </motion.p>
 
             <motion.div
@@ -129,7 +129,7 @@ export function SignatureHero({ variant = "crystal", skipIntro = false }: Signat
                 href="/courses"
                 className="group inline-flex items-center justify-center gap-2.5 h-[54px] px-7 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[15px] font-medium tracking-[-0.01em] transition-transform duration-150 ease-out hover:opacity-92 active:scale-[0.985]"
               >
-                <span>Explore Courses</span>
+                <span>Explore courses</span>
                 <ArrowRight
                   className="w-4 h-4 transition-transform duration-200 ease-out group-hover:translate-x-1"
                   strokeWidth={1.8}
@@ -137,7 +137,7 @@ export function SignatureHero({ variant = "crystal", skipIntro = false }: Signat
               </Link>
 
               <Link
-                href="#how-it-works"
+                href="/how-it-works"
                 className="inline-flex items-center min-h-[44px] text-[15px] font-medium text-[var(--mw-ink)]"
               >
                 <span className="mw-link-underline">How it works</span>
@@ -150,7 +150,7 @@ export function SignatureHero({ variant = "crystal", skipIntro = false }: Signat
               transition={{ duration: 0.4, delay: playIntro ? 0.6 : 0 }}
               className="mt-5 text-[13.5px] text-[var(--mw-ink-subtle)]"
             >
-              All-inclusive enrollment. Assessment and certificate included.
+              One payment. Complete course access. Certification upon passing.
             </motion.p>
           </motion.div>
 

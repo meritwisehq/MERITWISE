@@ -4,11 +4,19 @@ import { PublicPageLayout } from "@/components/public/PublicPageLayout";
 
 export const metadata = {
   title: "How MERITWISE works",
-  description: "Choose a course, learn at your own pace, and take the included assessment for your certificate.",
+  description:
+    "Discover courses, enrol through Razorpay, complete lessons, track progress, take the included assessment, and earn a verifiable certificate.",
   alternates: { canonical: "/how-it-works" },
 };
 
 export default function HowItWorksPage() {
-  const page = getPublicPage("/how-it-works")!;
-  return <PublicPageLayout page={page} eyebrow="Overview" />;
+  const base = getPublicPage("/how-it-works")!;
+  const page = {
+    ...base,
+    actions: [
+      { label: "Explore courses", target: "/courses" },
+      { label: "Certification", target: "/certification" },
+    ],
+  };
+  return <PublicPageLayout page={page} eyebrow="How it works" />;
 }

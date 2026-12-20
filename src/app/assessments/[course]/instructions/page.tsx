@@ -156,7 +156,7 @@ export default async function AssessmentInstructionsPage({
                 Certificate wallet
               </Link>
               <Link
-                href="/assessment-policy"
+                href="/certification#assessment"
                 className="min-h-[44px] px-5 rounded-full border border-[var(--mw-border-strong)] text-[14px] font-medium inline-flex items-center"
               >
                 Full assessment policy
@@ -172,7 +172,7 @@ export default async function AssessmentInstructionsPage({
               Enroll to unlock course &amp; assessment
             </Link>
             <Link
-              href="/assessment-policy"
+              href="/certification#assessment"
               className="min-h-[46px] px-5 rounded-full border border-[var(--mw-border-strong)] text-[14px] font-medium inline-flex items-center"
             >
               Full assessment policy

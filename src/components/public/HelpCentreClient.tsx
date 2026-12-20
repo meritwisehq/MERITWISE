@@ -71,7 +71,7 @@ export function HelpCentreClient({ sections }: { sections: PublicPageSection[] }
             No matching guides. Try a shorter phrase or contact support.
           </p>
           <Link
-            href="/contact"
+            href="/help#contact"
             className="inline-flex items-center justify-center min-h-[42px] px-5 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[13.5px] font-medium"
           >
             Contact support

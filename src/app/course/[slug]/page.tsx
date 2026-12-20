@@ -191,16 +191,38 @@ export default async function CourseDetailPage({
             {/* Dynamic calculated stats — never hardcoded */}
             <div className="pt-4 border-t border-[var(--mw-border)] flex flex-wrap gap-x-8 gap-y-2 text-[13.5px] text-[var(--mw-ink-subtle)] tabular">
               <span>Self-paced</span>
-              {course.stats.stagesCount > 0 && <span>{course.stats.stagesCount} stages</span>}
-              {course.stats.modulesCount > 0 && <span>{course.stats.modulesCount} modules</span>}
-              {course.stats.submodulesCount > 0 && <span>{course.stats.submodulesCount} submodules</span>}
+              {course.stats.stagesCount > 0 && (
+                <span>
+                  {course.stats.stagesCount} {course.stats.stagesCount === 1 ? "stage" : "stages"}
+                </span>
+              )}
+              {course.stats.modulesCount > 0 && (
+                <span>
+                  {course.stats.modulesCount} {course.stats.modulesCount === 1 ? "module" : "modules"}
+                </span>
+              )}
+              {course.stats.submodulesCount > 0 && (
+                <span>
+                  {course.stats.submodulesCount} {course.stats.submodulesCount === 1 ? "lesson" : "lessons"}
+                </span>
+              )}
               {course.stats.videoLecturesCount > 0 && (
-                <span>{course.stats.videoLecturesCount} video lectures</span>
+                <span>
+                  {course.stats.videoLecturesCount}{" "}
+                  {course.stats.videoLecturesCount === 1 ? "video lecture" : "video lectures"}
+                </span>
               )}
               {course.stats.learningResourcesCount > 0 && (
-                <span>{course.stats.learningResourcesCount} resources</span>
+                <span>
+                  {course.stats.learningResourcesCount}{" "}
+                  {course.stats.learningResourcesCount === 1 ? "resource" : "resources"}
+                </span>
               )}
-              {course.stats.quizzesCount > 0 && <span>{course.stats.quizzesCount} quizzes</span>}
+              {course.stats.quizzesCount > 0 && (
+                <span>
+                  {course.stats.quizzesCount} {course.stats.quizzesCount === 1 ? "quiz" : "quizzes"}
+                </span>
+              )}
               {course.totalDurationSeconds > 0 && (
                 <span>{formatDuration(course.totalDurationSeconds)} video</span>
               )}
@@ -333,7 +355,7 @@ export default async function CourseDetailPage({
                         Module {mod.position}: {mod.title}
                       </span>
                       <span className="text-[13px] font-normal text-[var(--mw-ink-subtle)] tabular">
-                        {mod.submodules.length} submodules
+                        {mod.submodules.length} {mod.submodules.length === 1 ? "lesson" : "lessons"}
                       </span>
                     </summary>
                     <ul className="mt-4 pl-2 space-y-2.5">
