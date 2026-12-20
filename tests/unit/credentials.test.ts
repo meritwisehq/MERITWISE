@@ -8,12 +8,14 @@ import {
 } from "@/lib/domain/credentials";
 import {
   QR_ERROR_CORRECTION,
+  QR_GOLD_ACCENT,
+  QR_LOGO_MAX_WIDTH_RATIO,
   QR_QUIET_ZONE_MODULES,
   buildCanonicalVerifyUrl,
   buildQrVectorData,
 } from "@/lib/domain/qr";
 
-describe("Certificate generation & vector QR codes", () => {
+describe("Certificate generation & custom-branded vector QR codes", () => {
   it("generates unique non-sequential MW-XXXX-XXXX-XXXX credential codes", () => {
     const a = generateCredentialCode();
     const b = generateCredentialCode();
@@ -21,28 +23,52 @@ describe("Certificate generation & vector QR codes", () => {
     expect(a).not.toBe(b);
   });
 
-  it("encodes strictly canonical verification URL with error correction Q and 4-module quiet zone", () => {
-    const url = buildCanonicalVerifyUrl("mw-abcd-efgh-jklm");
+  it("encodes canonical URL with EC-H, 4-module quiet zone, <=15% logo & passes jsQR decode validation", () => {
+    const code = "MW-ABCD-EFGH-JKLM";
+    const url = buildCanonicalVerifyUrl(code);
     expect(url).toBe("https://meritwise.in/verify/MW-ABCD-EFGH-JKLM");
     expect(url).not.toContain("@");
 
-    const qr = buildQrVectorData("MW-ABCD-EFGH-JKLM");
-    expect(QR_ERROR_CORRECTION).toBe("Q");
+    const qr = buildQrVectorData(code);
+    expect(QR_ERROR_CORRECTION).toBe("H");
     expect(QR_QUIET_ZONE_MODULES).toBeGreaterThanOrEqual(4);
-    expect(qr.url).toBe("https://meritwise.in/verify/MW-ABCD-EFGH-JKLM");
+    expect(QR_LOGO_MAX_WIDTH_RATIO).toBeLessThanOrEqual(0.15);
+    expect(qr.mode).toBe("branded");
+    expect(qr.validated).toBe(true);
+    expect(qr.decodedText).toBe(url);
     expect(qr.totalModules).toBe(qr.moduleCount + 8);
-    expect(qr.svgPath.length).toBeGreaterThan(200);
+    expect(qr.logoBox).not.toBeNull();
+    expect(qr.logoBox!.logoW / qr.moduleCount).toBeLessThanOrEqual(0.15);
+    expect(qr.svgMarkup).toContain(QR_GOLD_ACCENT);
+    expect(qr.svgMarkup).toContain("<path");
   });
 
-  it("prints vector QR within 25-30 mm on A4 landscape", () => {
+  it("supports validated conventional high-contrast EC-H fallback", () => {
+    const code = "MW-WXYZ-2345-6789";
+    const fb = buildQrVectorData(code, { forceFallback: true });
+    expect(fb.mode).toBe("fallback_conventional");
+    expect(fb.validated).toBe(true);
+    expect(fb.decodedText).toBe(`https://meritwise.in/verify/${code}`);
+    expect(fb.logoBox).toBeNull();
+  });
+
+  it("prints vector QR at exact 30x30 mm on A4 landscape", () => {
     const mm = (QR_PRINTED_SIZE_PT * 25.4) / 72;
-    expect(mm).toBeGreaterThanOrEqual(25);
-    expect(mm).toBeLessThanOrEqual(30);
+    expect(mm).toBeCloseTo(30, 1);
     expect(A4_WIDTH).toBeCloseTo(841.89, 1);
     expect(A4_HEIGHT).toBeCloseTo(595.28, 1);
   });
 
-  it("renders valid A4 landscape vector PDFs including long names & multilingual sanitization", async () => {
+  it("validates branded QR across 10 random credential codes without failing", () => {
+    for (let i = 0; i < 10; i++) {
+      const code = generateCredentialCode();
+      const qr = buildQrVectorData(code);
+      expect(qr.validated).toBe(true);
+      expect(qr.decodedText).toBe(`https://meritwise.in/verify/${code}`);
+    }
+  });
+
+  it("renders valid A4 landscape vector PDFs with branded QR, long names & multilingual sanitization", async () => {
     const sample = await generateCertificatePdf({
       recipientName: "Aarav Kulkarni",
       courseTitle: "Accessible Web Interfaces",
@@ -70,6 +96,6 @@ describe("Certificate generation & vector QR codes", () => {
     expect(Buffer.from(sample.slice(0, 5)).toString("ascii")).toBe("%PDF-");
     expect(Buffer.from(issued.slice(0, 5)).toString("ascii")).toBe("%PDF-");
     expect(Buffer.from(multilingual.slice(0, 5)).toString("ascii")).toBe("%PDF-");
-    expect(issued.byteLength).toBeGreaterThan(15000);
+    expect(issued.byteLength).toBeGreaterThan(25000);
   });
 });

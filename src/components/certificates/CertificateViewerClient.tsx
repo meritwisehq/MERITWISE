@@ -15,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { CertificateArtwork } from "./CertificateArtwork";
+import type { QrLogoBox } from "@/lib/domain/qr";
 
 export interface CertificateViewerClientProps {
   id: string;
@@ -28,6 +29,7 @@ export interface CertificateViewerClientProps {
   verifyUrl: string;
   qrPath: string;
   qrTotalModules: number;
+  qrLogoBox: QrLogoBox | null;
 }
 
 export function CertificateViewerClient({
@@ -42,6 +44,7 @@ export function CertificateViewerClient({
   verifyUrl,
   qrPath,
   qrTotalModules,
+  qrLogoBox,
 }: CertificateViewerClientProps) {
   const [zoomed, setZoomed] = useState(false);
   const [copyState, setCopyState] = useState<"idle" | "copied" | "error">("idle");
@@ -194,6 +197,7 @@ export function CertificateViewerClient({
             verifyUrl={verifyUrl}
             qrPath={qrPath}
             qrTotalModules={qrTotalModules}
+            qrLogoBox={qrLogoBox}
             status={status}
           />
         </div>

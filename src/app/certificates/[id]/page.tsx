@@ -63,8 +63,9 @@ export default async function PrivateCertificatePage({
       hasPdf={Boolean(cred.storage_path)}
       issueDateLabel={issueDateLabel}
       verifyUrl={qr.url}
-      qrPath={qr.svgPath}
+      qrPath={qr.modulesPath}
       qrTotalModules={qr.totalModules}
+      qrLogoBox={qr.logoBox}
     />
   );
 }

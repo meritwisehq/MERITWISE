@@ -1,7 +1,12 @@
 import crypto from "node:crypto";
 import { PDFDocument, rgb, StandardFonts, type PDFFont } from "pdf-lib";
 import { formatDateIST } from "@/lib/format";
-import { buildQrVectorData } from "@/lib/domain/qr";
+import {
+  MERITWISE_LOGO_DOT_PATH,
+  MERITWISE_LOGO_MAIN_PATH,
+  MERITWISE_LOGO_VB_W,
+  buildQrVectorData,
+} from "@/lib/domain/qr";
 
 /**
  * Credential ID generator & A4 landscape vector PDF generator
@@ -53,9 +58,9 @@ const LOGO_MAIN_PATH =
   "M10 330 194 57Q213 28 250 28H320L221 176C180 247 262 277 306 212L378 104H485L423 201C392 261 445 289 506 245C427 355 322 311 324 234C286 295 198 325 168 244L132 298Q110 330 70 330Z";
 const LOGO_DOT_PATH = "M390 87 427 32Q442 9 477 9H548L495 87Z";
 
-// QR printed size: 27 mm (strictly inside 25-30 mm spec)
+// QR printed size: exact 30 x 30 mm on A4 landscape
 const MM_TO_PT = 72 / 25.4;
-export const QR_PRINTED_SIZE_PT = 27 * MM_TO_PT; // ~76.54 pt (~109.1 SVG units)
+export const QR_PRINTED_SIZE_PT = 30 * MM_TO_PT; // 85.04 pt (~121.2 SVG units)
 
 function sanitizeWinAnsi(text: string): string {
   // Replace common smart punctuation with safe WinAnsi equivalents & strip unsupported control chars
@@ -420,10 +425,11 @@ export async function generateCertificatePdf(input: CertificatePdfInput): Promis
     color: subtle,
   });
 
-  // 10. Bottom-right Verification QR Code — Pure Vector, Error Correction Q, 4-module quiet zone, 27 mm printed size
-  const qrSize = QR_PRINTED_SIZE_PT; // 27 mm = 76.54 pt (~109.1 SVG units)
+  // 10. Bottom-right Custom-Branded Verification QR Code — 30 x 30 mm, EC-H, 4-module quiet zone, jsQR-validated
+  const qrSize = QR_PRINTED_SIZE_PT; // 30 mm = 85.04 pt
   const qrX = sealX - qrSize / 2;
-  const qrY = sy(746); // Directly below the gold seal with generous clearance above the frame
+  const qrY = sy(750); // Directly below the gold seal with generous clearance above the frame
+  const champagneGold = rgb(189 / 255, 153 / 255, 83 / 255); // #BD9953
 
   if (input.isSample) {
     // Internal test preview only — never renders a scannable credential QR
@@ -433,7 +439,7 @@ export async function generateCertificatePdf(input: CertificatePdfInput): Promis
       width: qrSize,
       height: qrSize,
       color: white,
-      borderColor: dividerColor,
+      borderColor: champagneGold,
       borderWidth: 0.75,
     });
     const txt = "NOT ISSUED";
@@ -447,54 +453,81 @@ export async function generateCertificatePdf(input: CertificatePdfInput): Promis
     });
   } else {
     const qrData = buildQrVectorData(input.credentialCode);
-    // Solid white background card extending smoothly behind caption so text stays razor-readable over waves
-    const capPadBottom = 26;
+    if (!qrData.validated) {
+      throw new Error(`QR validation failed for credential ${input.credentialCode}`);
+    }
+
+    const capPadBottom = 25;
+    // Solid white backing card + thin champagne-gold (#BD9953) outer frame around QR & caption
     page.drawRectangle({
       x: qrX,
       y: qrY - capPadBottom,
       width: qrSize,
       height: qrSize + capPadBottom,
       color: white,
-      borderColor: rgb(228 / 255, 222 / 255, 208 / 255),
-      borderWidth: 0.6,
     });
+    // Thin champagne-gold outer frame strictly framing the 30x30 mm QR box
+    page.drawRectangle({
+      x: qrX,
+      y: qrY,
+      width: qrSize,
+      height: qrSize,
+      borderColor: champagneGold,
+      borderWidth: 0.85,
+    });
+
     const modPt = qrSize / qrData.totalModules;
-    for (let r = 0; r < qrData.moduleCount; r++) {
-      let runStart = -1;
-      for (let c = 0; c <= qrData.moduleCount; c++) {
-        const dark = c < qrData.moduleCount && qrData.isDark(r, c);
-        if (dark && runStart === -1) {
-          runStart = c;
-        } else if (!dark && runStart !== -1) {
-          const runLen = c - runStart;
-          page.drawRectangle({
-            x: qrX + (runStart + qrData.quietZone) * modPt,
-            y: qrY + qrSize - (r + qrData.quietZone + 1) * modPt,
-            width: runLen * modPt,
-            height: modPt,
-            color: ink,
-          });
-          runStart = -1;
-        }
-      }
+    // Render pure-vector QR modules (rounded data modules + crisp finder patterns, or fallback squares)
+    page.drawSvgPath(qrData.modulesPath, {
+      x: qrX,
+      y: qrY + qrSize,
+      scale: modPt,
+      color: ink,
+    });
+
+    // Centered original MERITWISE symbol (black body + #BD9953 dot) inside white isolation area
+    if (qrData.logoBox) {
+      const lb = qrData.logoBox;
+      page.drawRectangle({
+        x: qrX + lb.padX * modPt,
+        y: qrY + qrSize - (lb.padY + lb.padH) * modPt,
+        width: lb.padW * modPt,
+        height: lb.padH * modPt,
+        color: white,
+      });
+      const logoScale = (lb.logoW * modPt) / MERITWISE_LOGO_VB_W;
+      const logoTopY = qrY + qrSize - lb.logoY * modPt;
+      const logoLeftX = qrX + lb.logoX * modPt;
+      page.drawSvgPath(MERITWISE_LOGO_MAIN_PATH, {
+        x: logoLeftX,
+        y: logoTopY,
+        scale: logoScale,
+        color: ink,
+      });
+      page.drawSvgPath(MERITWISE_LOGO_DOT_PATH, {
+        x: logoLeftX,
+        y: logoTopY,
+        scale: logoScale,
+        color: champagneGold,
+      });
     }
 
-    // Caption directly below QR code: "Scan to verify" / "meritwise.in/verify"
-    const cap1 = "Scan to verify";
-    const cap1W = sansBold.widthOfTextAtSize(cap1, 7.2);
+    // Caption directly below QR code: "SCAN TO VERIFY" + meritwise.in/verify
+    const cap1 = "SCAN TO VERIFY";
+    const cap1W = sansBold.widthOfTextAtSize(cap1, 6.9);
     page.drawText(cap1, {
       x: sealX - cap1W / 2,
-      y: qrY - 10,
-      size: 7.2,
+      y: qrY - 10.5,
+      size: 6.9,
       font: sansBold,
       color: ink,
     });
     const cap2 = "meritwise.in/verify";
-    const cap2W = sans.widthOfTextAtSize(cap2, 6.4);
+    const cap2W = sans.widthOfTextAtSize(cap2, 6.3);
     page.drawText(cap2, {
       x: sealX - cap2W / 2,
       y: qrY - 19.5,
-      size: 6.4,
+      size: 6.3,
       font: sans,
       color: subtle,
     });

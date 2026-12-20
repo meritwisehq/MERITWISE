@@ -1,4 +1,9 @@
 import React from "react";
+import type { QrLogoBox } from "@/lib/domain/qr";
+
+const LOGO_MAIN_D =
+  "M10 330 194 57Q213 28 250 28H320L221 176C180 247 262 277 306 212L378 104H485L423 201C392 261 445 289 506 245C427 355 322 311 324 234C286 295 198 325 168 244L132 298Q110 330 70 330Z";
+const LOGO_DOT_D = "M390 87 427 32Q442 9 477 9H548L495 87Z";
 
 export interface CertificateArtworkProps {
   recipientName: string;
@@ -8,6 +13,7 @@ export interface CertificateArtworkProps {
   verifyUrl: string;
   qrPath: string;
   qrTotalModules: number;
+  qrLogoBox: QrLogoBox | null;
   status: string;
 }
 
@@ -58,6 +64,7 @@ export function CertificateArtwork({
   verifyUrl,
   qrPath,
   qrTotalModules,
+  qrLogoBox,
   status,
 }: CertificateArtworkProps) {
   const nameLen = recipientName.trim().length;
@@ -74,11 +81,11 @@ export function CertificateArtwork({
   const courseStartY = descY + 56;
   const courseLineStep = courseSize * 1.18;
 
-  // Bottom-right QR card: 27 mm printed equivalent = 109.1 SVG units on 1200-unit A4 width
-  const qrSize = 110;
+  // Bottom-right custom-branded QR card: exact 30 x 30 mm printed equivalent = 121.2 SVG units on 1200-unit A4 width
+  const qrSize = 121.2;
   const qrCenterX = 982;
   const qrX = qrCenterX - qrSize / 2;
-  const qrY = 636;
+  const qrY = 626;
   const isActive = status === "issued";
 
   return (
@@ -228,14 +235,17 @@ export function CertificateArtwork({
           <circle cx="68" r="2" fill="#a67c34" />
         </g>
 
-        {/* Bottom-right Verification QR Code — solid white card, vector Q, 4-module quiet zone */}
-        <g transform={`translate(${qrX} ${qrY - 10})`}>
+        {/* Bottom-right Custom-Branded Verification QR Code — 30x30 mm, EC-H, #BD9953 frame */}
+        <g transform={`translate(${qrX} ${qrY})`}>
+          {/* Solid white backing behind QR & caption for sharp contrast over engraved waves */}
+          <rect width={qrSize} height={qrSize + 36} fill="#ffffff" />
+          {/* Thin champagne-gold (#BD9953) outer frame around QR square */}
           <rect
             width={qrSize}
-            height={qrSize + 36}
+            height={qrSize}
             fill="#ffffff"
-            stroke="#e4ded0"
-            strokeWidth="0.9"
+            stroke="#BD9953"
+            strokeWidth="1.2"
           />
           {isActive ? (
             <svg
@@ -244,11 +254,32 @@ export function CertificateArtwork({
               width={qrSize}
               height={qrSize}
               viewBox={`0 0 ${qrTotalModules} ${qrTotalModules}`}
-              shapeRendering="crispEdges"
               aria-hidden="true"
             >
               <rect width={qrTotalModules} height={qrTotalModules} fill="#ffffff" />
               <path d={qrPath} fill="#111111" />
+              {qrLogoBox && (
+                <>
+                  <rect
+                    x={qrLogoBox.padX}
+                    y={qrLogoBox.padY}
+                    width={qrLogoBox.padW}
+                    height={qrLogoBox.padH}
+                    rx={qrLogoBox.padRx}
+                    fill="#ffffff"
+                  />
+                  <svg
+                    x={qrLogoBox.logoX}
+                    y={qrLogoBox.logoY}
+                    width={qrLogoBox.logoW}
+                    height={qrLogoBox.logoH}
+                    viewBox="0 0 560 340"
+                  >
+                    <path fill="#111111" d={LOGO_MAIN_D} />
+                    <path fill="#BD9953" d={LOGO_DOT_D} />
+                  </svg>
+                </>
+              )}
             </svg>
           ) : (
             <text
@@ -265,22 +296,22 @@ export function CertificateArtwork({
           )}
           <text
             x={qrSize / 2}
-            y={qrSize + 13}
+            y={qrSize + 15}
             textAnchor="middle"
-            fontSize="11"
+            fontSize="9.8"
             fontWeight="bold"
-            fill="#191b19"
-            letterSpacing="0.4"
+            fill="#111111"
+            letterSpacing="1.2"
           >
-            Scan to verify
+            SCAN TO VERIFY
           </text>
           <text
             x={qrSize / 2}
-            y={qrSize + 27}
+            y={qrSize + 28}
             textAnchor="middle"
-            fontSize="9.8"
+            fontSize="9"
             fill="#665e52"
-            letterSpacing="0.3"
+            letterSpacing="0.2"
           >
             meritwise.in/verify
           </text>
