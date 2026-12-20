@@ -101,7 +101,7 @@ export default async function PaymentStatusPage({
 
         <p className="text-[12px] text-[var(--mw-ink-subtle)] flex items-center justify-center gap-1.5 text-center pt-1">
           <ShieldCheck className="w-3.5 h-3.5 text-[var(--mw-deep-gold)] shrink-0" />
-          Verified via HMAC-SHA256 payment confirmation. Do not pay a second time for this order.
+          Payment verified securely. Do not pay a second time for this order.
         </p>
       </GlassSurface>
     </div>
