@@ -1,0 +1,1812 @@
+{
+  "/how-it-works": {
+    "path": "/how-it-works",
+    "title": "How MERITWISE works",
+    "lead": "Choose a course, learn at your own pace and take the included assessment. A single course fee covers the materials and your certificate when you pass.",
+    "actions": [
+      {
+        "label": "Explore courses",
+        "target": "/courses"
+      },
+      {
+        "label": "Compare prices",
+        "target": "/pricing"
+      }
+    ],
+    "sections": [
+      {
+        "heading": "Choose the right course",
+        "body": "Compare the outcomes with what you want to do. Open the curriculum to see the lesson titles, language, estimated study time and prerequisites. Check the access period, completion rules and assessment conditions before enrolling.",
+        "anchor": "choose-the-right-course"
+      },
+      {
+        "heading": "Enrol with your learning account",
+        "body": "Select Enrol now and sign in with the Google account you intend to keep using. Review your name, course, any eligible discount and the final amount in rupees. Complete payment through Razorpay. Your receipt appears in Purchases once payment is confirmed.",
+        "anchor": "enrol-with-your-learning-account"
+      },
+      {
+        "heading": "Find everything in My Learning",
+        "body": "Open the course from your dashboard. Each lesson lists the resources that belong to it. You may see a video, an audio lesson, reading material, PDF notes or presentation slides. Your purchase covers the selected course. Other courses have their own enrolments.",
+        "anchor": "find-everything-in-my-learning"
+      },
+      {
+        "heading": "Keep your place",
+        "body": "Use Resume to return to your saved position. For media lessons, the progress indicator tracks the portions you have covered. Skipping ahead does not complete the skipped section. Select Mark as completed when the lesson requirement is met. Optional activities do not hold up completion.",
+        "anchor": "keep-your-place"
+      },
+      {
+        "heading": "Finish and take the assessment",
+        "body": "When all required lessons are complete, select Complete course. Check the time limit, passing score and retry conditions. Start when you have a reliable connection and enough time. You do not need to pay again.",
+        "anchor": "finish-and-take-the-assessment"
+      },
+      {
+        "heading": "Collect your certificate",
+        "body": "After you pass, open Certificates to download your Certificate of Completion. You can share its verification link without sharing your account. If the document is still being prepared, return to the same page later.",
+        "anchor": "collect-your-certificate"
+      },
+      {
+        "heading": "Paid but still locked?",
+        "body": "Check Purchases using the account you paid with. If the payment is pending, keep the reference and avoid paying twice. Contact support if access is still missing.",
+        "anchor": "paid-but-still-locked"
+      }
+    ],
+    "seoTitle": "How MERITWISE works | MERITWISE",
+    "description": "Choose a course, learn at your own pace and take the included assessment. A single course fee covers the materials and your certificate when you pass.",
+    "status": "review_required",
+    "canonical": "https://meritwise.in/how-it-works"
+  },
+  "/certification": {
+    "path": "/certification",
+    "title": "Earning your certificate",
+    "lead": "A MERITWISE Certificate of Completion records the course you completed and confirms that you passed its assessment. Certification is included in the course fee.",
+    "actions": [
+      {
+        "label": "View my certificates",
+        "target": "/certificates"
+      },
+      {
+        "label": "Verify a certificate",
+        "target": "/verify"
+      }
+    ],
+    "sections": [
+      {
+        "heading": "What you need to complete",
+        "body": "Finish each required lesson and confirm course completion. Review the assessment instructions for your enrolment. You must achieve the published passing score. Buying a course alone does not qualify you for a certificate.",
+        "anchor": "what-you-need-to-complete"
+      },
+      {
+        "heading": "Before the assessment",
+        "body": "Check your name carefully, including spelling and the order of your initials. Read the time limit, permitted resources, attempt rules and any waiting period. If you need an adjustment, contact us before starting.",
+        "anchor": "before-the-assessment"
+      },
+      {
+        "heading": "If you do not pass",
+        "body": "Open Results to see your score and the topics to revisit. The next available attempt appears according to the rules for your course. Included reattempts carry no additional assessment fee.",
+        "anchor": "if-you-do-not-pass"
+      },
+      {
+        "heading": "When you pass",
+        "body": "We prepare your digital certificate and notify you when it is ready. Sign in and open Certificates to download your PDF. You can return to the same record to download it again.",
+        "anchor": "when-you-pass"
+      },
+      {
+        "heading": "What the record contains",
+        "body": "Your certificate identifies the learner, course, issue date and unique credential ID. The QR code leads to the official verification service on meritwise.in. The current record is the place to check whether a credential remains active.",
+        "anchor": "what-the-record-contains"
+      },
+      {
+        "heading": "How to share it",
+        "body": "Copy the verification link from Certificates. When adding it to a professional profile, use the issuer details shown on the issued document. Share the link only with people you intend to give access to the verification record.",
+        "anchor": "how-to-share-it"
+      },
+      {
+        "heading": "Corrections and reviews",
+        "body": "If you spot an error, open the issued credential and choose Request correction. Explain the change without attaching identity documents unless we request them through a secure channel. A corrected record may replace an earlier one.",
+        "anchor": "corrections-and-reviews"
+      },
+      {
+        "heading": "Recognition",
+        "body": "Acceptance depends on the receiving employer, institution or professional body. Check with them before purchasing for a specific requirement. Completion carries no automatic degree credit, professional licence, employment or placement guarantee.",
+        "anchor": "recognition"
+      }
+    ],
+    "seoTitle": "Earning your certificate | MERITWISE",
+    "description": "A MERITWISE Certificate of Completion records the course you completed and confirms that you passed its assessment. Certification is included in the course fee.",
+    "status": "review_required",
+    "canonical": "https://meritwise.in/certification"
+  },
+  "/verify": {
+    "path": "/verify",
+    "title": "Verify a certificate",
+    "lead": "Enter the credential ID on a MERITWISE Certificate of Completion to check its current status. You can verify a record without signing in.",
+    "actions": [
+      {
+        "label": "Report a discrepancy",
+        "target": "/report-fraud"
+      },
+      {
+        "label": "About certification",
+        "target": "/certification"
+      }
+    ],
+    "sections": [
+      {
+        "heading": "Where to find the ID",
+        "body": "Look for Credential ID on the issued document or ask the holder for their verification link. If you scan a QR code, check that the address begins with https://meritwise.in/verify/ before you continue.",
+        "anchor": "where-to-find-the-id"
+      },
+      {
+        "heading": "What to compare",
+        "body": "Check the course title, issue date, credential ID and any displayed recipient information against the document you received. The verification service confirms the record. It cannot establish who is presenting a copy.",
+        "anchor": "what-to-compare"
+      },
+      {
+        "heading": "What remains private",
+        "body": "The public result does not include the learner’s email address, phone number, marks, payment information or private certificate file. There is no public search by learner name.",
+        "anchor": "what-remains-private"
+      },
+      {
+        "heading": "When a result needs review",
+        "body": "A typing error or a temporary service interruption can prevent verification. Check the ID before drawing a conclusion. If a document differs from an active record, report the discrepancy and keep the original file private.",
+        "anchor": "when-a-result-needs-review"
+      }
+    ],
+    "seoTitle": "Verify a certificate | MERITWISE",
+    "description": "Enter the credential ID on a MERITWISE Certificate of Completion to check its current status. You can verify a record without signing in.",
+    "status": "review_required",
+    "canonical": "https://meritwise.in/verify"
+  },
+  "/help": {
+    "path": "/help",
+    "title": "Help Centre",
+    "lead": "Find your course, resolve a payment issue or get help with an assessment. Start with the task you were trying to complete.",
+    "actions": [
+      {
+        "label": "Contact support",
+        "target": "/contact"
+      },
+      {
+        "label": "Check service status",
+        "target": "/status"
+      }
+    ],
+    "sections": [
+      {
+        "heading": "I paid but cannot open my course",
+        "body": "1. Sign in with the account used at checkout. 2. Open Purchases and locate the order. 3. If it is confirmed, return to My Learning and refresh. If it is pending, do not pay again. If it failed but you were debited, contact us with the reference, amount and date.",
+        "anchor": "i-paid-but-cannot-open-my-course"
+      },
+      {
+        "heading": "I cannot find a previous enrolment",
+        "body": "Check which Google account is signed in. Sign out and select the account used for payment. Search My Learning by course title and include completed courses. If the original account is inaccessible, use Contact us for an ownership review.",
+        "anchor": "i-cannot-find-a-previous-enrolment"
+      },
+      {
+        "heading": "My video or audio will not play",
+        "body": "Confirm that other lessons open. Check your connection, sound output and browser playback settings. Reopen the lesson to refresh access. If a single item fails, report its title, device, browser and any error shown.",
+        "anchor": "my-video-or-audio-will-not-play"
+      },
+      {
+        "heading": "My notes or slides will not open",
+        "body": "Open the resource from its lesson instead of a saved file link. Try Open document if the embedded viewer does not load. Tell us whether Notes or Slides is affected and include the lesson title.",
+        "anchor": "my-notes-or-slides-will-not-open"
+      },
+      {
+        "heading": "My progress has stopped",
+        "body": "Reconnect and wait for the save indicator. Review any skipped sections. If Mark as completed is available, select it once. Check the module list for another required lesson. Report the last position you saw if progress remains incorrect.",
+        "anchor": "my-progress-has-stopped"
+      },
+      {
+        "heading": "I lost connection during an assessment",
+        "body": "Reopen the same attempt immediately. Time may continue to run while disconnected. Check which answers were saved before continuing. If the attempt ended, open Results and contact support with the time of the interruption. Do not send exam questions.",
+        "anchor": "i-lost-connection-during-an-assessment"
+      },
+      {
+        "heading": "I passed but cannot see my certificate",
+        "body": "Check Results first. If the pass is recorded, look under Certificates for the preparation status. If generation has failed, send your course and attempt reference. You do not need to purchase or take the course again.",
+        "anchor": "i-passed-but-cannot-see-my-certificate"
+      },
+      {
+        "heading": "I need a receipt or a refund",
+        "body": "Download the receipt from Purchases. To request a review, select the affected order and describe the issue. Use the refund policy to check what information is required.",
+        "anchor": "i-need-a-receipt-or-a-refund"
+      },
+      {
+        "heading": "I need accessible learning materials",
+        "body": "Tell us the course, resource and format that would help. For an assessment adjustment, contact us before starting the timer. Avoid sharing medical records in an initial request.",
+        "anchor": "i-need-accessible-learning-materials"
+      },
+      {
+        "heading": "I suspect fraud",
+        "body": "If money may have been taken, contact your bank immediately and call 1930 in India. Use Report fraud to alert AXIOMIS TECHNOLOGIES about suspected misuse of MERITWISE.",
+        "anchor": "i-suspect-fraud"
+      }
+    ],
+    "seoTitle": "Help Centre | MERITWISE",
+    "description": "Find your course, resolve a payment issue or get help with an assessment. Start with the task you were trying to complete.",
+    "status": "review_required",
+    "canonical": "https://meritwise.in/help"
+  },
+  "/roadmaps": {
+    "path": "/roadmaps",
+    "title": "Learning roadmaps",
+    "lead": "Start with the outcome you want. A roadmap suggests an order for related courses so you can see where to begin and what to take next.",
+    "actions": [
+      {
+        "label": "Explore courses",
+        "target": "/courses"
+      },
+      {
+        "label": "How learning works",
+        "target": "/how-it-works"
+      }
+    ],
+    "sections": [
+      {
+        "heading": "Choose a starting point",
+        "body": "Read the starting skills for each path. If you already have the foundations, compare the next course’s prerequisites with what you know. A recommended sequence does not waive a course requirement.",
+        "anchor": "choose-a-starting-point"
+      },
+      {
+        "heading": "Follow the sequence",
+        "body": "Begin with the foundation course, then move to applied work. Optional courses let you explore a specialism without changing the main sequence. Open a course to check its curriculum, access period and assessment rules.",
+        "anchor": "follow-the-sequence"
+      },
+      {
+        "heading": "Plan your time and cost",
+        "body": "Study times are estimates. Allow extra time for practice and assessment. Each course is priced separately unless a specific bundle is shown. Following a roadmap does not enrol you or charge your account.",
+        "anchor": "plan-your-time-and-cost"
+      },
+      {
+        "heading": "Continue where you left off",
+        "body": "Sign in to see which courses you own and which you have completed. Select Resume for an active course. You can start another course whenever you meet its entry requirements.",
+        "anchor": "continue-where-you-left-off"
+      },
+      {
+        "heading": "Understand what you earn",
+        "body": "Each qualifying course has its own assessment and Certificate of Completion. Completing a suggested path does not create an additional qualification.",
+        "anchor": "understand-what-you-earn"
+      }
+    ],
+    "seoTitle": "Learning roadmaps | MERITWISE",
+    "description": "Start with the outcome you want. A roadmap suggests an order for related courses so you can see where to begin and what to take next.",
+    "status": "review_required",
+    "canonical": "https://meritwise.in/roadmaps"
+  },
+  "/pricing": {
+    "path": "/pricing",
+    "title": "Course pricing",
+    "lead": "One payment covers the course materials, assessment, included reattempts and a digital certificate when you pass. There is no separate certificate fee.",
+    "actions": [
+      {
+        "label": "Browse courses",
+        "target": "/courses"
+      },
+      {
+        "label": "Refunds and cancellations",
+        "target": "/refund-policy"
+      }
+    ],
+    "sections": [
+      {
+        "heading": "What the fee includes",
+        "body": "Your enrolment unlocks the selected course, its listed lessons and study materials, progress tracking and assessment. You may download your earned certificate again without paying a reissue fee for that download.",
+        "anchor": "what-the-fee-includes"
+      },
+      {
+        "heading": "Access period",
+        "body": "Review the access period on each course before paying. It determines how long you can study and complete the requirements. Your purchase record keeps the terms that applied to your order.",
+        "anchor": "access-period"
+      },
+      {
+        "heading": "Your total in rupees",
+        "body": "Check the course price, any discount, applicable taxes and total payable amount before confirming. Where tax is included, the breakdown identifies it without adding it twice. A displayed course price is a one-time purchase. There is no automatic renewal.",
+        "anchor": "your-total-in-rupees"
+      },
+      {
+        "heading": "Using a discount",
+        "body": "Enter your code at checkout and select Apply. Review the revised amount before paying. Offer dates, eligible courses and redemption limits vary. An unsuccessful code does not change the total.",
+        "anchor": "using-a-discount"
+      },
+      {
+        "heading": "Already enrolled?",
+        "body": "Sign in and go to My Learning. If a payment is still being checked, use Purchases to follow its status. Please avoid starting another payment for the same course.",
+        "anchor": "already-enrolled"
+      },
+      {
+        "heading": "Before you pay",
+        "body": "Check the assessment requirements, device needs and refund conditions. Contact us if a particular course or credential must meet a requirement set by your employer or institution.",
+        "anchor": "before-you-pay"
+      }
+    ],
+    "seoTitle": "Course pricing | MERITWISE",
+    "description": "One payment covers the course materials, assessment, included reattempts and a digital certificate when you pass. There is no separate certificate fee.",
+    "status": "review_required",
+    "canonical": "https://meritwise.in/pricing"
+  },
+  "/about": {
+    "path": "/about",
+    "title": "About MERITWISE",
+    "lead": "MERITWISE is a digital learning and professional certification platform owned and operated by AXIOMIS TECHNOLOGIES.",
+    "actions": [
+      {
+        "label": "Explore courses",
+        "target": "/courses"
+      },
+      {
+        "label": "Visit AXIOMIS TECHNOLOGIES",
+        "target": "https://axiomis.in"
+      }
+    ],
+    "sections": [
+      {
+        "heading": "Why we built MERITWISE",
+        "body": "Choosing a course should start with a clear understanding of what you will learn, how much time to set aside and how your work will be assessed. We bring that information together before you enrol.",
+        "anchor": "why-we-built-meritwise"
+      },
+      {
+        "heading": "How learning is organised",
+        "body": "Courses are divided into modules and lessons. Depending on the subject, you may work with video, audio, readings, notes and presentation slides. You can return to your saved progress and revisit topics within your access period.",
+        "anchor": "how-learning-is-organised"
+      },
+      {
+        "heading": "What completion means",
+        "body": "A certificate records that you completed the required learning and passed the assessment for a specific course. Each issued credential has a verification record so that you can share the result with a person or institution of your choice.",
+        "anchor": "what-completion-means"
+      },
+      {
+        "heading": "Who operates the platform",
+        "body": "AXIOMIS TECHNOLOGIES operates MERITWISE, manages course delivery and handles payments, learner support and credential administration. You may see AXIOMIS TECHNOLOGIES on documents associated with your enrolment.",
+        "anchor": "who-operates-the-platform"
+      },
+      {
+        "heading": "Where to find us",
+        "body": "Use meritwise.in to explore courses, manage your learning and verify credentials. Visit axiomis.in for information about AXIOMIS TECHNOLOGIES. For questions about a MERITWISE purchase, use Contact us on this platform.",
+        "anchor": "where-to-find-us"
+      }
+    ],
+    "seoTitle": "About MERITWISE | MERITWISE",
+    "description": "MERITWISE is a digital learning and professional certification platform owned and operated by AXIOMIS TECHNOLOGIES.",
+    "status": "review_required",
+    "canonical": "https://meritwise.in/about"
+  },
+  "/trust": {
+    "path": "/trust",
+    "title": "Trust Centre",
+    "lead": "Check who operates MERITWISE, what your purchase includes and how to verify an achievement or raise a concern.",
+    "actions": [
+      {
+        "label": "Verify a certificate",
+        "target": "/verify"
+      },
+      {
+        "label": "Report fraud",
+        "target": "/report-fraud"
+      }
+    ],
+    "sections": [
+      {
+        "heading": "Official websites",
+        "body": "MERITWISE is a product of AXIOMIS TECHNOLOGIES. Use meritwise.in for learning and verification. The operator’s website is axiomis.in. Check the complete address before entering information.",
+        "anchor": "official-websites"
+      },
+      {
+        "heading": "A clear purchase",
+        "body": "Check the curriculum, course fee, access period and assessment terms first. Pay only through checkout on the platform. A payment receipt records your purchase. A certificate records a separate academic outcome.",
+        "anchor": "a-clear-purchase"
+      },
+      {
+        "heading": "Assessment integrity",
+        "body": "Each learner must complete the required lessons and submit their own answers. If an interruption or error affects an attempt, you may ask for a review. Report any request to buy a passing grade.",
+        "anchor": "assessment-integrity"
+      },
+      {
+        "heading": "Verification and privacy",
+        "body": "An issued credential has a unique verification link. Public results disclose limited information. Your account, assessment answers, payments and downloadable certificate remain separate from that public result.",
+        "anchor": "verification-and-privacy"
+      },
+      {
+        "heading": "If something goes wrong",
+        "body": "Start with Help for common issues. Contact support for an individual case. Use Grievance redressal for a formal complaint or Report fraud for suspected impersonation or misuse. You can keep a reference for follow-up.",
+        "anchor": "if-something-goes-wrong"
+      }
+    ],
+    "seoTitle": "Trust Centre | MERITWISE",
+    "description": "Check who operates MERITWISE, what your purchase includes and how to verify an achievement or raise a concern.",
+    "status": "review_required",
+    "canonical": "https://meritwise.in/trust"
+  },
+  "/security": {
+    "path": "/security",
+    "title": "Account and payment security",
+    "lead": "Protect your sign-in, recognise unusual payment requests and report concerns about your MERITWISE account.",
+    "actions": [
+      {
+        "label": "Report a concern",
+        "target": "/report-fraud"
+      },
+      {
+        "label": "Get account help",
+        "target": "/contact"
+      }
+    ],
+    "sections": [
+      {
+        "heading": "If you suspect unauthorised access",
+        "body": "Use a trusted device to secure your Google account, review signed-in devices and remove unfamiliar sessions. Sign out of MERITWISE on shared devices. Tell us when you noticed the activity and which records appear affected.",
+        "anchor": "if-you-suspect-unauthorised-access"
+      },
+      {
+        "heading": "Before you pay",
+        "body": "Start at meritwise.in and confirm the course and total before continuing to checkout. Do not transfer money to a personal account on the instruction of someone claiming to represent the platform.",
+        "anchor": "before-you-pay"
+      },
+      {
+        "heading": "Information to keep private",
+        "body": "Never give a support representative your password, OTP, UPI PIN, card security code, recovery code or full payment credentials. Never approve a payment request to receive a refund.",
+        "anchor": "information-to-keep-private"
+      },
+      {
+        "heading": "Protect your learning records",
+        "body": "Do not share session links or access to your account. Send an official verification link when an employer wants to confirm a credential. Keep receipts and private downloads off public forums.",
+        "anchor": "protect-your-learning-records"
+      },
+      {
+        "heading": "Report a technical concern",
+        "body": "Use Contact us and select Security concern. Describe what you observed, when and on which page. Remove personal data, credentials and private links. Do not access another person’s records or publish sensitive details.",
+        "anchor": "report-a-technical-concern"
+      },
+      {
+        "heading": "Financial loss",
+        "body": "Contact your bank immediately using its official reporting channel. In India, call 1930 and visit cybercrime.gov.in. Do not wait for a platform response before reporting suspected financial fraud.",
+        "anchor": "financial-loss"
+      }
+    ],
+    "seoTitle": "Account and payment security | MERITWISE",
+    "description": "Protect your sign-in, recognise unusual payment requests and report concerns about your MERITWISE account.",
+    "status": "review_required",
+    "canonical": "https://meritwise.in/security"
+  },
+  "/status": {
+    "path": "/status",
+    "title": "Service status",
+    "lead": "Check current interruptions, planned maintenance and recent updates for MERITWISE services. Times are shown in Indian Standard Time.",
+    "actions": [
+      {
+        "label": "Get help",
+        "target": "/help"
+      },
+      {
+        "label": "Report an issue",
+        "target": "/contact"
+      }
+    ],
+    "sections": [
+      {
+        "heading": "Services covered",
+        "body": "Check sign-in, course access, video and audio, study materials, payments, assessments, certificate downloads and public verification separately. A problem in one service may leave the others available.",
+        "anchor": "services-covered"
+      },
+      {
+        "heading": "Understanding an update",
+        "body": "Investigating means we are checking a report. Identified means the cause has been located. Monitoring means a change has been made and we are checking recovery. Resolved means service has been restored for the reported incident.",
+        "anchor": "understanding-an-update"
+      },
+      {
+        "heading": "While a payment is pending",
+        "body": "Keep the order reference. Check Purchases before trying again. A delay in displaying the result does not by itself mean the payment failed.",
+        "anchor": "while-a-payment-is-pending"
+      },
+      {
+        "heading": "During an assessment interruption",
+        "body": "Return to the same attempt if possible. Record the time and any error message without copying exam content. A service notice alone does not confirm an extension. Contact support for an individual review.",
+        "anchor": "during-an-assessment-interruption"
+      },
+      {
+        "heading": "Planned maintenance",
+        "body": "Each notice lists the affected services and expected start and end times. Check the latest update before starting a timed assessment.",
+        "anchor": "planned-maintenance"
+      },
+      {
+        "heading": "If your issue is missing",
+        "body": "A service may be available generally while an individual account is affected. Send the page, time, browser and error message through Contact us.",
+        "anchor": "if-your-issue-is-missing"
+      }
+    ],
+    "seoTitle": "Service status | MERITWISE",
+    "description": "Check current interruptions, planned maintenance and recent updates for MERITWISE services. Times are shown in Indian Standard Time.",
+    "status": "review_required",
+    "canonical": "https://meritwise.in/status"
+  },
+  "/contact": {
+    "path": "/contact",
+    "title": "Contact us",
+    "lead": "Choose the subject that best describes your question. Include the course or order reference if you have one so we can locate the right record.",
+    "actions": [
+      {
+        "label": "Open Help Centre",
+        "target": "/help"
+      },
+      {
+        "label": "Raise a grievance",
+        "target": "/grievance"
+      }
+    ],
+    "sections": [
+      {
+        "heading": "Before you send a request",
+        "body": "For a missing course, check the account you used at checkout and the order status in Purchases. For technical issues, note the device, browser and time of the issue. Check Service status for current interruptions.",
+        "anchor": "before-you-send-a-request"
+      },
+      {
+        "heading": "Questions before enrolment",
+        "body": "Tell us which course you are considering and what you need to know about its content, prerequisites, language, access period or assessment. You do not need an order reference.",
+        "anchor": "questions-before-enrolment"
+      },
+      {
+        "heading": "Payments, access and certificates",
+        "body": "Include the affected course and, where available, an order, attempt or credential ID. If you are signing in from another account, explain this in the message. Do not attach bank statements or identity documents unless specifically requested through an approved channel.",
+        "anchor": "payments-access-and-certificates"
+      },
+      {
+        "heading": "Privacy, security and accessibility",
+        "body": "Choose the relevant subject so the request reaches the correct team. For an accessibility request, describe the barrier and the format or adjustment that would help you.",
+        "anchor": "privacy-security-and-accessibility"
+      },
+      {
+        "heading": "What happens next",
+        "body": "After submission, save the reference shown on screen. Use it with your private tracking method to read replies and provide more detail. Keep the same case open for follow-up instead of filing the same issue again.",
+        "anchor": "what-happens-next"
+      },
+      {
+        "heading": "Other enquiries",
+        "body": "For information about AXIOMIS TECHNOLOGIES, visit axiomis.in. Use this page for MERITWISE learning and purchase enquiries.",
+        "anchor": "other-enquiries"
+      }
+    ],
+    "seoTitle": "Contact us | MERITWISE",
+    "description": "Choose the subject that best describes your question. Include the course or order reference if you have one so we can locate the right record.",
+    "status": "review_required",
+    "canonical": "https://meritwise.in/contact"
+  },
+  "/report-fraud": {
+    "path": "/report-fraud",
+    "title": "Report suspected fraud",
+    "lead": "If money has left your account without your permission, contact your bank immediately. In India, call 1930 and report the incident at cybercrime.gov.in.",
+    "actions": [
+      {
+        "label": "Call 1930",
+        "target": "tel:1930"
+      },
+      {
+        "label": "National Cyber Crime Reporting Portal",
+        "target": "https://cybercrime.gov.in/"
+      }
+    ],
+    "sections": [
+      {
+        "heading": "Stop further contact",
+        "body": "Do not make another transfer, approve a collect request or install a remote-access app at someone’s request. Use your bank’s own website or app to find its fraud reporting channel.",
+        "anchor": "stop-further-contact"
+      },
+      {
+        "heading": "What to report here",
+        "body": "Tell us about a fake MERITWISE website or account, an unauthorised offer, an impersonator, a request for payment outside checkout, a forged document or a credential offered for sale.",
+        "anchor": "what-to-report-here"
+      },
+      {
+        "heading": "Keep the original evidence",
+        "body": "Preserve the time, sender, suspicious address and payment reference. Submit a redacted copy if needed. Do not open suspicious links to gather more evidence. Remove passwords, tokens, personal addresses and unrelated messages.",
+        "anchor": "keep-the-original-evidence"
+      },
+      {
+        "heading": "How we use your report",
+        "body": "AXIOMIS TECHNOLOGIES reviews reports involving MERITWISE, checks relevant platform records and may restrict affected activity or seek further information. We may be unable to disclose actions involving another account.",
+        "anchor": "how-we-use-your-report"
+      },
+      {
+        "heading": "After submission",
+        "body": "Save your report reference. Reporting to MERITWISE does not freeze a bank transfer, file a police complaint or guarantee recovery. Continue with your bank and the appropriate authorities even while we review the report.",
+        "anchor": "after-submission"
+      }
+    ],
+    "seoTitle": "Report suspected fraud | MERITWISE",
+    "description": "Report suspected impersonation, fraudulent payment requests or altered MERITWISE credentials and find urgent reporting options in India.",
+    "status": "review_required",
+    "canonical": "https://meritwise.in/report-fraud"
+  },
+  "/grievance": {
+    "path": "/grievance",
+    "title": "Grievance redressal",
+    "lead": "Raise a formal complaint about a MERITWISE purchase, service, assessment or credential. AXIOMIS TECHNOLOGIES is responsible for handling your complaint.",
+    "actions": [
+      {
+        "label": "Track a case",
+        "target": "action:track"
+      },
+      {
+        "label": "National Consumer Helpline",
+        "target": "https://consumerhelpline.gov.in/"
+      }
+    ],
+    "sections": [
+      {
+        "heading": "When to use this process",
+        "body": "Use this route for an unresolved service issue or to make a formal complaint directly. A previous support ticket may help us locate the issue, but you can submit a grievance without one.",
+        "anchor": "when-to-use-this-process"
+      },
+      {
+        "heading": "What to include",
+        "body": "Give your name, a way to contact you, the event date, the affected course or service, a short account of what happened and the outcome you are seeking. Supply an order reference if available. Redact unrelated personal or financial details.",
+        "anchor": "what-to-include"
+      },
+      {
+        "heading": "Acknowledgement and resolution",
+        "body": "We acknowledge consumer complaints within 48 hours of receipt and address them within one month of receipt. Keep your reference and submission date. If information is missing, we may ask for clarification through your case.",
+        "anchor": "acknowledgement-and-resolution"
+      },
+      {
+        "heading": "How the review works",
+        "body": "We examine the relevant order, course terms, service history and supporting documents. You can add information through the same case. The response will explain the decision and any corrective action.",
+        "anchor": "how-the-review-works"
+      },
+      {
+        "heading": "If you disagree",
+        "body": "Request a further review through the same reference and explain what you believe was overlooked. You may also contact the National Consumer Helpline on 1915 or use other remedies available under applicable law. This process does not restrict those rights.",
+        "anchor": "if-you-disagree"
+      },
+      {
+        "heading": "Time-sensitive matters",
+        "body": "If money is at risk, contact your bank immediately and call 1930 in India. A grievance is separate from an urgent financial fraud report. For a personal data concern, select Privacy so we can route it correctly.",
+        "anchor": "time-sensitive-matters"
+      }
+    ],
+    "seoTitle": "Grievance redressal | MERITWISE",
+    "description": "Raise a formal complaint about a MERITWISE purchase, service, assessment or credential. AXIOMIS TECHNOLOGIES is responsible for handling your complaint.",
+    "status": "review_required",
+    "canonical": "https://meritwise.in/grievance"
+  },
+  "/legal": {
+    "path": "/legal",
+    "title": "Legal Centre",
+    "lead": "Find the terms that apply to your enrolment, understand how your information is used and learn how to request a refund or raise a concern.",
+    "actions": [
+      {
+        "label": "Read the terms",
+        "target": "/terms"
+      },
+      {
+        "label": "Raise a grievance",
+        "target": "/grievance"
+      }
+    ],
+    "sections": [
+      {
+        "heading": "Who operates MERITWISE",
+        "body": "MERITWISE is a digital learning and professional certification platform owned and operated by AXIOMIS TECHNOLOGIES.",
+        "anchor": "who-operates-meritwise"
+      },
+      {
+        "heading": "Before you enrol",
+        "body": "Start with the Terms of Use, Payment Policy and Refund and Cancellation Policy. Review the course-specific access period and assessment requirements before you confirm your order.",
+        "anchor": "before-you-enrol"
+      },
+      {
+        "heading": "Find the version that applies",
+        "body": "Each policy shows its effective date. For a previous purchase, refer to the terms linked to your order or ask us for the version in effect when you enrolled.",
+        "anchor": "find-the-version-that-applies"
+      },
+      {
+        "heading": "Need help with a policy?",
+        "body": "For a question about your account, contact support. For a formal complaint, use Grievance redressal. If a document is difficult to access, tell us the format you need.",
+        "anchor": "need-help-with-a-policy"
+      }
+    ],
+    "seoTitle": "Legal Centre | MERITWISE",
+    "description": "Find the terms that apply to your enrolment, understand how your information is used and learn how to request a refund or raise a concern.",
+    "status": "review_required",
+    "canonical": "https://meritwise.in/legal"
+  },
+  "/terms": {
+    "path": "/terms",
+    "title": "Terms of Use",
+    "lead": "These terms explain how you may use MERITWISE, purchase a course and access its learning materials and assessment.",
+    "actions": [
+      {
+        "label": "Course pricing",
+        "target": "/pricing"
+      },
+      {
+        "label": "Contact us",
+        "target": "/contact"
+      }
+    ],
+    "sections": [
+      {
+        "heading": "1. Who provides the service",
+        "body": "MERITWISE is a digital learning and professional certification platform owned and operated by AXIOMIS TECHNOLOGIES. In these terms, “we”, “us” and “our” refer to AXIOMIS TECHNOLOGIES. “You” means the person using the service. Our operator and contact details appear under Legal Information.",
+        "anchor": "1-who-provides-the-service"
+      },
+      {
+        "heading": "2. Scope and acceptance",
+        "body": "These terms apply to meritwise.in and its learning, payment, assessment and verification services. Read the course description and the policies linked at checkout before confirming a purchase. The order summary records the price and course-specific commitments for your enrolment.",
+        "anchor": "2-scope-and-acceptance"
+      },
+      {
+        "heading": "3. Eligibility",
+        "body": "You must be legally able to enter into the purchase or use the approved guardian process where available. Check the Children’s Privacy Notice before providing information about a minor. Do not bypass eligibility controls or use someone else’s details.",
+        "anchor": "3-eligibility"
+      },
+      {
+        "heading": "4. Your account",
+        "body": "Use an account you control. Keep your information accurate and secure access to your sign-in provider. Inform us promptly if you suspect misuse. We may verify ownership before restoring access or changing identifying information.",
+        "anchor": "4-your-account"
+      },
+      {
+        "heading": "5. Ordering and fees",
+        "body": "You may review public course information before buying. Paid materials become available to the purchasing account once payment is confirmed. The final amount, applicable taxes and discounts are shown before payment. A delayed confirmation should be checked in Purchases before another transaction is attempted.",
+        "anchor": "5-ordering-and-fees"
+      },
+      {
+        "heading": "6. Access and delivery",
+        "body": "Your purchase covers the listed course for the access period stated at checkout. Access is personal and cannot be sold, rented or shared. Materials may vary by course. Where downloads are offered, use them for your own study within the permitted terms. Digital delivery does not include a physical shipment.",
+        "anchor": "6-access-and-delivery"
+      },
+      {
+        "heading": "7. Content and changes",
+        "body": "We may correct errors and update resources. If a material change affects an existing purchase, we will explain the effect and the available remedy. A later curriculum revision will not silently add requirements to a completed course.",
+        "anchor": "7-content-and-changes"
+      },
+      {
+        "heading": "8. Assessments",
+        "body": "Complete the assigned learning requirements and follow the assessment instructions for your enrolment. Submit your own work. The time limit, passing score, permitted aids and retry conditions are disclosed before the attempt. Report technical interruptions promptly for review.",
+        "anchor": "8-assessments"
+      },
+      {
+        "heading": "9. Certificates",
+        "body": "A Certificate of Completion is issued only after the required learning and assessment have been passed. We may correct, replace or withdraw a record after reviewing evidence of error or misconduct. You may challenge a decision through the published review process.",
+        "anchor": "9-certificates"
+      },
+      {
+        "heading": "10. Educational purpose",
+        "body": "Course outcomes depend on your work and circumstances. We do not promise recruitment, salary, licensing, admission, academic credit or recognition by a particular organisation. Check any external requirement directly with the relevant body.",
+        "anchor": "10-educational-purpose"
+      },
+      {
+        "heading": "11. Permitted use",
+        "body": "Respect the rights of authors and other learners. Do not distribute materials, disclose exam content, interfere with access controls, impersonate another person or alter a credential. The Acceptable Use and Academic Integrity policies explain these restrictions.",
+        "anchor": "11-permitted-use"
+      },
+      {
+        "heading": "12. Your submissions",
+        "body": "You retain your rights in material you submit. You give us the limited permission needed to store, display and process it for the feature you use. Do not include confidential third-party material without authority. Public sharing is optional where offered.",
+        "anchor": "12-your-submissions"
+      },
+      {
+        "heading": "13. Service restrictions",
+        "body": "We may restrict affected access to address a credible security, integrity or legal concern. Where appropriate we will explain the reason and provide a review route. Urgent protective action may precede notice. Contact us to contest a restriction.",
+        "anchor": "13-service-restrictions"
+      },
+      {
+        "heading": "14. Cancellations and remedies",
+        "body": "Refund requests are handled under the Refund and Cancellation Policy and applicable law. Nothing here excludes non-waivable rights or lawful remedies for a deficient or misdescribed service.",
+        "anchor": "14-cancellations-and-remedies"
+      },
+      {
+        "heading": "15. Privacy and communications",
+        "body": "The Privacy Policy and Cookie Policy explain data handling. Keep your purchase and certificate notices for reference. Follow account activity and case updates inside MERITWISE. Identity and payment providers may issue their own notices.",
+        "anchor": "15-privacy-and-communications"
+      },
+      {
+        "heading": "16. Disputes and updates",
+        "body": "Indian law applies subject to mandatory protections. You may raise a grievance or approach a competent consumer forum or authority. We publish dated revisions and communicate material changes as appropriate. An update does not remove rights already accrued.",
+        "anchor": "16-disputes-and-updates"
+      }
+    ],
+    "seoTitle": "Terms of Use | MERITWISE",
+    "description": "These terms explain how you may use MERITWISE, purchase a course and access its learning materials and assessment.",
+    "status": "review_required",
+    "canonical": "https://meritwise.in/terms"
+  },
+  "/privacy": {
+    "path": "/privacy",
+    "title": "Privacy Policy",
+    "lead": "AXIOMIS TECHNOLOGIES operates MERITWISE and is responsible for the personal information described here. This policy explains what we use, why we use it and how to contact us.",
+    "actions": [
+      {
+        "label": "Make a privacy request",
+        "target": "/contact"
+      },
+      {
+        "label": "Manage cookies",
+        "target": "action:preferences"
+      }
+    ],
+    "sections": [
+      {
+        "heading": "1. Scope",
+        "body": "This policy covers course discovery, accounts, payments, learning, assessments, credentials, public verification and support on MERITWISE. Other websites have their own privacy practices.",
+        "anchor": "1-scope"
+      },
+      {
+        "heading": "2. Account information",
+        "body": "When you sign in with Google, we use the account identifier, name, email and any profile information you authorise to recognise you, link purchases and restore your progress. We do not need your Google password.",
+        "anchor": "2-account-information"
+      },
+      {
+        "heading": "3. Learning and assessment records",
+        "body": "We process your enrolments, lesson activity, playback positions, completion records, notes, answers, attempt times and scores to resume learning, apply assessment rules and issue credentials. Playback records describe activity in the player and cannot establish attention.",
+        "anchor": "3-learning-and-assessment-records"
+      },
+      {
+        "heading": "4. Payments",
+        "body": "We use order references, amount, status, discount, billing details where required and refund information for access, receipts, accounting and disputes. Razorpay processes the payment. Do not send card security codes, PINs or passwords to us.",
+        "anchor": "4-payments"
+      },
+      {
+        "heading": "5. Device and service information",
+        "body": "We may use network addresses, browser details, timestamps, request logs and error reports for delivery, security and fault diagnosis. Optional analytics are controlled through Cookie preferences. We do not need financial details in analytics events.",
+        "anchor": "5-device-and-service-information"
+      },
+      {
+        "heading": "6. Support and reports",
+        "body": "We process messages, contact details, case references and evidence you provide to investigate requests and document the outcome. Share only relevant information. A report involving another person may require limited disclosure to investigate it fairly.",
+        "anchor": "6-support-and-reports"
+      },
+      {
+        "heading": "7. Credential visibility",
+        "body": "We maintain the issue date, course, recipient record, credential ID and current status. Anyone with a valid verification link may see the limited fields described during issuance. The verification service does not publish marks, contact details or the downloadable file. Think carefully before posting your link publicly.",
+        "anchor": "7-credential-visibility"
+      },
+      {
+        "heading": "8. Choices and permissions",
+        "body": "Where we rely on consent, we explain the purpose when we ask. You may withdraw it through the same setting or by contacting us. This does not undo earlier lawful processing. Some information is necessary to fulfil a purchase, maintain security or comply with applicable obligations. We explain the consequences if a requested service cannot operate without it.",
+        "anchor": "8-choices-and-permissions"
+      },
+      {
+        "heading": "9. Service providers",
+        "body": "Google supports sign-in, Razorpay processes payments and Resend delivers purchase and credential messages. Hosting, media, database and support providers process the information needed for their services. See the service provider details below for the current list, purposes and relevant processing locations.",
+        "anchor": "9-service-providers"
+      },
+      {
+        "heading": "10. Sharing and transfers",
+        "body": "Access is limited to authorised personnel and providers for their assigned tasks. We may share information when lawfully required or to address misuse. Providers may process data outside India subject to applicable restrictions. Contact us for details relevant to your account.",
+        "anchor": "10-sharing-and-transfers"
+      },
+      {
+        "heading": "11. Retention",
+        "body": "We keep information according to its purpose, the access term and applicable record-keeping obligations. Financial, fraud, dispute and credential records may require different periods from personal notes. The retention schedule below explains when data is deleted, restricted or anonymised. Backup copies expire through their separate cycle.",
+        "anchor": "11-retention"
+      },
+      {
+        "heading": "12. Your requests",
+        "body": "You may ask about your data, request access, correction or erasure, change optional choices or raise a concern. We may verify your identity proportionately. Where a record must remain, we will explain the reason. You may use any additional rights and escalation routes available under applicable law.",
+        "anchor": "12-your-requests"
+      },
+      {
+        "heading": "13. Young learners",
+        "body": "Read the Children’s Privacy Notice before a minor uses the service. If you believe a child’s details were submitted without the necessary authority, contact us through the privacy request route.",
+        "anchor": "13-young-learners"
+      },
+      {
+        "heading": "14. Safeguards and incidents",
+        "body": "We use access restrictions and account checks to protect records. Report suspected misuse promptly. If an incident affects your information, we will take steps to contain it and provide notices where required.",
+        "anchor": "14-safeguards-and-incidents"
+      },
+      {
+        "heading": "15. Updates and contact",
+        "body": "The effective date identifies this version. We will communicate material changes as appropriate and seek fresh permission where needed. Use Contact us for a privacy request or Grievance redressal if your concern remains unresolved.",
+        "anchor": "15-updates-and-contact"
+      }
+    ],
+    "seoTitle": "Privacy Policy | MERITWISE",
+    "description": "Learn how AXIOMIS TECHNOLOGIES handles MERITWISE account, learning, payment and credential information and how to make a privacy request.",
+    "status": "review_required",
+    "canonical": "https://meritwise.in/privacy"
+  },
+  "/refund-policy": {
+    "path": "/refund-policy",
+    "title": "Refund and Cancellation Policy",
+    "lead": "If a payment was duplicated, access was not delivered or the course differs materially from its description, you can request a review. Keep the order reference and date.",
+    "actions": [
+      {
+        "label": "Request a review",
+        "target": "/contact"
+      },
+      {
+        "label": "View purchases",
+        "target": "/purchases"
+      }
+    ],
+    "sections": [
+      {
+        "heading": "1. Before confirming payment",
+        "body": "Review the course, access period, price and assessment conditions. You may leave checkout before confirming payment. If money was deducted despite an interrupted checkout, check Purchases before trying again.",
+        "anchor": "1-before-confirming-payment"
+      },
+      {
+        "heading": "2. Pending or failed transactions",
+        "body": "A bank debit can appear before we receive a final payment result. We check the transaction against the payment provider’s record. A failed payment may be reversed by the payment system. A reversal is different from a refund of a confirmed order.",
+        "anchor": "2-pending-or-failed-transactions"
+      },
+      {
+        "heading": "3. Duplicate charges",
+        "body": "If you see two successful charges for the same purchase, send both references. We will reconcile them and arrange a refund of any confirmed duplicate. Do not share full card or bank details.",
+        "anchor": "3-duplicate-charges"
+      },
+      {
+        "heading": "4. Missing or deficient access",
+        "body": "If the course was not delivered as promised, a material feature is unavailable or the content substantially differs from the offer, describe the problem. We will review the original offer and service history and arrange an appropriate remedy, including a refund where due.",
+        "anchor": "4-missing-or-deficient-access"
+      },
+      {
+        "heading": "5. Course withdrawal",
+        "body": "If we discontinue access that you purchased, we will explain available remedies. Any alternative course or credit requires your agreement where applicable. We will not require acceptance of a substitute in place of a refund you are entitled to receive.",
+        "anchor": "5-course-withdrawal"
+      },
+      {
+        "heading": "6. Change of mind or an incorrect selection",
+        "body": "Contact us as soon as you identify an error. We consider the cancellation conditions disclosed at checkout, access already provided and your statutory rights. If the issue is an incorrect account, ask us to review ownership before buying again.",
+        "anchor": "6-change-of-mind-or-an-incorrect-selection"
+      },
+      {
+        "heading": "7. Assessment results",
+        "body": "An unsuccessful attempt does not by itself establish a defect in the service. Use the included retake process or request an assessment review where a technical or grading problem affected your result. Your right to seek a remedy for a service issue remains intact.",
+        "anchor": "7-assessment-results"
+      },
+      {
+        "heading": "8. Submitting a request",
+        "body": "Provide the account email, order reference if available, amount, date, reason and preferred resolution. Redact unrelated information. We will record your request, review the evidence and provide the outcome through the case.",
+        "anchor": "8-submitting-a-request"
+      },
+      {
+        "heading": "9. When approved",
+        "body": "We confirm the amount, the affected order and any change to access. Refunds normally return to the original payment method. We provide a reference when available. Provider and bank posting times may differ from our processing time. See the timing information below.",
+        "anchor": "9-when-approved"
+      },
+      {
+        "heading": "10. If you disagree",
+        "body": "Ask for the reason for the decision or raise a formal grievance. The terms shown with your purchase and applicable consumer rights remain available. Nothing in this policy removes a remedy required by law.",
+        "anchor": "10-if-you-disagree"
+      }
+    ],
+    "seoTitle": "Refund and Cancellation Policy | MERITWISE",
+    "description": "If a payment was duplicated, access was not delivered or the course differs materially from its description, you can request a review. Keep the order…",
+    "status": "review_required",
+    "canonical": "https://meritwise.in/refund-policy"
+  },
+  "/cookie-policy": {
+    "path": "/cookie-policy",
+    "title": "Cookies and local storage",
+    "lead": "We use browser storage to keep you signed in, remember choices and support learning. You can review optional uses and change your preferences at any time.",
+    "actions": [
+      {
+        "label": "Cookie preferences",
+        "target": "action:preferences"
+      },
+      {
+        "label": "Read privacy policy",
+        "target": "/privacy"
+      }
+    ],
+    "sections": [
+      {
+        "heading": "What browser storage means",
+        "body": "Cookies are small values stored by your browser. Local storage, session storage and similar tools can keep settings or unsent progress on your device. These technologies have different lifetimes.",
+        "anchor": "what-browser-storage-means"
+      },
+      {
+        "heading": "Essential functions",
+        "body": "Certain values keep sessions secure, recognise a checkout request, remember your privacy choice or help deliver a feature you asked for. Blocking them in your browser may interrupt sign-in, checkout or saved progress.",
+        "anchor": "essential-functions"
+      },
+      {
+        "heading": "Preferences",
+        "body": "Where enabled, these settings remember choices such as your theme, language or preferred player controls. If you decline optional storage, you may need to choose them again.",
+        "anchor": "preferences"
+      },
+      {
+        "heading": "Analytics",
+        "body": "Optional analytics help us understand which pages people use and where tasks are interrupted. You can decline them without losing purchased access. We keep private assessment content and payment details out of optional tracking.",
+        "anchor": "analytics"
+      },
+      {
+        "heading": "Third-party services",
+        "body": "Opening sign-in, payment or media features may connect your browser to another provider. The list below identifies technologies used on this version of the service and why they are loaded.",
+        "anchor": "third-party-services"
+      },
+      {
+        "heading": "Changing your choice",
+        "body": "Select Cookie preferences in the footer. You can accept or decline optional categories or save individual choices. These settings apply to this browser. If you clear browser data or change devices, you may be asked again.",
+        "anchor": "changing-your-choice"
+      },
+      {
+        "heading": "On shared devices",
+        "body": "Wait for learning progress to save, sign out and close the browser. Clearing local data before synchronisation can remove pending changes. Clearing browser storage does not delete the account itself.",
+        "anchor": "on-shared-devices"
+      }
+    ],
+    "seoTitle": "Cookies and local storage | MERITWISE",
+    "description": "We use browser storage to keep you signed in, remember choices and support learning. You can review optional uses and change your preferences at any time.",
+    "status": "review_required",
+    "canonical": "https://meritwise.in/cookie-policy"
+  },
+  "/faq": {
+    "path": "/faq",
+    "title": "Frequently asked questions",
+    "lead": "Search by topic or select a question to find an answer about enrolment, payment, learning, assessments and credentials.",
+    "actions": [
+      {
+        "label": "Open Help Centre",
+        "target": "/help"
+      },
+      {
+        "label": "Contact us",
+        "target": "/contact"
+      }
+    ],
+    "sections": [
+      {
+        "heading": "Who operates MERITWISE?",
+        "body": "MERITWISE is a digital learning and professional certification platform owned and operated by AXIOMIS TECHNOLOGIES.",
+        "category": "Enrolment",
+        "anchor": "who-operates-meritwise"
+      },
+      {
+        "heading": "What can I see before I pay?",
+        "body": "You can browse course descriptions, lesson titles, outcomes, prerequisites, access terms and prices. Lessons, files and assessments require a confirmed purchase.",
+        "category": "Enrolment",
+        "anchor": "what-can-i-see-before-i-pay"
+      },
+      {
+        "heading": "Do I need a Google account?",
+        "body": "Use Google to sign in when you enrol. Choose an account you expect to retain. If your institution may disable your email, consider using a personal account.",
+        "category": "Enrolment",
+        "anchor": "do-i-need-a-google-account"
+      },
+      {
+        "heading": "Does one payment unlock every course?",
+        "body": "Your payment covers the course listed in your order. If you buy a bundle, check the included titles individually before paying.",
+        "category": "Enrolment",
+        "anchor": "does-one-payment-unlock-every-course"
+      },
+      {
+        "heading": "How long can I study?",
+        "body": "Check the access period on the course page and at checkout. You can refer to the terms attached to your purchase later.",
+        "category": "Enrolment",
+        "anchor": "how-long-can-i-study"
+      },
+      {
+        "heading": "Can someone else use my enrolment?",
+        "body": "An enrolment is personal. Do not share your sign-in or let another person complete your assessment.",
+        "category": "Enrolment",
+        "anchor": "can-someone-else-use-my-enrolment"
+      },
+      {
+        "heading": "Can a minor enrol?",
+        "body": "Review the Children’s Privacy Notice and the eligibility shown before sign-in. A parent or guardian should contact us before providing a child’s information.",
+        "category": "Enrolment",
+        "anchor": "can-a-minor-enrol"
+      },
+      {
+        "heading": "Are there separate certificate charges?",
+        "body": "No. Your course fee includes the assessment and a digital Certificate of Completion when you pass. Downloading it again does not incur another charge.",
+        "category": "Payments",
+        "anchor": "are-there-separate-certificate-charges"
+      },
+      {
+        "heading": "Will I be charged every month?",
+        "body": "A course purchase is a one-time payment. You can check the amount and access period before you confirm.",
+        "category": "Payments",
+        "anchor": "will-i-be-charged-every-month"
+      },
+      {
+        "heading": "Can I pay by UPI?",
+        "body": "Check the options shown in Razorpay at checkout. Available methods can vary by transaction. Never send your UPI PIN to support.",
+        "category": "Payments",
+        "anchor": "can-i-pay-by-upi"
+      },
+      {
+        "heading": "Why did my discount code fail?",
+        "body": "Check its dates, eligible courses, account restrictions and use limits. Review the final total before paying. A rejected code does not reduce the price.",
+        "category": "Payments",
+        "anchor": "why-did-my-discount-code-fail"
+      },
+      {
+        "heading": "I was debited but my course is locked. What should I do?",
+        "body": "Check Purchases on the same account. Avoid a second payment while the first is pending. If you still cannot access the course, send the date, amount and transaction reference through Contact us.",
+        "category": "Payments",
+        "anchor": "i-was-debited-but-my-course-is-locked-what-should-i-do"
+      },
+      {
+        "heading": "Where is my receipt?",
+        "body": "Open Purchases, select the confirmed order and choose Download receipt. A payment confirmation is also sent to your account email.",
+        "category": "Payments",
+        "anchor": "where-is-my-receipt"
+      },
+      {
+        "heading": "How do I report two charges?",
+        "body": "Send both transaction references and the date through Contact us. We check the records before returning a confirmed duplicate amount.",
+        "category": "Payments",
+        "anchor": "how-do-i-report-two-charges"
+      },
+      {
+        "heading": "How can I ask for a refund?",
+        "body": "Open the relevant purchase or use Contact us and choose Refund request. Explain the problem and the outcome you seek. See the Refund and Cancellation Policy for the review process.",
+        "category": "Payments",
+        "anchor": "how-can-i-ask-for-a-refund"
+      },
+      {
+        "heading": "Where do I begin?",
+        "body": "Sign in, choose My Learning and open the purchased course. Select the first required lesson or Resume if you have already started.",
+        "category": "Learning",
+        "anchor": "where-do-i-begin"
+      },
+      {
+        "heading": "Do all courses include audio and PDFs?",
+        "body": "The available resources are listed for each course. Open the lesson’s resource area for any accompanying audio, notes and slides.",
+        "category": "Learning",
+        "anchor": "do-all-courses-include-audio-and-pdfs"
+      },
+      {
+        "heading": "Can I learn on another device?",
+        "body": "Yes. Wait for changes to save and sign in with the same account on your next device. Unsaved offline activity may remain on the original device.",
+        "category": "Learning",
+        "anchor": "can-i-learn-on-another-device"
+      },
+      {
+        "heading": "Why is Mark as completed unavailable?",
+        "body": "The lesson may require more playback or a saved acknowledgement. Review any parts you skipped and check that the last change has synced.",
+        "category": "Learning",
+        "anchor": "why-is-mark-as-completed-unavailable"
+      },
+      {
+        "heading": "Do optional lessons affect completion?",
+        "body": "No. Complete the lessons labelled required. You can revisit optional material within your access period.",
+        "category": "Learning",
+        "anchor": "do-optional-lessons-affect-completion"
+      },
+      {
+        "heading": "Can I download a lesson?",
+        "body": "Use Download only where it is provided. A viewing link does not grant permission to redistribute recordings or files.",
+        "category": "Learning",
+        "anchor": "can-i-download-a-lesson"
+      },
+      {
+        "heading": "How is my learning streak calculated?",
+        "body": "A first lesson completion or first successful assessment for a course version counts towards activity for that day in India. Replaying a completed lesson does not add another completion.",
+        "category": "Learning",
+        "anchor": "how-is-my-learning-streak-calculated"
+      },
+      {
+        "heading": "A resource link has stopped working. What should I do?",
+        "body": "Reopen it from the lesson so access can be checked again. If the issue continues, report the course, lesson and resource type.",
+        "category": "Learning",
+        "anchor": "a-resource-link-has-stopped-working-what-should-i-do"
+      },
+      {
+        "heading": "When does the assessment unlock?",
+        "body": "Complete every required lesson and select Complete course. The assessment is already included in your enrolment.",
+        "category": "Assessment",
+        "anchor": "when-does-the-assessment-unlock"
+      },
+      {
+        "heading": "What score do I need?",
+        "body": "Your course page and assessment instructions show the applicable passing score. Check the version linked to your enrolment before starting.",
+        "category": "Assessment",
+        "anchor": "what-score-do-i-need"
+      },
+      {
+        "heading": "Can I pause a timed assessment?",
+        "body": "Assume the timer continues once started unless the instructions explicitly permit a pause. Allow enough uninterrupted time.",
+        "category": "Assessment",
+        "anchor": "can-i-pause-a-timed-assessment"
+      },
+      {
+        "heading": "What happens if my connection drops?",
+        "body": "Return to the same attempt promptly. Review saved answers and remaining time. If it ended during an interruption, use Contact us to request a review.",
+        "category": "Assessment",
+        "anchor": "what-happens-if-my-connection-drops"
+      },
+      {
+        "heading": "Can I try again if I fail?",
+        "body": "Yes, subject to your course’s retry conditions. Results shows when you may start again. Included retries do not require a new payment.",
+        "category": "Assessment",
+        "anchor": "can-i-try-again-if-i-fail"
+      },
+      {
+        "heading": "Can I use notes or AI tools?",
+        "body": "Use only the resources explicitly allowed in your assessment instructions. Ask for clarification before the timer starts.",
+        "category": "Assessment",
+        "anchor": "can-i-use-notes-or-ai-tools"
+      },
+      {
+        "heading": "Can I request an adjustment?",
+        "body": "Contact us before starting and describe the barrier and the adjustment you need. We will review your request against the course requirements.",
+        "category": "Assessment",
+        "anchor": "can-i-request-an-adjustment"
+      },
+      {
+        "heading": "Does enrolment guarantee a certificate?",
+        "body": "No. You must complete the required learning and pass the assessment.",
+        "category": "Credentials",
+        "anchor": "does-enrolment-guarantee-a-certificate"
+      },
+      {
+        "heading": "Where can I download my certificate?",
+        "body": "After your pass is confirmed and the document is ready, sign in and open Certificates. Select the course and download the issued PDF.",
+        "category": "Credentials",
+        "anchor": "where-can-i-download-my-certificate"
+      },
+      {
+        "heading": "I passed but did not receive an email. What next?",
+        "body": "Check Certificates first. An email delay does not invalidate your result. If the document remains unavailable, contact us with the attempt reference.",
+        "category": "Credentials",
+        "anchor": "i-passed-but-did-not-receive-an-email-what-next"
+      },
+      {
+        "heading": "How do I correct my name?",
+        "body": "Open the issued record and select Request correction. Describe the spelling error. Corrections cannot transfer an achievement to another person.",
+        "category": "Credentials",
+        "anchor": "how-do-i-correct-my-name"
+      },
+      {
+        "heading": "How can an employer check my certificate?",
+        "body": "Share the official verification link or credential ID. The employer can use Verify a certificate without signing in.",
+        "category": "Credentials",
+        "anchor": "how-can-an-employer-check-my-certificate"
+      },
+      {
+        "heading": "Will my employer see my marks?",
+        "body": "The public verification result does not show scores, payment details, phone numbers or email addresses.",
+        "category": "Credentials",
+        "anchor": "will-my-employer-see-my-marks"
+      },
+      {
+        "heading": "Does the certificate confer academic credit?",
+        "body": "No automatic academic credit or professional licence is conferred. Ask the receiving institution whether it accepts the credential for your intended use.",
+        "category": "Credentials",
+        "anchor": "does-the-certificate-confer-academic-credit"
+      },
+      {
+        "heading": "Can I raise a complaint without signing in?",
+        "body": "Yes. Use Grievance redressal and keep your private tracking details. A previous support case is optional.",
+        "category": "Support",
+        "anchor": "can-i-raise-a-complaint-without-signing-in"
+      },
+      {
+        "heading": "How do I change my privacy choices?",
+        "body": "Select Cookie preferences in the footer. Use Contact us for questions about other personal information or to request a correction.",
+        "category": "Support",
+        "anchor": "how-do-i-change-my-privacy-choices"
+      },
+      {
+        "heading": "How do I delete my account?",
+        "body": "Read Account deletion and submit a verified request. Download records you want to keep and check the effect on outstanding access first.",
+        "category": "Support",
+        "anchor": "how-do-i-delete-my-account"
+      },
+      {
+        "heading": "What should I do about a suspicious payment request?",
+        "body": "Stop the conversation. If you may have lost money, contact your bank immediately and call 1930 in India. Then use Report fraud.",
+        "category": "Support",
+        "anchor": "what-should-i-do-about-a-suspicious-payment-request"
+      },
+      {
+        "heading": "Where do I check a service interruption?",
+        "body": "Open Service status. If your problem is not listed, provide the time, device and affected feature through Contact us.",
+        "category": "Support",
+        "anchor": "where-do-i-check-a-service-interruption"
+      }
+    ],
+    "seoTitle": "Frequently asked questions | MERITWISE",
+    "description": "Search by topic or select a question to find an answer about enrolment, payment, learning, assessments and credentials.",
+    "status": "review_required",
+    "canonical": "https://meritwise.in/faq"
+  },
+  "/legal-information": {
+    "path": "/legal-information",
+    "title": "Legal Information and Operator Disclosure",
+    "lead": "AXIOMIS TECHNOLOGIES owns and operates MERITWISE. This page identifies the provider of your course and the channels for official correspondence.",
+    "actions": [
+      {
+        "label": "Contact us",
+        "target": "/contact"
+      },
+      {
+        "label": "Legal Centre",
+        "target": "/legal"
+      }
+    ],
+    "sections": [
+      {
+        "heading": "Product and operator",
+        "body": "MERITWISE is the platform name. AXIOMIS TECHNOLOGIES provides the service, handles your purchase and is responsible for support and credential administration. The platform website is meritwise.in. The operator’s website is axiomis.in.",
+        "anchor": "product-and-operator"
+      },
+      {
+        "heading": "Business correspondence",
+        "body": "Use the operator details on this page for formal correspondence. Include the relevant order or case reference, where available. Keep private payment and identity information out of the subject line.",
+        "anchor": "business-correspondence"
+      },
+      {
+        "heading": "Consumer assistance",
+        "body": "For a purchase or delivery issue use Contact us. For formal redress, contact the Grievance Officer through the details provided here or file a grievance online.",
+        "anchor": "consumer-assistance"
+      }
+    ],
+    "seoTitle": "Legal Information and Operator Disclosure | MERITWISE",
+    "description": "AXIOMIS TECHNOLOGIES owns and operates MERITWISE. This page identifies the provider of your course and the channels for official correspondence.",
+    "status": "review_required",
+    "canonical": "https://meritwise.in/legal-information"
+  },
+  "/disclaimer": {
+    "path": "/disclaimer",
+    "title": "Educational Disclaimer",
+    "lead": "Course descriptions explain the intended learning outcomes. Your results depend on your prior knowledge, participation and assessment performance.",
+    "actions": [
+      {
+        "label": "Contact us",
+        "target": "/contact"
+      },
+      {
+        "label": "Legal Centre",
+        "target": "/legal"
+      }
+    ],
+    "sections": [
+      {
+        "heading": "Scope of education",
+        "body": "Examples and exercises are educational. They may simplify real situations and can become outdated. Obtain suitable professional advice before relying on course material for an individual legal, financial, medical or other regulated decision.",
+        "anchor": "scope-of-education"
+      },
+      {
+        "heading": "External recognition",
+        "body": "A completion credential confirms the published requirements of a MERITWISE course. It carries no automatic credit, admission, licence, placement, salary increase or endorsement by another institution.",
+        "anchor": "external-recognition"
+      },
+      {
+        "heading": "Updates and concerns",
+        "body": "If material appears inaccurate or materially different from the published description, contact us with the lesson title. Your applicable rights relating to the purchased service are preserved.",
+        "anchor": "updates-and-concerns"
+      }
+    ],
+    "seoTitle": "Educational Disclaimer | MERITWISE",
+    "description": "Course descriptions explain the intended learning outcomes. Your results depend on your prior knowledge, participation and assessment performance.",
+    "status": "review_required",
+    "canonical": "https://meritwise.in/disclaimer"
+  },
+  "/acceptable-use": {
+    "path": "/acceptable-use",
+    "title": "Acceptable Use Policy",
+    "lead": "Use MERITWISE for your own learning and for legitimate checks of credentials shared with you.",
+    "actions": [
+      {
+        "label": "Contact us",
+        "target": "/contact"
+      },
+      {
+        "label": "Legal Centre",
+        "target": "/legal"
+      }
+    ],
+    "sections": [
+      {
+        "heading": "Account use",
+        "body": "Keep your sign-in private. Do not sell access, use another learner’s account or permit someone to complete an assessment on your behalf. Report unexpected activity promptly.",
+        "anchor": "account-use"
+      },
+      {
+        "heading": "Respect for content and services",
+        "body": "Do not redistribute course files or exam questions, automate bulk verification lookups, disrupt service or attempt to view another person’s records. Report unexpected access without collecting further data.",
+        "anchor": "respect-for-content-and-services"
+      },
+      {
+        "heading": "Review and action",
+        "body": "We may restrict activity to investigate credible misuse. We consider available records and relevant explanations. If you believe a restriction is incorrect, request a review using your case reference.",
+        "anchor": "review-and-action"
+      }
+    ],
+    "seoTitle": "Acceptable Use Policy | MERITWISE",
+    "description": "Use MERITWISE for your own learning and for legitimate checks of credentials shared with you.",
+    "status": "review_required",
+    "canonical": "https://meritwise.in/acceptable-use"
+  },
+  "/code-of-conduct": {
+    "path": "/code-of-conduct",
+    "title": "Learner Code of Conduct",
+    "lead": "Treat learners, instructors and support staff with respect in reviews, feedback and correspondence.",
+    "actions": [
+      {
+        "label": "Contact us",
+        "target": "/contact"
+      },
+      {
+        "label": "Legal Centre",
+        "target": "/legal"
+      }
+    ],
+    "sections": [
+      {
+        "heading": "Constructive participation",
+        "body": "Describe the issue, the relevant lesson and the improvement you suggest. Base a review on your own experience. Disclose material connections and do not offer rewards for favourable reviews.",
+        "anchor": "constructive-participation"
+      },
+      {
+        "heading": "Protect others",
+        "body": "Do not post personal contact details, threats, discriminatory content, exam answers or confidential material. Criticism of course quality is welcome when expressed respectfully.",
+        "anchor": "protect-others"
+      },
+      {
+        "heading": "Moderation and review",
+        "body": "We may remove material that violates these rules and restrict repeated abuse. Contact us if you believe a moderation decision was made in error. Report immediate risks through the appropriate local authority.",
+        "anchor": "moderation-and-review"
+      }
+    ],
+    "seoTitle": "Learner Code of Conduct | MERITWISE",
+    "description": "Treat learners, instructors and support staff with respect in reviews, feedback and correspondence.",
+    "status": "review_required",
+    "canonical": "https://meritwise.in/code-of-conduct"
+  },
+  "/promotional-terms": {
+    "path": "/promotional-terms",
+    "title": "Offers and Coupon Terms",
+    "lead": "The conditions displayed with an offer explain which accounts, courses and purchase dates qualify.",
+    "actions": [
+      {
+        "label": "Contact us",
+        "target": "/contact"
+      },
+      {
+        "label": "Legal Centre",
+        "target": "/legal"
+      }
+    ],
+    "sections": [
+      {
+        "heading": "Applying an offer",
+        "body": "Enter the code before making payment. Check the amount shown after validation. Discounts apply only to eligible items and combine only where the offer explicitly allows it.",
+        "anchor": "applying-an-offer"
+      },
+      {
+        "heading": "Availability and limits",
+        "body": "The stated dates, time zone, redemption limits and maximum reduction apply. A promotion does not unlock course access before successful payment. An expired or ineligible offer leaves the original amount unchanged.",
+        "anchor": "availability-and-limits"
+      },
+      {
+        "heading": "Errors and returns",
+        "body": "If a valid discount was missing, provide the offer details and order reference. Refund calculations use the amount actually paid, subject to any additional remedies available by law.",
+        "anchor": "errors-and-returns"
+      }
+    ],
+    "seoTitle": "Offers and Coupon Terms | MERITWISE",
+    "description": "The conditions displayed with an offer explain which accounts, courses and purchase dates qualify.",
+    "status": "review_required",
+    "canonical": "https://meritwise.in/promotional-terms"
+  },
+  "/childrens-privacy": {
+    "path": "/childrens-privacy",
+    "title": "Children’s Privacy Notice",
+    "lead": "A parent or guardian should check the age and account rules before a learner under 18 shares information or enrols.",
+    "actions": [
+      {
+        "label": "Contact us",
+        "target": "/contact"
+      },
+      {
+        "label": "Legal Centre",
+        "target": "/legal"
+      }
+    ],
+    "sections": [
+      {
+        "heading": "Before creating an account",
+        "body": "Use only the age-appropriate process shown on the platform. If a required guardian process is unavailable, do not proceed on the child’s behalf through an ordinary account. Contact us for guidance.",
+        "anchor": "before-creating-an-account"
+      },
+      {
+        "heading": "Information and consent",
+        "body": "Do not include a child’s identity documents or school records in a general enquiry. Where verified permission is required, we explain what we need, how we check it and how a guardian can ask questions before collection.",
+        "anchor": "information-and-consent"
+      },
+      {
+        "heading": "If information has already been submitted",
+        "body": "Use Contact us and select Privacy. A parent or guardian can request review, correction, withdrawal or deletion as applicable. We may verify authority before disclosing information about a child.",
+        "anchor": "if-information-has-already-been-submitted"
+      }
+    ],
+    "seoTitle": "Children’s Privacy Notice | MERITWISE",
+    "description": "A parent or guardian should check the age and account rules before a learner under 18 shares information or enrols.",
+    "status": "review_required",
+    "canonical": "https://meritwise.in/childrens-privacy"
+  },
+  "/account-deletion": {
+    "path": "/account-deletion",
+    "title": "Account Deletion Policy",
+    "lead": "Before requesting deletion, review active enrolments, download any records you wish to keep and check the effect on credential verification.",
+    "actions": [
+      {
+        "label": "Contact us",
+        "target": "/contact"
+      },
+      {
+        "label": "Legal Centre",
+        "target": "/legal"
+      }
+    ],
+    "sections": [
+      {
+        "heading": "Make a request",
+        "body": "Use the account settings or select Account deletion on Contact us. If you cannot sign in, say so. We verify ownership before making a permanent change. Never share a password or OTP.",
+        "anchor": "make-a-request"
+      },
+      {
+        "heading": "Understand the consequences",
+        "body": "Deletion may remove access to courses, saved progress, notes and account downloads. We explain the effect on existing credentials, public links and active cases before final confirmation. A deletion request does not itself cancel a payment or create a refund.",
+        "anchor": "understand-the-consequences"
+      },
+      {
+        "heading": "What may remain",
+        "body": "Records required for legal obligations, payment reconciliation, disputes or credential integrity may be restricted and retained for the applicable period. The Privacy Policy explains retention. A confirmation will distinguish deleted information from records that must remain.",
+        "anchor": "what-may-remain"
+      }
+    ],
+    "seoTitle": "Account Deletion Policy | MERITWISE",
+    "description": "Before requesting deletion, review active enrolments, download any records you wish to keep and check the effect on credential verification.",
+    "status": "review_required",
+    "canonical": "https://meritwise.in/account-deletion"
+  },
+  "/accessibility": {
+    "path": "/accessibility",
+    "title": "Accessibility Statement",
+    "lead": "We want learners to navigate MERITWISE, use course materials and complete assessments with the tools and settings they rely on.",
+    "actions": [
+      {
+        "label": "Contact us",
+        "target": "/contact"
+      },
+      {
+        "label": "Legal Centre",
+        "target": "/legal"
+      }
+    ],
+    "sections": [
+      {
+        "heading": "Using the site",
+        "body": "Use keyboard navigation, browser zoom and the available display settings. Check the lesson for captions, transcripts or alternative formats. Availability may vary by resource.",
+        "anchor": "using-the-site"
+      },
+      {
+        "heading": "Tell us about a barrier",
+        "body": "Select Accessibility on Contact us. Include the page, task, device or assistive technology if relevant and what would help. A screenshot is optional. Please omit private or medical information.",
+        "anchor": "tell-us-about-a-barrier"
+      },
+      {
+        "heading": "Assessment arrangements",
+        "body": "Request support before starting a timed attempt where possible. If a barrier prevents completion, record the time and contact us so we can review the affected attempt. We welcome feedback on third-party viewers and study files.",
+        "anchor": "assessment-arrangements"
+      }
+    ],
+    "seoTitle": "Accessibility Statement | MERITWISE",
+    "description": "We want learners to navigate MERITWISE, use course materials and complete assessments with the tools and settings they rely on.",
+    "status": "review_required",
+    "canonical": "https://meritwise.in/accessibility"
+  },
+  "/payment-policy": {
+    "path": "/payment-policy",
+    "title": "Payment Policy",
+    "lead": "Payments for MERITWISE courses are collected for AXIOMIS TECHNOLOGIES through checkout in Indian rupees.",
+    "actions": [
+      {
+        "label": "Contact us",
+        "target": "/contact"
+      },
+      {
+        "label": "Legal Centre",
+        "target": "/legal"
+      }
+    ],
+    "sections": [
+      {
+        "heading": "Order summary",
+        "body": "Before paying, check the selected course, account, access term, itemised discounts, applicable taxes and final total. The course fee includes assessment and issuance of the certificate upon successful completion.",
+        "anchor": "order-summary"
+      },
+      {
+        "heading": "Payment confirmation",
+        "body": "Available payment methods appear at checkout. We activate enrolment after confirming the transaction. An amount shown as debited by your bank may still be pending confirmation. Avoid submitting another payment while that happens.",
+        "anchor": "payment-confirmation"
+      },
+      {
+        "heading": "Receipts and errors",
+        "body": "A confirmed order appears in Purchases. Keep its reference for questions, duplicate charges or refunds. If you suspect an unauthorised payment, report it to your bank immediately and use Report fraud.",
+        "anchor": "receipts-and-errors"
+      }
+    ],
+    "seoTitle": "Payment Policy | MERITWISE",
+    "description": "Payments for MERITWISE courses are collected for AXIOMIS TECHNOLOGIES through checkout in Indian rupees.",
+    "status": "review_required",
+    "canonical": "https://meritwise.in/payment-policy"
+  },
+  "/shipping-delivery": {
+    "path": "/shipping-delivery",
+    "title": "Shipping and Digital Delivery Policy",
+    "lead": "Courses and earned certificates are delivered digitally. No printed material, courier service or physical shipment is included.",
+    "actions": [
+      {
+        "label": "Contact us",
+        "target": "/contact"
+      },
+      {
+        "label": "Legal Centre",
+        "target": "/legal"
+      }
+    ],
+    "sections": [
+      {
+        "heading": "Delivery of a course",
+        "body": "After payment confirmation, sign in with the account used to place the order and open My Learning. The access period and delivery commitment shown with your purchase apply. A receipt email is separate from access.",
+        "anchor": "delivery-of-a-course"
+      },
+      {
+        "heading": "Delivery of credentials",
+        "body": "After you meet the course and assessment requirements, your digital certificate is prepared for your account. When it is ready, open Certificates. You do not need to enter a shipping address or pay postage.",
+        "anchor": "delivery-of-credentials"
+      },
+      {
+        "heading": "Delayed delivery",
+        "body": "If a confirmed order is missing, check the account and service status. Report the order reference and time through Contact us. If the service cannot be provided as promised, you may request a remedy under the refund policy.",
+        "anchor": "delayed-delivery"
+      }
+    ],
+    "seoTitle": "Shipping and Digital Delivery Policy | MERITWISE",
+    "description": "Courses and earned certificates are delivered digitally. No printed material, courier service or physical shipment is included.",
+    "status": "review_required",
+    "canonical": "https://meritwise.in/shipping-delivery"
+  },
+  "/certification-policy": {
+    "path": "/certification-policy",
+    "title": "Certification Policy",
+    "lead": "A Certificate of Completion records successful completion of the required learning and assessment for a particular course.",
+    "actions": [
+      {
+        "label": "Contact us",
+        "target": "/contact"
+      },
+      {
+        "label": "Legal Centre",
+        "target": "/legal"
+      }
+    ],
+    "sections": [
+      {
+        "heading": "Eligibility and identity",
+        "body": "Use accurate recipient details and complete the work yourself. Payment gives access to the course. The credential is earned only after all applicable requirements are met.",
+        "anchor": "eligibility-and-identity"
+      },
+      {
+        "heading": "Issue and verification",
+        "body": "The issued record has a unique ID, issue date and verification link. Share the link carefully. Verification shows the current status and limited approved details. Check the course terms for any specified validity period.",
+        "anchor": "issue-and-verification"
+      },
+      {
+        "heading": "Corrections and withdrawal",
+        "body": "A spelling correction requires an ownership check. A corrected record may supersede an earlier issue. Where an error or misconduct is substantiated, the issuer may suspend or withdraw the affected credential. You may request reasons and a review through Grievance redressal.",
+        "anchor": "corrections-and-withdrawal"
+      }
+    ],
+    "seoTitle": "Certification Policy | MERITWISE",
+    "description": "A Certificate of Completion records successful completion of the required learning and assessment for a particular course.",
+    "status": "review_required",
+    "canonical": "https://meritwise.in/certification-policy"
+  },
+  "/assessment-policy": {
+    "path": "/assessment-policy",
+    "title": "Assessment Policy",
+    "lead": "Your enrolment sets the requirements for the assessment, including the passing score, duration, number of questions and retry conditions.",
+    "actions": [
+      {
+        "label": "Contact us",
+        "target": "/contact"
+      },
+      {
+        "label": "Legal Centre",
+        "target": "/legal"
+      }
+    ],
+    "sections": [
+      {
+        "heading": "Starting an attempt",
+        "body": "Complete all mandatory lessons and confirm course completion. Review the instructions, allowed resources and time available. Arrange any required adjustment before starting.",
+        "anchor": "starting-an-attempt"
+      },
+      {
+        "heading": "During the assessment",
+        "body": "Check each saved response. Timed attempts may continue while disconnected. Return to the same attempt promptly. When time expires, the answers received by the service are used for grading.",
+        "anchor": "during-the-assessment"
+      },
+      {
+        "heading": "Results and retries",
+        "body": "Check Results for the score and next eligible attempt. Included reattempts do not require a separate payment. To challenge a technical or marking issue, identify the attempt and describe the problem without posting questions publicly.",
+        "anchor": "results-and-retries"
+      }
+    ],
+    "seoTitle": "Assessment Policy | MERITWISE",
+    "description": "Your enrolment sets the requirements for the assessment, including the passing score, duration, number of questions and retry conditions.",
+    "status": "review_required",
+    "canonical": "https://meritwise.in/assessment-policy"
+  },
+  "/academic-integrity": {
+    "path": "/academic-integrity",
+    "title": "Academic Integrity Policy",
+    "lead": "An assessment should reflect the knowledge and work of the learner named on the credential.",
+    "actions": [
+      {
+        "label": "Contact us",
+        "target": "/contact"
+      },
+      {
+        "label": "Legal Centre",
+        "target": "/legal"
+      }
+    ],
+    "sections": [
+      {
+        "heading": "Permitted assistance",
+        "body": "Use only resources expressly permitted in the assessment instructions. Ask for clarification before starting if you are unsure about notes, collaboration, software or AI assistance.",
+        "anchor": "permitted-assistance"
+      },
+      {
+        "heading": "Misconduct",
+        "body": "Impersonation, advance access to restricted questions, sharing answers, unauthorised assistance, manipulating progress and altering credential records may lead to a review.",
+        "anchor": "misconduct"
+      },
+      {
+        "heading": "Fair review",
+        "body": "A technical anomaly alone is not a finding of misconduct. We consider the relevant records and the learner’s explanation. Outcomes may include no action, reassessment, invalidation of an attempt or withdrawal of an affected credential. You may request review through the grievance process.",
+        "anchor": "fair-review"
+      }
+    ],
+    "seoTitle": "Academic Integrity Policy | MERITWISE",
+    "description": "An assessment should reflect the knowledge and work of the learner named on the credential.",
+    "status": "review_required",
+    "canonical": "https://meritwise.in/academic-integrity"
+  },
+  "/intellectual-property": {
+    "path": "/intellectual-property",
+    "title": "Intellectual Property and Copyright Policy",
+    "lead": "Course content, platform design, marks and learning materials belong to AXIOMIS TECHNOLOGIES or their respective rights holders.",
+    "actions": [
+      {
+        "label": "Contact us",
+        "target": "/contact"
+      },
+      {
+        "label": "Legal Centre",
+        "target": "/legal"
+      }
+    ],
+    "sections": [
+      {
+        "heading": "Personal study",
+        "body": "You may use the resources made available to you for your own learning. Download only where permitted. Do not resell, redistribute, rebrand or publicly upload course files without permission. Applicable lawful exceptions remain available.",
+        "anchor": "personal-study"
+      },
+      {
+        "heading": "Your work and sharing",
+        "body": "You retain rights in your original submissions. Share an authentic credential or its verification link without changing the result or suggesting an endorsement. Obtain permission before using third-party material in your work.",
+        "anchor": "your-work-and-sharing"
+      },
+      {
+        "heading": "Report a concern",
+        "body": "Use Contact us and choose Copyright. Identify the work, the page or lesson, your relationship to the rights holder, the reason for your concern and a way to contact you. Provide an accurate statement and any relevant authority. We may request clarification, restrict access while reviewing and invite a response from the affected contributor.",
+        "anchor": "report-a-concern"
+      }
+    ],
+    "seoTitle": "Intellectual Property and Copyright Policy | MERITWISE",
+    "description": "Course content, platform design, marks and learning materials belong to AXIOMIS TECHNOLOGIES or their respective rights holders.",
+    "status": "review_required",
+    "canonical": "https://meritwise.in/intellectual-property"
+  }
+}

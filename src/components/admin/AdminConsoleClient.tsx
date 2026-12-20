@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { BrandMark } from "@/components/glass/BrandMark";
 import { CatalogueStudio } from "@/components/admin/CatalogueStudio";
+import { PublicPagesStudio } from "@/components/admin/PublicPagesStudio";
 import type { CategoryDTO, CourseDTO, SchoolDTO } from "@/lib/data/catalogue-source";
 import { ROLE_CAPABILITIES, STAFF_ROLE_LABELS, type StaffRole } from "@/lib/constants";
 import type { ProviderStatus } from "@/lib/env";
@@ -409,7 +410,9 @@ export function AdminConsoleClient({
             </section>
           )}
 
-          {!["overview", "catalogue", "import", "staff"].includes(section) && (
+          {section === "cms" && <PublicPagesStudio />}
+
+          {!["overview", "catalogue", "import", "staff", "cms"].includes(section) && (
             <section className="mw-surface rounded-[22px] p-8 space-y-3">
               <h2 className="text-[20px] font-semibold text-[var(--mw-ink)] capitalize">
                 {ADMIN_SECTIONS.find((s) => s.id === section)?.label}

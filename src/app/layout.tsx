@@ -7,6 +7,7 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { GlassDock } from "@/components/glass/GlassDock";
 import { LiquidGlassFilters } from "@/components/glass/LiquidGlassFilters";
 import { MainFrame } from "@/components/layout/MainFrame";
+import { CookieConsentProvider } from "@/components/public/CookieConsentProvider";
 import "./globals.css";
 
 const interTight = Inter_Tight({
@@ -27,11 +28,11 @@ const instrumentSerif = Instrument_Serif({
 export const metadata: Metadata = {
   metadataBase: new URL(PRODUCTION_ORIGIN),
   title: {
-    default: "MERITWISE — Learn smarter. Achieve more.",
+    default: "MERITWISE — A Product of AXIOMIS TECHNOLOGIES",
     template: "%s | MERITWISE",
   },
   description:
-    "Cultivate your potential through thoughtfully curated courses, practical learning, and optional verifiable certifications across India.",
+    "MERITWISE is a digital learning and professional certification platform owned and operated by AXIOMIS TECHNOLOGIES. One-time paid courses with included assessments and verifiable credentials.",
   applicationName: "MERITWISE",
   alternates: { canonical: "/" },
   icons: {
@@ -47,9 +48,9 @@ export const metadata: Metadata = {
     locale: "en_IN",
     url: PRODUCTION_ORIGIN,
     siteName: "MERITWISE",
-    title: "MERITWISE — Learn smarter. Achieve more.",
+    title: "MERITWISE — A Product of AXIOMIS TECHNOLOGIES",
     description:
-      "All-inclusive professional certification courses with structured curriculum, assessments, and permanent QR-verifiable credentials.",
+      "All-inclusive professional certification courses with structured curriculum, assessments, and verifiable credentials.",
   },
 };
 
@@ -88,10 +89,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to main content
         </a>
         <ThemeProvider>
-          <SiteHeader />
-          <MainFrame>{children}</MainFrame>
-          <SiteFooter />
-          <GlassDock />
+          <CookieConsentProvider>
+            <SiteHeader />
+            <MainFrame>{children}</MainFrame>
+            <SiteFooter />
+            <GlassDock />
+          </CookieConsentProvider>
         </ThemeProvider>
       </body>
     </html>

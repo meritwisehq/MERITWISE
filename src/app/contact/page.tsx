@@ -1,20 +1,39 @@
 import React from "react";
-import { InfoPage } from "@/components/layout/InfoPage";
+import { getPublicPage } from "@/lib/content/public-pages";
+import { PublicPageLayout } from "@/components/public/PublicPageLayout";
+import { CaseFormClient } from "@/components/public/CaseFormClient";
+import { getCurrentUser } from "@/lib/supabase/server";
 
+export const dynamic = "force-dynamic";
 export const metadata = {
-  title: "Contact & Support",
-  description: "Submit a tracked support or grievance ticket in-app. Official operator contact details will be displayed once approved before launch.",
+  title: "Contact us",
+  description: "Contact MERITWISE support for enrolment, learning, payment, refund, assessment, or privacy requests.",
   alternates: { canonical: "/contact" },
 };
 
-export default function Page() {
+export default async function ContactPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ topic?: string }>;
+}) {
+  const { topic } = await searchParams;
+  const page = getPublicPage("/contact")!;
+  const user = await getCurrentUser();
+  const fullName =
+    typeof user?.user_metadata?.full_name === "string" ? user.user_metadata.full_name : "";
+
   return (
-    <InfoPage
-      eyebrow={"Contact"}
-      title={"Contact & Support"}
-      lead={"Submit a tracked support or grievance ticket in-app. Official operator contact details will be displayed once approved before launch."}
-      sections={[{"heading":"In-app Ticket Tracking","body":"Every inquiry receives a unique MW-TKT reference code. Formal grievances target acknowledgement within 48 hours and resolution within one month."}]}
-      cta={{"label":"Open support ticket","href":"/support"}}
+    <PublicPageLayout
+      page={page}
+      eyebrow="Support"
+      afterLeadSlot={
+        <CaseFormClient
+          caseType="support"
+          defaultTopic={topic || "pre-enrolment"}
+          defaultName={fullName}
+          defaultEmail={user?.email ?? ""}
+        />
+      }
     />
   );
 }

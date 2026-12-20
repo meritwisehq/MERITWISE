@@ -1,0 +1,87 @@
+{
+  "/verify": {
+    "field": "Credential ID",
+    "empty": "Enter the ID printed on the issued certificate.",
+    "format": "Check the characters and try again.",
+    "loading": "Checking the credential record…",
+    "valid": "Valid credential. Compare the details below with the document you received.",
+    "revoked": "Revoked. This credential is no longer active.",
+    "superseded": "Replaced. Ask the holder for the latest verification link.",
+    "unknown": "No matching record was found. Check the ID or contact the holder.",
+    "outage": "Verification is temporarily unavailable. Please try again later.",
+    "rate": "Too many checks. Please wait before trying again."
+  },
+  "/pricing": {
+    "missing": "Enrolment is currently unavailable for this course.",
+    "empty": "There are no courses open for enrolment at the moment.",
+    "owned": "Continue learning",
+    "existing": "Check payment status",
+    "buy": "Enrol now",
+    "changed": "The price has changed. Review your new total before continuing."
+  },
+  "/status": {
+    "unknown": "We cannot confirm the current status of this service.",
+    "stale": "The last check is out of date.",
+    "ok": "Operational",
+    "slow": "Degraded performance",
+    "outage": "Service interruption",
+    "work": "Scheduled maintenance",
+    "none": "No incidents were published for this period."
+  },
+  "/roadmaps": {
+    "empty": "We have no published roadmaps yet. You can still browse individual courses.",
+    "blocked": "This course is not currently available for enrolment.",
+    "unpriced": "Open the course for availability."
+  },
+  "/help": {
+    "search": "Search for an issue or a task",
+    "empty": "No matching guides. Try a shorter phrase or contact support."
+  },
+  "/faq": {
+    "search": "Search questions and answers",
+    "empty": "No answer found. Clear the filters or ask us a question."
+  },
+  "/cookie-policy": {
+    "dialog": "Your privacy choices",
+    "info": "Essential storage keeps the service working. Choose whether to allow optional preferences and analytics. You can change your choice in the footer.",
+    "accept": "Accept optional cookies",
+    "reject": "Reject optional cookies",
+    "save": "Save my choices",
+    "done": "Your choices have been saved on this browser.",
+    "error": "Your choices could not be saved. Optional tools remain off."
+  },
+  "/legal": {
+    "search": "Find a policy",
+    "empty": "No matching policies. Try a different word or clear your search."
+  },
+  "/contact": {
+    "send": "Submit request",
+    "pending": "Submitting…",
+    "success": "Your request has been recorded. Save this reference and keep your tracking details private.",
+    "invalid": "Review the highlighted fields before submitting.",
+    "failed": "We could not confirm submission. Check for an existing reference before trying again.",
+    "file": "Remove sensitive information and choose a supported file.",
+    "track": "Track a case",
+    "denied": "We could not open this case with the details provided."
+  },
+  "/report-fraud": {
+    "send": "Submit fraud report",
+    "pending": "Submitting…",
+    "success": "Your fraud report has been recorded. Save this reference and keep your tracking details private.",
+    "invalid": "Review the highlighted fields before submitting.",
+    "failed": "We could not confirm submission. Check for an existing reference before trying again.",
+    "file": "Remove sensitive information and choose a supported file.",
+    "track": "Track a case",
+    "denied": "We could not open this case with the details provided."
+  },
+  "/grievance": {
+    "send": "Submit grievance",
+    "pending": "Submitting…",
+    "success": "Your grievance has been recorded. Save this reference and keep your tracking details private.",
+    "invalid": "Review the highlighted fields before submitting.",
+    "failed": "We could not confirm submission. Check for an existing reference before trying again.",
+    "file": "Remove sensitive information and choose a supported file.",
+    "track": "Track a case",
+    "denied": "We could not open this case with the details provided."
+  }
+}

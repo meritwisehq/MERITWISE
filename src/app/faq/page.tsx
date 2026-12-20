@@ -1,20 +1,23 @@
 import React from "react";
-import { InfoPage } from "@/components/layout/InfoPage";
+import { getPublicPage } from "@/lib/content/public-pages";
+import { PublicPageLayout } from "@/components/public/PublicPageLayout";
+import { FaqAccordionClient } from "@/components/public/FaqAccordionClient";
 
 export const metadata = {
-  title: "Frequently Asked Questions",
-  description: "Search all 38 policy-accurate answers in our Help Centre.",
+  title: "Frequently asked questions",
+  description: "Direct answers about MERITWISE courses, payments, assessments, certificates, privacy, and support.",
   alternates: { canonical: "/faq" },
 };
 
-export default function Page() {
+export default function FaqPage() {
+  const page = getPublicPage("/faq")!;
+
   return (
-    <InfoPage
-      eyebrow={"Quick Answers"}
-      title={"Frequently Asked Questions"}
-      lead={"Search all 38 policy-accurate answers in our Help Centre."}
-      sections={[{"heading":"Is learning free?","body":"Yes. Every published lesson, video, audio track, PDF note, and slide PDF is free without forced sign-in."},{"heading":"How many emails does MERITWISE send?","body":"Strictly two: one receipt per captured payment and one certificate-ready message per first issued credential."},{"heading":"What is the pass threshold?","body":"Default is 70% (18/25 passes, 17/25 does not pass) with 30-minute timer, no negative marking, and free retries after a 30-minute cooldown."}]}
-      cta={{"label":"Open searchable Help Centre","href":"/help"}}
+    <PublicPageLayout
+      page={page}
+      eyebrow="Quick Answers"
+      hideSections
+      afterLeadSlot={<FaqAccordionClient sections={page.sections} />}
     />
   );
 }

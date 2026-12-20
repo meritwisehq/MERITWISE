@@ -1,29 +1,14 @@
 import React from "react";
-import { InfoPage } from "@/components/layout/InfoPage";
+import { getPublicPage } from "@/lib/content/public-pages";
+import { PublicPageLayout } from "@/components/public/PublicPageLayout";
 
 export const metadata = {
   title: "Trust Centre",
-  description: "How MERITWISE protects learner privacy, assessment fairness, and credential authenticity.",
+  description: "Who operates MERITWISE, what your purchase includes, and how to verify credentials or raise a concern.",
   alternates: { canonical: "/trust" },
 };
 
-export default function Page() {
-  return (
-    <InfoPage
-      eyebrow="Trust Centre"
-      title="Built for trust and authenticity"
-      lead="All-inclusive enrollment, protected learning materials, fair assessments, private learner records, and instant public verification."
-      sections={[
-        {
-          heading: "Privacy-first verification",
-          body: "Checking a certificate displays only essential credential facts while keeping personal contact information and exam scores completely private.",
-        },
-        {
-          heading: "Clear communication",
-          body: "We keep your inbox quiet by sending only essential payment receipts and certificate-ready notifications.",
-        },
-      ]}
-      cta={{ label: "Verify a certificate", href: "/verify" }}
-    />
-  );
+export default function TrustPage() {
+  const page = getPublicPage("/trust")!;
+  return <PublicPageLayout page={page} eyebrow="Trust Centre" />;
 }
