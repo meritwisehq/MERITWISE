@@ -9,6 +9,7 @@ import { SignatureLogo } from "@/components/brand/SignatureLogo";
 import { createClient } from "@/lib/supabase/client";
 import { useTheme } from "./ThemeProvider";
 import { CommandPalette } from "./CommandPalette";
+import { AccountMenu } from "./AccountMenu";
 import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
@@ -26,16 +27,46 @@ export function SiteHeader() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isSignedIn, setIsSignedIn] = useState(false);
+  const [accountInfo, setAccountInfo] = useState<{
+    name?: string | null;
+    email?: string | null;
+    avatarUrl?: string | null;
+  }>({});
   const [hoveredHref, setHoveredHref] = useState<string | null>(null);
 
   useEffect(() => {
     const supabase = createClient();
     if (!supabase) return;
-    supabase.auth.getUser().then(({ data }: { data: { user: unknown } }) => {
-      setIsSignedIn(Boolean(data.user));
+    const applyUser = (u: {
+      email?: string;
+      user_metadata?: Record<string, unknown>;
+    } | null) => {
+      setIsSignedIn(Boolean(u));
+      if (u) {
+        setAccountInfo({
+          name:
+            typeof u.user_metadata?.full_name === "string"
+              ? u.user_metadata.full_name
+              : typeof u.user_metadata?.name === "string"
+                ? u.user_metadata.name
+                : null,
+          email: u.email ?? null,
+          avatarUrl:
+            typeof u.user_metadata?.avatar_url === "string"
+              ? u.user_metadata.avatar_url
+              : typeof u.user_metadata?.picture === "string"
+                ? u.user_metadata.picture
+                : null,
+        });
+      } else {
+        setAccountInfo({});
+      }
+    };
+    supabase.auth.getUser().then(({ data }) => {
+      applyUser(data.user ?? null);
     });
-    const { data: sub } = supabase.auth.onAuthStateChange((_evt: unknown, session: unknown) => {
-      setIsSignedIn(Boolean(session));
+    const { data: sub } = supabase.auth.onAuthStateChange((_evt, session) => {
+      applyUser(session?.user ?? null);
     });
     return () => sub.subscription.unsubscribe();
   }, []);
@@ -190,27 +221,15 @@ export function SiteHeader() {
             </button>
 
             {isSignedIn ? (
-              <div className="hidden sm:inline-flex items-center gap-1.5 ml-1">
-                <Link
-                  href="/dashboard"
-                  className={cn(
-                    "inline-flex items-center justify-center rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[13.5px] font-medium hover:opacity-90 transition-all whitespace-nowrap mw-press",
-                    compact ? "h-[34px] px-3.5" : "h-[36px] px-4"
-                  )}
-                >
-                  Dashboard
-                </Link>
-                <button
-                  type="button"
-                  onClick={handleSignOut}
-                  aria-label="Sign out"
-                  title="Sign out"
-                  className="min-w-[36px] min-h-[36px] rounded-full flex items-center justify-center text-[var(--mw-ink-muted)] hover:text-[var(--mw-ink)] hover:bg-[var(--mw-ink)]/[0.05] dark:hover:bg-white/[0.08] transition-colors"
-                >
-                  <LogOut className="w-4 h-4" strokeWidth={1.75} />
-                </button>
+              <div className="hidden sm:inline-flex items-center">
+                <AccountMenu
+                  name={accountInfo.name}
+                  email={accountInfo.email}
+                  avatarUrl={accountInfo.avatarUrl}
+                  onSignOut={handleSignOut}
+                />
               </div>
-            ) : (
+            ) : pathname !== "/login" ? (
               <Link
                 href="/login"
                 className={cn(
@@ -220,7 +239,7 @@ export function SiteHeader() {
               >
                 Sign in
               </Link>
-            )}
+            ) : null}
 
             <button
               type="button"
@@ -288,7 +307,7 @@ export function SiteHeader() {
                   Sign out
                 </button>
               </>
-            ) : (
+            ) : pathname !== "/login" ? (
               <Link
                 href="/login"
                 onClick={() => setMobileMenuOpen(false)}
@@ -296,7 +315,7 @@ export function SiteHeader() {
               >
                 Sign in
               </Link>
-            )}
+            ) : null}
           </div>
         )}
       </header>
