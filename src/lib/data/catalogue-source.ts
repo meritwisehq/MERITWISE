@@ -54,6 +54,7 @@ export interface CourseDTO {
     headline: string;
   };
   lastReviewedDate: string;
+  coverImage?: string;
   modules: ModuleDTO[];
   totalDurationSeconds: number;
   lessonCount: number;
@@ -120,6 +121,7 @@ const DEV_FIXTURE_COURSES: CourseDTO[] = [
       headline: "Course Author",
     },
     lastReviewedDate: "Reviewed 2026",
+    coverImage: "/covers/accessible-web-interfaces.webp",
     isDevFixture: true,
     modules: [
       {
@@ -244,6 +246,7 @@ const DEV_FIXTURE_COURSES: CourseDTO[] = [
       headline: "Course Author",
     },
     lastReviewedDate: "Reviewed 2026",
+    coverImage: "/covers/sql-for-data-analysis.webp",
     isDevFixture: true,
     modules: [
       {
@@ -322,6 +325,7 @@ const DEV_FIXTURE_COURSES: CourseDTO[] = [
       headline: "Course Author",
     },
     lastReviewedDate: "Reviewed 2026",
+    coverImage: "/covers/interface-typography.webp",
     isDevFixture: true,
     modules: [
       {
@@ -355,6 +359,12 @@ const DEV_FIXTURE_COURSES: CourseDTO[] = [
     lessonCount: 1,
   },
 ];
+
+const COVER_BY_SLUG: Record<string, string> = {
+  "accessible-web-interfaces": "/covers/accessible-web-interfaces.webp",
+  "sql-for-data-analysis": "/covers/sql-for-data-analysis.webp",
+  "interface-typography-and-hierarchy": "/covers/interface-typography.webp",
+};
 
 export async function getPublishedCourses(): Promise<{
   courses: CourseDTO[];
@@ -391,6 +401,7 @@ export async function getPublishedCourses(): Promise<{
               skills: [],
               instructor: { slug: "faculty", name: "MERITWISE Faculty", headline: "Instructor" },
               lastReviewedDate: "Published",
+              coverImage: COVER_BY_SLUG[String(row.slug)],
               modules: [],
               totalDurationSeconds: 0,
               lessonCount: 0,

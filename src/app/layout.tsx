@@ -1,34 +1,37 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Newsreader } from "next/font/google";
+import { Inter_Tight, Instrument_Serif } from "next/font/google";
 import { PRODUCTION_ORIGIN } from "@/lib/constants";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { GlassDock } from "@/components/glass/GlassDock";
 import { LiquidGlassFilters } from "@/components/glass/LiquidGlassFilters";
+import { MainFrame } from "@/components/layout/MainFrame";
 import "./globals.css";
 
-const inter = Inter({
+const interTight = Inter_Tight({
   subsets: ["latin"],
-  variable: "--font-inter",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-inter-tight",
   display: "swap",
 });
 
-const newsreader = Newsreader({
+const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
+  weight: ["400"],
   style: ["normal", "italic"],
-  variable: "--font-serif-editorial",
+  variable: "--font-instrument-serif",
   display: "swap",
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL(PRODUCTION_ORIGIN),
   title: {
-    default: "MERITWISE — Learn freely. Earn your merit.",
+    default: "MERITWISE — Learn smarter. Achieve more.",
     template: "%s | MERITWISE",
   },
   description:
-    "Self-paced online learning is always free on MERITWISE. Optional verified certification assessments with permanent QR-verifiable certificates for learners in India.",
+    "Cultivate your potential through thoughtfully curated courses, practical learning, and optional verifiable certifications across India.",
   applicationName: "MERITWISE",
   alternates: { canonical: "/" },
   icons: {
@@ -44,9 +47,9 @@ export const metadata: Metadata = {
     locale: "en_IN",
     url: PRODUCTION_ORIGIN,
     siteName: "MERITWISE",
-    title: "MERITWISE — Learn freely. Earn your merit.",
+    title: "MERITWISE — Learn smarter. Achieve more.",
     description:
-      "Free self-paced learning with optional verified assessments and permanent Certificates of Completion.",
+      "Free self-paced learning with optional verified assessments and permanent QR-verifiable credentials.",
   },
 };
 
@@ -54,15 +57,15 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F8F5EF" },
-    { media: "(prefers-color-scheme: dark)", color: "#101011" },
+    { media: "(prefers-color-scheme: light)", color: "#F8F8F6" },
+    { media: "(prefers-color-scheme: dark)", color: "#090909" },
   ],
 };
 
-// Synchronous pre-hydration script to eliminate dark/light flash
+// Default to light theme on first visit; respect explicit user preference thereafter.
 const themeInitScript = `
 (function(){try{
-  var p = localStorage.getItem('mw-theme') || 'system';
+  var p = localStorage.getItem('mw-theme') || 'light';
   var d = window.matchMedia('(prefers-color-scheme: dark)').matches;
   var r = p === 'system' ? (d ? 'dark' : 'light') : p;
   document.documentElement.setAttribute('data-theme', r);
@@ -71,20 +74,22 @@ const themeInitScript = `
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN" suppressHydrationWarning className={`${inter.variable} ${newsreader.variable}`}>
+    <html
+      lang="en-IN"
+      suppressHydrationWarning
+      className={`${interTight.variable} ${instrumentSerif.variable}`}
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="mw-canvas-ambient antialiased">
+      <body className="antialiased bg-[var(--mw-bg)] text-[var(--mw-ink)]">
         <LiquidGlassFilters />
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>
         <ThemeProvider>
           <SiteHeader />
-          <main id="main-content" className="min-h-[calc(100svh-160px)]">
-            {children}
-          </main>
+          <MainFrame>{children}</MainFrame>
           <SiteFooter />
           <GlassDock />
         </ThemeProvider>

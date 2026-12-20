@@ -23,7 +23,7 @@ export default function Page() {
           body: "MERITWISE issues Certificates of Completion recognizing mastery of our curriculum and assessment. They do not represent university credit, government accreditation, or guaranteed placement.",
         },
       ]}
-      cta={{ label: "View sample certificate", href: "/sample-certificate" }}
+      cta={{ label: "Verify a certificate", href: "/verify" }}
     />
   );
 }

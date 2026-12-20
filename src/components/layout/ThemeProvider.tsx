@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
 
-export type ThemePreference = "system" | "light" | "dark";
+export type ThemePreference = "light" | "dark" | "system";
 
 interface ThemeContextValue {
   preference: ThemePreference;
@@ -12,14 +12,14 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
-  preference: "system",
+  preference: "light",
   resolved: "light",
   setPreference: () => {},
   cycleTheme: () => {},
 });
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [preference, setPreferenceState] = useState<ThemePreference>("system");
+  const [preference, setPreferenceState] = useState<ThemePreference>("light");
   const [resolved, setResolved] = useState<"light" | "dark">("light");
 
   const applyTheme = useCallback((pref: ThemePreference) => {
@@ -31,13 +31,13 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    const stored = (localStorage.getItem("mw-theme") as ThemePreference | null) ?? "system";
+    const stored = (localStorage.getItem("mw-theme") as ThemePreference | null) ?? "light";
     setPreferenceState(stored);
     applyTheme(stored);
 
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
     const listener = () => {
-      const current = (localStorage.getItem("mw-theme") as ThemePreference | null) ?? "system";
+      const current = (localStorage.getItem("mw-theme") as ThemePreference | null) ?? "light";
       if (current === "system") applyTheme("system");
     };
     mq.addEventListener("change", listener);

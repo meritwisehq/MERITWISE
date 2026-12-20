@@ -7,30 +7,29 @@ export const metadata = { title: "Certificate Wallet" };
 export default function CertificatesWalletPage() {
   return (
     <StudentShell
-      title="Certificate wallet"
-      subtitle="Preview, download, and share your verified Certificates of Completion."
+      title="Certificates"
+      subtitle="Access, download, and share your verified Certificates of Completion."
     >
-      <div className="mw-surface rounded-[22px] p-10 text-center space-y-3">
-        <h2 className="text-[18px] font-semibold text-[var(--mw-ink)]">
-          Your wallet is empty
+      <div className="py-16 px-6 rounded-[20px] border border-[var(--mw-border)] bg-[var(--mw-surface)] text-center space-y-4">
+        <h2 className="text-[22px] font-medium tracking-[-0.025em] text-[var(--mw-ink)]">
+          No certificates issued yet
         </h2>
-        <p className="text-[14px] text-[var(--mw-ink-muted)] max-w-lg mx-auto">
-          Certificates appear here automatically once you complete required lessons, pass the
-          optional assessment (≥70% default), and the A4 landscape PDF is verified in private
-          storage.
+        <p className="text-[15px] leading-[1.6] text-[var(--mw-ink-muted)] max-w-[460px] mx-auto">
+          Earned certificates appear here automatically once you complete the required lessons and
+          pass the optional assessment.
         </p>
-        <div className="flex flex-wrap justify-center gap-3 pt-2">
-          <Link
-            href="/sample-certificate"
-            className="min-h-[44px] px-5 rounded-full border border-[var(--mw-border-strong)] text-[14px] font-medium inline-flex items-center"
-          >
-            Preview sample format
-          </Link>
+        <div className="flex flex-wrap justify-center gap-4 pt-3">
           <Link
             href="/courses"
-            className="min-h-[44px] px-5 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[14px] font-semibold inline-flex items-center"
+            className="min-h-[46px] px-6 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[14px] font-medium inline-flex items-center hover:opacity-90 transition-opacity"
           >
             Explore courses
+          </Link>
+          <Link
+            href="/verify"
+            className="min-h-[46px] px-6 rounded-full border border-[var(--mw-border-strong)] text-[14px] font-medium text-[var(--mw-ink)] inline-flex items-center hover:bg-[var(--mw-ink)]/[0.04] transition-colors"
+          >
+            Verify a credential
           </Link>
         </div>
       </div>

@@ -6,19 +6,18 @@ import { ArrowRight, Search } from "lucide-react";
 import { AdaptiveSheet } from "@/components/glass/AdaptiveSheet";
 
 const COMMAND_ITEMS = [
-  { label: "Explore courses", group: "Learn", href: "/courses" },
-  { label: "How MERITWISE works", group: "Learn", href: "/how-it-works" },
-  { label: "Sample certificate", group: "Credentials", href: "/sample-certificate" },
-  { label: "Verify a certificate", group: "Credentials", href: "/verify" },
-  { label: "Certification fees", group: "Learn", href: "/pricing" },
-  { label: "My dashboard", group: "Account", href: "/dashboard" },
+  { label: "Courses", group: "Explore", href: "/courses" },
+  { label: "How it works", group: "Explore", href: "/how-it-works" },
+  { label: "Certification", group: "Explore", href: "/certification" },
+  { label: "Verify a certificate", group: "Explore", href: "/verify" },
+  { label: "Dashboard", group: "Account", href: "/dashboard" },
   { label: "My learning", group: "Account", href: "/my-learning" },
   { label: "Certificate wallet", group: "Account", href: "/certificates" },
   { label: "Learning history", group: "Account", href: "/history" },
   { label: "Purchases & receipts", group: "Account", href: "/purchases" },
   { label: "Assessments", group: "Account", href: "/assessments" },
   { label: "Help centre", group: "Support", href: "/help" },
-  { label: "Legal & policies", group: "Policies", href: "/legal" },
+  { label: "Legal & policies", group: "Legal", href: "/legal" },
 ] as const;
 
 export function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {

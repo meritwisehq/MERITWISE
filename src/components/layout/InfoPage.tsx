@@ -12,22 +12,29 @@ interface InfoPageProps {
 
 export function InfoPage({ eyebrow, title, lead, sections, cta }: InfoPageProps) {
   return (
-    <div className="mx-auto max-w-[900px] px-5 sm:px-8 py-12 space-y-8">
-      <div className="space-y-3">
-        <p className="text-[12px] uppercase tracking-[0.18em] font-semibold text-[var(--mw-deep-gold)]">
+    <div className="mx-auto max-w-[920px] px-5 sm:px-8 py-14 sm:py-20 space-y-12">
+      <div className="space-y-4">
+        <p className="text-[13.5px] font-medium text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)]">
           {eyebrow}
         </p>
-        <h1 className="font-editorial text-[36px] sm:text-[48px] leading-tight text-[var(--mw-ink)]">
+        <h1
+          className="font-medium tracking-[-0.04em] leading-[1.03] text-[var(--mw-ink)]"
+          style={{ fontSize: "clamp(36px, 4.8vw, 58px)" }}
+        >
           {title}
         </h1>
-        <p className="text-[17px] leading-relaxed text-[var(--mw-ink-muted)] max-w-[64ch]">{lead}</p>
+        <p className="text-[17px] sm:text-[18.5px] leading-[1.6] text-[var(--mw-ink-muted)] max-w-[60ch]">
+          {lead}
+        </p>
       </div>
 
-      <div className="space-y-4">
+      <div className="divide-y divide-[var(--mw-border)] border-y border-[var(--mw-border)]">
         {sections.map((s) => (
-          <section key={s.heading} className="mw-surface rounded-[22px] p-6 sm:p-7 space-y-2">
-            <h2 className="text-[19px] font-semibold text-[var(--mw-ink)]">{s.heading}</h2>
-            <p className="text-[15px] leading-[1.7] text-[var(--mw-ink-muted)] max-w-[68ch]">
+          <section key={s.heading} className="py-8 sm:py-10 space-y-2.5">
+            <h2 className="text-[21px] sm:text-[23px] font-medium tracking-[-0.025em] text-[var(--mw-ink)]">
+              {s.heading}
+            </h2>
+            <p className="text-[16px] leading-[1.7] text-[var(--mw-ink-muted)] max-w-[66ch]">
               {s.body}
             </p>
           </section>
@@ -38,9 +45,13 @@ export function InfoPage({ eyebrow, title, lead, sections, cta }: InfoPageProps)
         <div>
           <Link
             href={cta.href}
-            className="inline-flex items-center gap-2 min-h-[48px] px-7 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] font-semibold text-[14.5px]"
+            className="group inline-flex items-center gap-2.5 h-[52px] px-7 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] font-medium text-[15px] hover:opacity-92 transition-all active:scale-[0.985]"
           >
-            {cta.label} <ArrowRight className="w-4 h-4" />
+            <span>{cta.label}</span>
+            <ArrowRight
+              className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
+              strokeWidth={1.8}
+            />
           </Link>
         </div>
       )}

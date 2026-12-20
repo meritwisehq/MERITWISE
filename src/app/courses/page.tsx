@@ -4,9 +4,9 @@ import { CATEGORIES, getPublishedCourses } from "@/lib/data/catalogue-source";
 import { CourseCatalogClient } from "@/components/courses/CourseCatalogClient";
 
 export const metadata: Metadata = {
-  title: "Explore Free Courses",
+  title: "Explore Courses",
   description:
-    "Browse free self-paced courses on MERITWISE. Optional verified INR certification assessments available after completion.",
+    "Browse curated free self-paced courses on MERITWISE. Optional verified INR certification assessments available upon completion.",
   alternates: { canonical: "/courses" },
 };
 
@@ -14,21 +14,25 @@ export default async function CoursesPage() {
   const { courses, isLiveDatabase } = await getPublishedCourses();
 
   return (
-    <div className="mx-auto max-w-[1360px] px-5 sm:px-8 py-12">
-      <div className="max-w-2xl mb-8">
-        <p className="text-[12px] uppercase tracking-[0.18em] font-semibold text-[var(--mw-deep-gold)]">
-          Catalogue
-        </p>
-        <h1 className="font-editorial text-[36px] sm:text-[48px] leading-tight text-[var(--mw-ink)] mt-1">
-          Free self-paced courses
+    <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 py-12 sm:py-16">
+      <div className="max-w-[680px] mb-12 sm:mb-14 space-y-4">
+        <h1
+          className="font-medium tracking-[-0.045em] leading-[1.02] text-[var(--mw-ink)]"
+          style={{ fontSize: "clamp(38px, 5vw, 66px)" }}
+        >
+          Courses.
         </h1>
-        <p className="text-[16px] text-[var(--mw-ink-muted)] mt-2">
-          Start any lesson immediately without payment. Certification fee applies strictly if you
-          opt into the formal assessment.
+        <p className="text-[16.5px] sm:text-[18px] leading-[1.58] text-[var(--mw-ink-muted)]">
+          Every course is free to study at your own pace. Optional certification is available once
+          you finish the required lessons.
         </p>
       </div>
 
-      <Suspense fallback={<div className="h-64 mw-surface rounded-[24px] animate-pulse" />}>
+      <Suspense
+        fallback={
+          <div className="h-64 rounded-[18px] border border-[var(--mw-border)] bg-[var(--mw-bg-alt)] animate-pulse" />
+        }
+      >
         <CourseCatalogClient
           courses={courses}
           categories={CATEGORIES}

@@ -7,12 +7,11 @@ import { PRODUCTION_ORIGIN } from "@/lib/constants";
 import { formatDateIST } from "@/lib/format";
 
 /**
- * Credential ID generator & real A4 landscape vector PDF generator (§10).
+ * Credential ID generator & contemporary editorial A4 landscape vector PDF generator.
  * - Non-sequential, high-entropy public verification code
- * - Authentic gold mark (public/brand/logo-gold.png)
- * - Subtle guilloché corners & watermark
- * - Scannable QR code pointing to https://meritwise.in/verify/{code}
- * - Permanent "SAMPLE — NOT ISSUED" watermark when isSample=true (and NO valid QR)
+ * - Archival warm-ivory surface with restrained monochromatic Swiss grid (zero ornamental borders)
+ * - Authentic all-gold MERITWISE logo mark & oversized subtle watermark
+ * - Scannable QR verification pointing to https://meritwise.in/verify/{code}
  */
 
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // Ambiguity-free Base32
@@ -67,185 +66,154 @@ export async function generateCertificatePdf(input: CertificatePdfInput): Promis
   const pdf = await PDFDocument.create();
   pdf.setTitle(
     input.isSample
-      ? "MERITWISE Sample Certificate Preview"
+      ? "MERITWISE Certificate Preview"
       : `MERITWISE Certificate — ${input.recipientName}`
   );
   pdf.setAuthor("MERITWISE");
-  pdf.setCreator("MERITWISE Credential Engine");
+  pdf.setCreator("MERITWISE");
 
   const page = pdf.addPage([A4_WIDTH, A4_HEIGHT]);
 
   const serifBold = await pdf.embedFont(StandardFonts.TimesRomanBold);
   const serifRegular = await pdf.embedFont(StandardFonts.TimesRoman);
-  const serifItalic = await pdf.embedFont(StandardFonts.TimesRomanItalic);
   const sansRegular = await pdf.embedFont(StandardFonts.Helvetica);
   const sansBold = await pdf.embedFont(StandardFonts.HelveticaBold);
 
-  // Palette matching §04 tokens
-  const ivory = rgb(248 / 255, 245 / 255, 239 / 255);
-  const paperDeep = rgb(238 / 255, 231 / 255, 217 / 255);
-  const obsidian = rgb(16 / 255, 16 / 255, 17 / 255);
-  const graphite = rgb(52 / 255, 52 / 255, 56 / 255);
+  // Contemporary editorial palette — warm archival ivory, obsidian ink, restrained antique gold
+  const ivory = rgb(250 / 255, 249 / 255, 245 / 255);
+  const hairline = rgb(224 / 255, 222 / 255, 214 / 255);
+  const obsidian = rgb(17 / 255, 17 / 255, 17 / 255);
+  const muted = rgb(95 / 255, 95 / 255, 95 / 255);
   const gold = rgb(189 / 255, 153 / 255, 83 / 255);
-  const deepGold = rgb(146 / 255, 113 / 255, 57 / 255);
+  const deepGold = rgb(138 / 255, 105 / 255, 47 / 255);
 
-  // Warm ivory background
+  // Clean archival background — zero ornamental box border
   page.drawRectangle({ x: 0, y: 0, width: A4_WIDTH, height: A4_HEIGHT, color: ivory });
 
-  // Outer fine gold frame + inner hairline
-  page.drawRectangle({
-    x: 28,
-    y: 28,
-    width: A4_WIDTH - 56,
-    height: A4_HEIGHT - 56,
-    borderColor: gold,
-    borderWidth: 1.4,
+  // Single refined top architectural gold accent rule
+  page.drawLine({
+    start: { x: 68, y: A4_HEIGHT - 54 },
+    end: { x: A4_WIDTH - 68, y: A4_HEIGHT - 54 },
+    thickness: 0.75,
+    color: hairline,
   });
-  page.drawRectangle({
-    x: 36,
-    y: 36,
-    width: A4_WIDTH - 72,
-    height: A4_HEIGHT - 72,
-    borderColor: paperDeep,
-    borderWidth: 0.8,
+  page.drawLine({
+    start: { x: 68, y: A4_HEIGHT - 54 },
+    end: { x: 146, y: A4_HEIGHT - 54 },
+    thickness: 2,
+    color: gold,
   });
 
-  // Quiet guilloché corner arcs
-  const corners = [
-    [36, 36],
-    [A4_WIDTH - 36, 36],
-    [36, A4_HEIGHT - 36],
-    [A4_WIDTH - 36, A4_HEIGHT - 36],
-  ];
-  for (const [cx, cy] of corners) {
-    for (const r of [18, 28, 38]) {
-      page.drawCircle({
-        x: cx!,
-        y: cy!,
-        size: r,
-        borderColor: gold,
-        borderOpacity: 0.16,
-        borderWidth: 0.6,
-      });
-    }
-  }
-
-  // Embed authentic all-gold logo mark
+  // Authentic all-gold MERITWISE logo mark + oversized subtle right-edge watermark
   const logoPath = path.join(process.cwd(), "public", "brand", "logo-gold.png");
   if (fs.existsSync(logoPath)) {
     const logoBytes = fs.readFileSync(logoPath);
     const logoImg = await pdf.embedPng(logoBytes);
-    // Centered subtle watermark (5% opacity)
+
     page.drawImage(logoImg, {
-      x: A4_WIDTH / 2 - 140,
-      y: A4_HEIGHT / 2 - 85,
-      width: 280,
-      height: 170,
-      opacity: 0.05,
+      x: A4_WIDTH - 340,
+      y: 120,
+      width: 390,
+      height: 236,
+      opacity: 0.045,
     });
-    // Top official mark
+
     page.drawImage(logoImg, {
-      x: A4_WIDTH / 2 - 28,
-      y: A4_HEIGHT - 106,
-      width: 56,
-      height: 34,
+      x: 68,
+      y: A4_HEIGHT - 112,
+      width: 52,
+      height: 31.5,
     });
   }
 
-  // Wordmark
-  const wm = "MERITWISE";
-  const wmWidth = sansBold.widthOfTextAtSize(wm, 13);
-  page.drawText(wm, {
-    x: A4_WIDTH / 2 - wmWidth / 2,
-    y: A4_HEIGHT - 126,
-    size: 13,
+  // Brand wordmark
+  page.drawText("MERITWISE", {
+    x: 132,
+    y: A4_HEIGHT - 101,
+    size: 13.5,
     font: sansBold,
     color: obsidian,
   });
 
-  const subtitle = "CERTIFICATE OF COMPLETION";
-  const subW = sansRegular.widthOfTextAtSize(subtitle, 9.5);
-  page.drawText(subtitle, {
-    x: A4_WIDTH / 2 - subW / 2,
-    y: A4_HEIGHT - 154,
-    size: 9.5,
-    font: sansRegular,
+  // Document classification (top right)
+  const docLabel = "CERTIFICATE OF COMPLETION";
+  const docW = sansBold.widthOfTextAtSize(docLabel, 8.5);
+  page.drawText(docLabel, {
+    x: A4_WIDTH - 68 - docW,
+    y: A4_HEIGHT - 99,
+    size: 8.5,
+    font: sansBold,
     color: deepGold,
   });
 
-  // Statement
-  const preText = "This certifies that";
-  const preW = serifItalic.widthOfTextAtSize(preText, 14);
-  page.drawText(preText, {
-    x: A4_WIDTH / 2 - preW / 2,
-    y: A4_HEIGHT - 196,
-    size: 14,
-    font: serifItalic,
-    color: graphite,
+  // Lead-in line
+  page.drawText("This certifies that", {
+    x: 68,
+    y: A4_HEIGHT - 190,
+    size: 13,
+    font: sansRegular,
+    color: muted,
   });
 
-  // Adaptive recipient name sizing for long names
-  const safeName = input.recipientName.trim() || "Learner Name";
-  let nameSize = 38;
-  if (safeName.length > 26) nameSize = 32;
-  if (safeName.length > 36) nameSize = 26;
-  const nameLines = wrapTextLines(safeName, A4_WIDTH - 180, (s) => serifBold.widthOfTextAtSize(s, nameSize));
+  // Strong recipient name typography (primary focal element)
+  const safeName = input.recipientName.trim() || "Recipient Name";
+  let nameSize = 46;
+  if (safeName.length > 24) nameSize = 38;
+  if (safeName.length > 34) nameSize = 30;
+  const nameLines = wrapTextLines(safeName, A4_WIDTH - 190, (s) =>
+    serifBold.widthOfTextAtSize(s, nameSize)
+  );
   let curY = A4_HEIGHT - 246;
   for (const line of nameLines.slice(0, 2)) {
-    const lw = serifBold.widthOfTextAtSize(line, nameSize);
     page.drawText(line, {
-      x: A4_WIDTH / 2 - lw / 2,
+      x: 68,
       y: curY,
       size: nameSize,
       font: serifBold,
       color: obsidian,
     });
-    curY -= nameSize + 4;
+    curY -= nameSize + 6;
   }
 
-  // Subtle gold divider
+  // Crisp short gold rule anchoring the name
   page.drawLine({
-    start: { x: A4_WIDTH / 2 - 110, y: curY + 18 },
-    end: { x: A4_WIDTH / 2 + 110, y: curY + 18 },
-    thickness: 0.9,
+    start: { x: 68, y: curY + 12 },
+    end: { x: 164, y: curY + 12 },
+    thickness: 1.5,
     color: gold,
   });
 
-  // Course completion statement
-  const body = "has completed all required lessons and passed the formal assessment for";
-  const bodyW = serifRegular.widthOfTextAtSize(body, 13);
-  page.drawText(body, {
-    x: A4_WIDTH / 2 - bodyW / 2,
-    y: curY - 10,
+  // Completion statement
+  page.drawText("has completed the required curriculum and passed the assessment for", {
+    x: 68,
+    y: curY - 18,
     size: 13,
-    font: serifRegular,
-    color: graphite,
+    font: sansRegular,
+    color: muted,
   });
 
-  const courseSize = input.courseTitle.length > 42 ? 19 : 23;
-  const courseLines = wrapTextLines(input.courseTitle, A4_WIDTH - 200, (s) =>
-    serifBold.widthOfTextAtSize(s, courseSize)
+  // Course title (secondary focal element)
+  const courseSize = input.courseTitle.length > 42 ? 22 : 27;
+  const courseLines = wrapTextLines(input.courseTitle, A4_WIDTH - 220, (s) =>
+    sansBold.widthOfTextAtSize(s, courseSize)
   );
-  let cyCourse = curY - 42;
+  let cyCourse = curY - 54;
   for (const line of courseLines.slice(0, 2)) {
-    const cw = serifBold.widthOfTextAtSize(line, courseSize);
     page.drawText(line, {
-      x: A4_WIDTH / 2 - cw / 2,
+      x: 68,
       y: cyCourse,
       size: courseSize,
-      font: serifBold,
+      font: sansBold,
       color: obsidian,
     });
     cyCourse -= courseSize + 6;
   }
 
   if (input.classification) {
-    const clText = `Awarded with ${input.classification}`;
-    const clW = sansBold.widthOfTextAtSize(clText, 10);
-    page.drawText(clText, {
-      x: A4_WIDTH / 2 - clW / 2,
-      y: cyCourse - 6,
-      size: 10,
+    page.drawText(`Awarded with ${input.classification}`, {
+      x: 68,
+      y: cyCourse - 8,
+      size: 10.5,
       font: sansBold,
       color: deepGold,
     });
@@ -253,138 +221,128 @@ export async function generateCertificatePdf(input: CertificatePdfInput): Promis
   }
 
   if (input.skills && input.skills.length > 0) {
-    const skillStr = `Verified skills: ${input.skills.slice(0, 5).join(" · ")}`;
-    const skW = sansRegular.widthOfTextAtSize(skillStr, 9);
-    page.drawText(skillStr, {
-      x: Math.max(72, A4_WIDTH / 2 - skW / 2),
-      y: cyCourse - 8,
-      size: 9,
-      font: sansRegular,
-      color: graphite,
+    page.drawText(input.skills.slice(0, 5).join("  ·  "), {
+      x: 68,
+      y: cyCourse - 10,
+      size: 9.5,
+      font: serifRegular,
+      color: muted,
     });
   }
 
-  // Footer left: Issue Date & Credential ID (never exposes file dimensions or tech terms)
-  const dateLabel = input.isSample ? formatDateIST(input.issuedAtIso, false) : formatDateIST(input.issuedAtIso, false);
-  page.drawText("ISSUED", { x: 74, y: 112, size: 7.5, font: sansBold, color: deepGold });
-  page.drawText(dateLabel, { x: 74, y: 97, size: 10.5, font: sansRegular, color: obsidian });
+  // Bottom horizontal hairline anchor
+  page.drawLine({
+    start: { x: 68, y: 148 },
+    end: { x: A4_WIDTH - 68, y: 148 },
+    thickness: 0.75,
+    color: hairline,
+  });
 
-  page.drawText("CREDENTIAL ID", { x: 74, y: 76, size: 7.5, font: sansBold, color: deepGold });
+  // Metadata column 1: Issue Date & Credential ID
+  const dateLabel = formatDateIST(input.issuedAtIso, false);
+  page.drawText("ISSUED", { x: 68, y: 120, size: 7.5, font: sansBold, color: deepGold });
+  page.drawText(dateLabel, { x: 68, y: 104, size: 10.5, font: sansRegular, color: obsidian });
+
+  page.drawText("CREDENTIAL ID", { x: 68, y: 80, size: 7.5, font: sansBold, color: deepGold });
   page.drawText(input.isSample ? "NOT ISSUED" : input.credentialCode, {
-    x: 74,
-    y: 61,
-    size: 10,
+    x: 68,
+    y: 64,
+    size: 10.5,
     font: sansBold,
     color: obsidian,
   });
 
-  // Footer center: Approved Signatory
+  // Metadata column 2: Authorized signature
   const sigName = input.signerName || "Academic Board";
-  const sigTitle = input.signerTitle || "MERITWISE Issuing Authority";
+  const sigTitle = input.signerTitle || "MERITWISE";
   page.drawLine({
-    start: { x: A4_WIDTH / 2 - 90, y: 92 },
-    end: { x: A4_WIDTH / 2 + 90, y: 92 },
-    thickness: 0.7,
-    color: graphite,
-  });
-  const snW = serifBold.widthOfTextAtSize(sigName, 10.5);
-  page.drawText(sigName, {
-    x: A4_WIDTH / 2 - snW / 2,
-    y: 77,
-    size: 10.5,
-    font: serifBold,
+    start: { x: 300, y: 94 },
+    end: { x: 470, y: 94 },
+    thickness: 0.75,
     color: obsidian,
   });
-  const stW = sansRegular.widthOfTextAtSize(sigTitle, 7.8);
-  page.drawText(sigTitle, {
-    x: A4_WIDTH / 2 - stW / 2,
-    y: 64,
-    size: 7.8,
-    font: sansRegular,
-    color: graphite,
-  });
+  page.drawText(sigName, { x: 300, y: 78, size: 10.5, font: serifBold, color: obsidian });
+  page.drawText(sigTitle, { x: 300, y: 64, size: 8.5, font: sansRegular, color: muted });
 
-  // Restrained gold embossed seal circle
+  // Metadata column 3: Embossed gold seal
   page.drawCircle({
-    x: A4_WIDTH - 200,
-    y: 88,
-    size: 28,
+    x: A4_WIDTH - 210,
+    y: 92,
+    size: 30,
     borderColor: gold,
-    borderWidth: 1.5,
+    borderWidth: 1.4,
     color: ivory,
   });
   page.drawCircle({
-    x: A4_WIDTH - 200,
-    y: 88,
-    size: 22,
+    x: A4_WIDTH - 210,
+    y: 92,
+    size: 23,
     borderColor: deepGold,
-    borderWidth: 0.7,
+    borderWidth: 0.65,
   });
   const sealTxt = "VERIFIED";
-  const sealW = sansBold.widthOfTextAtSize(sealTxt, 6.2);
+  const sealW = sansBold.widthOfTextAtSize(sealTxt, 6);
   page.drawText(sealTxt, {
-    x: A4_WIDTH - 200 - sealW / 2,
-    y: 86,
-    size: 6.2,
+    x: A4_WIDTH - 210 - sealW / 2,
+    y: 90,
+    size: 6,
     font: sansBold,
     color: deepGold,
   });
 
-  // Footer right: Scannable QR ONLY for real issued credentials (never valid QR on samples)
+  // Metadata column 4: QR verification (only for genuine issued credentials)
   if (input.isSample) {
-    page.drawRectangle({
-      x: A4_WIDTH - 134,
-      y: 58,
-      width: 66,
-      height: 66,
-      borderColor: gold,
-      borderWidth: 0.9,
-      color: paperDeep,
-    });
-    const noQr = "SAMPLE ONLY";
-    const nqW = sansBold.widthOfTextAtSize(noQr, 6.5);
-    page.drawText(noQr, {
-      x: A4_WIDTH - 101 - nqW / 2,
-      y: 89,
-      size: 6.5,
-      font: sansBold,
-      color: deepGold,
-    });
-
-    // Diagonal permanent SAMPLE overprint
     const stamp = "SAMPLE";
-    const stampW = sansBold.widthOfTextAtSize(stamp, 52);
+    const stampW = sansBold.widthOfTextAtSize(stamp, 58);
     page.drawText(stamp, {
       x: A4_WIDTH / 2 - stampW / 2,
-      y: A4_HEIGHT / 2 - 18,
-      size: 52,
+      y: A4_HEIGHT / 2 - 20,
+      size: 58,
       font: sansBold,
       color: deepGold,
-      opacity: 0.16,
+      opacity: 0.14,
+    });
+    page.drawRectangle({
+      x: A4_WIDTH - 138,
+      y: 60,
+      width: 68,
+      height: 68,
+      borderColor: hairline,
+      borderWidth: 0.9,
+      color: ivory,
+    });
+    const noQr = "NOT ISSUED";
+    const nqW = sansBold.widthOfTextAtSize(noQr, 6.2);
+    page.drawText(noQr, {
+      x: A4_WIDTH - 104 - nqW / 2,
+      y: 92,
+      size: 6.2,
+      font: sansBold,
+      color: deepGold,
     });
   } else {
     const verifyUrl = `${PRODUCTION_ORIGIN}/verify/${encodeURIComponent(input.credentialCode)}`;
     const qrPng = await QRCode.toBuffer(verifyUrl, {
       type: "png",
-      width: 220,
+      width: 240,
       margin: 2,
-      color: { dark: "#101011", light: "#F8F5EF" },
+      color: { dark: "#111111", light: "#FAF9F5" },
     });
     const qrImg = await pdf.embedPng(qrPng);
     page.drawImage(qrImg, {
-      x: A4_WIDTH - 136,
-      y: 58,
-      width: 68,
-      height: 68,
+      x: A4_WIDTH - 138,
+      y: 60,
+      width: 70,
+      height: 70,
     });
-    const vtxt = "Scan to verify";
-    const vw = sansRegular.widthOfTextAtSize(vtxt, 7);
+    const vtxt = "Verify online";
+    const vw = sansRegular.widthOfTextAtSize(vtxt, 7.2);
     page.drawText(vtxt, {
-      x: A4_WIDTH - 102 - vw / 2,
+      x: A4_WIDTH - 103 - vw / 2,
       y: 48,
-      size: 7,
+      size: 7.2,
       font: sansRegular,
-      color: graphite,
+      color: muted,
     });
   }
 

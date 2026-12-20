@@ -13,7 +13,6 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { getCourseBySlug } from "@/lib/data/catalogue-source";
-import { CredentialFrame } from "@/components/glass/CredentialFrame";
 import { GlassSurface } from "@/components/glass/GlassSurface";
 import { formatDuration, formatINR } from "@/lib/format";
 import { PRODUCTION_ORIGIN } from "@/lib/constants";
@@ -75,12 +74,25 @@ export default async function CourseDetailPage({
               </span>
             </div>
 
-            <h1 className="font-editorial text-[36px] sm:text-[48px] leading-[1.08] text-[var(--mw-ink)]">
+            <h1
+              className="font-medium tracking-[-0.04em] leading-[1.05] text-[var(--mw-ink)]"
+              style={{ fontSize: "clamp(34px, 4.4vw, 56px)" }}
+            >
               {course.title}
             </h1>
-            <p className="text-[17px] leading-relaxed text-[var(--mw-ink-muted)] max-w-[65ch]">
+            <p className="text-[17px] leading-[1.6] text-[var(--mw-ink-muted)] max-w-[65ch]">
               {course.subtitle}
             </p>
+
+            {course.coverImage && (
+              <div className="mt-6 aspect-[16/9] w-full overflow-hidden rounded-[16px] bg-[var(--mw-bg-alt)]">
+                <img
+                  src={course.coverImage}
+                  alt={course.title}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            )}
 
             <div className="flex flex-wrap items-center gap-5 text-[13.5px] text-[var(--mw-ink-subtle)] pt-1 tabular">
               <span className="inline-flex items-center gap-1.5">
@@ -89,7 +101,7 @@ export default async function CourseDetailPage({
               <span className="inline-flex items-center gap-1.5">
                 <BookOpen className="w-4 h-4" /> {course.lessonCount} lessons
               </span>
-              <span>Reviewed: {course.lastReviewedDate}</span>
+              <span>{course.lastReviewedDate}</span>
             </div>
           </div>
 
@@ -125,7 +137,7 @@ export default async function CourseDetailPage({
 
           {/* Curriculum */}
           <section className="space-y-4">
-            <h2 className="font-editorial text-[28px] text-[var(--mw-ink)]">Curriculum</h2>
+            <h2 className="text-[26px] font-medium tracking-[-0.03em] text-[var(--mw-ink)]">Curriculum</h2>
             <div className="space-y-3">
               {course.modules.map((mod) => (
                 <details
@@ -210,12 +222,11 @@ export default async function CourseDetailPage({
                 </p>
               </div>
             </div>
-            <CredentialFrame
-              isSample
-              courseTitle={course.title}
-              recipientName="Your Verified Name"
-              className="max-w-xl"
-            />
+            <p className="text-[15px] leading-relaxed text-[var(--mw-ink-muted)] max-w-[65ch]">
+              Upon completing all required lessons and passing the formal assessment, you earn a
+              personalized MERITWISE Certificate of Completion with a unique credential ID and
+              online verification link for employers and institutions.
+            </p>
           </section>
         </div>
 
