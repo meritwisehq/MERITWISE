@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { StudentShell } from "@/components/layout/StudentShell";
 
@@ -11,6 +11,27 @@ function SupportForm() {
   const [description, setDescription] = useState("");
   const [reference, setReference] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [tickets, setTickets] = useState<
+    Array<{ id: string; reference_code: string; category: string; subject: string; status: string; created_at: string }>
+  >([]);
+
+  const loadTickets = async () => {
+    try {
+      const res = await fetch("/api/support/tickets");
+      if (!res.ok) return;
+      const json = (await res.json()) as {
+        ok: boolean;
+        data?: Array<{ id: string; reference_code: string; category: string; subject: string; status: string; created_at: string }>;
+      };
+      if (json.ok && Array.isArray(json.data)) setTickets(json.data);
+    } catch {
+      // Unauthenticated visitors simply see the submission form
+    }
+  };
+
+  useEffect(() => {
+    void loadTickets();
+  }, []);
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -27,6 +48,7 @@ function SupportForm() {
         setReference(json.data.referenceCode);
         setSubject("");
         setDescription("");
+        void loadTickets();
       }
     } finally {
       setSubmitting(false);
@@ -107,6 +129,27 @@ function SupportForm() {
           {submitting ? "Submitting…" : "Create support ticket"}
         </button>
       </form>
+
+      {tickets.length > 0 && (
+        <section className="space-y-3 pt-4">
+          <h2 className="text-[16px] font-semibold text-[var(--mw-ink)]">Your submitted tickets</h2>
+          <div className="divide-y divide-[var(--mw-border)] rounded-[18px] border border-[var(--mw-border)] bg-[var(--mw-surface)] overflow-hidden">
+            {tickets.map((t) => (
+              <div key={t.id} className="p-4 flex items-center justify-between gap-4">
+                <div className="space-y-0.5 min-w-0">
+                  <p className="text-[14px] font-medium text-[var(--mw-ink)] truncate">{t.subject}</p>
+                  <p className="text-[12.5px] text-[var(--mw-ink-subtle)] font-mono">
+                    {t.reference_code} · <span className="capitalize font-sans">{t.category}</span>
+                  </p>
+                </div>
+                <span className="text-[12.5px] capitalize text-[var(--mw-ink-muted)] shrink-0">
+                  {t.status.replace("_", " ")}
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

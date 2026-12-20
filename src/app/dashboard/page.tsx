@@ -5,6 +5,7 @@ import { StudentShell } from "@/components/layout/StudentShell";
 import { ActivityGrid } from "@/components/glass/ActivityGrid";
 import { createServerSupabaseClient, getCurrentUser } from "@/lib/supabase/server";
 import { getPublishedCourses } from "@/lib/data/catalogue-source";
+import { getStudentDailyActivity, getStudentProfile } from "@/lib/data/student-activity";
 import { formatDuration, formatINR } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -25,11 +26,13 @@ function getISTGreeting(): string {
 
 export default async function DashboardPage() {
   const user = await getCurrentUser();
-  const { courses } = await getPublishedCourses();
-  const firstName =
-    typeof user?.user_metadata?.full_name === "string"
-      ? user.user_metadata.full_name.trim().split(/\s+/)[0]
-      : null;
+  const [{ courses }, activity, profile] = await Promise.all([
+    getPublishedCourses(),
+    getStudentDailyActivity(),
+    getStudentProfile(),
+  ]);
+  const displayName = profile?.displayName || (typeof user?.user_metadata?.full_name === "string" ? user.user_metadata.full_name.trim() : "");
+  const firstName = displayName ? displayName.split(/\s+/)[0] : null;
   const greeting = firstName ? `${getISTGreeting()}, ${firstName}.` : `${getISTGreeting()}.`;
 
   let enrolledCount = 0;
@@ -165,7 +168,7 @@ export default async function DashboardPage() {
         <div>
           <p className="text-[13px] text-[var(--mw-ink-subtle)]">Current streak</p>
           <p className="mt-1 text-[28px] font-medium tabular tracking-[-0.03em] text-[var(--mw-ink)]">
-            0 days
+            {activity.currentStreak} {activity.currentStreak === 1 ? "day" : "days"}
           </p>
         </div>
         <div>
@@ -176,8 +179,8 @@ export default async function DashboardPage() {
         </div>
       </div>
 
-      {/* Golden learning activity calendar (authentic empty state until real completions occur) */}
-      <ActivityGrid records={[]} />
+      {/* Golden learning activity calendar — synced from public.daily_activity */}
+      <ActivityGrid records={activity.records} />
 
       {/* Continue exploring */}
       <section className="space-y-6 pt-2">

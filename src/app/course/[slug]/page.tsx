@@ -13,6 +13,8 @@ import {
 } from "lucide-react";
 import { getCourseBySlug } from "@/lib/data/catalogue-source";
 import { verifyCourseAccess } from "@/lib/auth/course-access";
+import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { WishlistButton } from "@/components/student/WishlistButton";
 import { formatDuration, formatINR } from "@/lib/format";
 import { PRODUCTION_ORIGIN } from "@/lib/constants";
 
@@ -55,6 +57,19 @@ export default async function CourseDetailPage({
   const canEnroll = course.status === "published" && course.enrollmentEnabled && course.sellingPricePaise !== null;
   const access = await verifyCourseAccess(course.id);
   const isEnrolled = access.enrollmentId !== null || access.reason === "entitled";
+  let isSaved = false;
+  if (access.userId) {
+    const supabase = await createServerSupabaseClient();
+    if (supabase) {
+      const { data: wish } = await supabase
+        .from("wishlists")
+        .select("course_id")
+        .eq("user_id", access.userId)
+        .eq("course_id", course.id)
+        .maybeSingle();
+      isSaved = Boolean(wish);
+    }
+  }
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -429,6 +444,12 @@ export default async function CourseDetailPage({
               <p className="text-[12.5px] text-[var(--mw-ink-subtle)] text-center">
                 All modules, resources, assessment, reassessment &amp; certificate included.
               </p>
+              <WishlistButton
+                courseId={course.id}
+                courseSlug={course.slug}
+                initialSaved={isSaved}
+                isSignedIn={Boolean(access.userId)}
+              />
             </div>
 
             <dl className="pt-5 border-t border-[var(--mw-border)] space-y-3 text-[13.5px]">
