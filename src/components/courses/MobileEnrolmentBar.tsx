@@ -40,7 +40,7 @@ export function MobileEnrolmentBar({
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        setVisible(!entry.isIntersecting);
+        if (entry) setVisible(!entry.isIntersecting);
       },
       { threshold: 0.1 }
     );

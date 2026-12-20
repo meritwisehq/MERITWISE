@@ -57,7 +57,6 @@ export function CourseArtwork({
               aria-hidden="true"
             />
           )}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={normalizedSrc}
             alt={alt}
