@@ -1,3 +1,4 @@
+import { extractYouTubeVideoId } from "@/lib/domain/media";
 import { unstable_noStore as noStore } from "next/cache";
 import { getSupabaseConfig } from "@/lib/env";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
@@ -578,24 +579,27 @@ export async function getCourseBySlug(slug: string): Promise<CourseDTO | null> {
     const modules: ModuleDTO[] = (modulesRes.data ?? []).map((m) => {
       const mId = String(m.id);
       const sms = submodulesByModule.get(mId) ?? [];
-      const lessons: LessonDTO[] = sms.map((sm) => ({
-        id: sm.id,
-        externalId: sm.id,
-        moduleId: mId,
-        moduleTitle: String(m.title),
-        position: sm.position,
-        title: sm.title,
-        kind: sm.videoUrl ? "video" : "reading",
-        required: true,
-        durationSeconds: sm.durationSeconds,
-        youtubeVideoId: sm.videoUrl,
-        r2AudioKey: null,
-        notesDriveFileId: sm.pdfUrl,
-        slidesDriveFileId: null,
-        topic: String(m.title),
-        summary: sm.description,
-        transcript: null,
-      }));
+      const lessons: LessonDTO[] = sms.map((sm) => {
+        const ytId = extractYouTubeVideoId(sm.videoUrl);
+        return {
+          id: sm.id,
+          externalId: sm.id,
+          moduleId: mId,
+          moduleTitle: String(m.title),
+          position: sm.position,
+          title: sm.title,
+          kind: ytId ? "video" : "reading",
+          required: true,
+          durationSeconds: sm.durationSeconds,
+          youtubeVideoId: ytId,
+          r2AudioKey: null,
+          notesDriveFileId: sm.pdfUrl,
+          slidesDriveFileId: null,
+          topic: String(m.title),
+          summary: sm.description,
+          transcript: null,
+        };
+      });
       return {
         id: mId,
         stageId: m.stage_id ? String(m.stage_id) : null,

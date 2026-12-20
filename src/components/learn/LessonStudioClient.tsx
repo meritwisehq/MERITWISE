@@ -22,6 +22,7 @@ import { AdaptiveSheet } from "@/components/glass/AdaptiveSheet";
 import { MorphTabs } from "@/components/glass/MorphTabs";
 import { ProgressTrack } from "@/components/glass/ProgressTrack";
 import { computeCourseProgress } from "@/lib/domain/progress";
+import { buildYouTubeEmbedUrl, resolveLessonPdf } from "@/lib/domain/media";
 import { formatClock, formatDuration } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -276,13 +277,15 @@ export function LessonStudioClient({ course, currentLesson }: LessonStudioClient
   const renderMediaArea = () => {
     // 1. Video Lesson — Never silently substitute reading content for missing video
     if (currentLesson.kind === "video") {
-      if (currentLesson.youtubeVideoId) {
+      const embedUrl = buildYouTubeEmbedUrl(currentLesson.youtubeVideoId);
+      if (embedUrl) {
         return (
           <div className="relative w-full aspect-video rounded-[20px] overflow-hidden bg-black border border-[var(--mw-border)]">
             <iframe
-              src={`https://www.youtube.com/embed/${currentLesson.youtubeVideoId}?rel=0&modestbranding=1&enablejsapi=1`}
+              src={embedUrl}
               title={currentLesson.title}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerPolicy="strict-origin-when-cross-origin"
               allowFullScreen
               className="w-full h-full border-0"
             />
@@ -518,17 +521,20 @@ export function LessonStudioClient({ course, currentLesson }: LessonStudioClient
                 <h2 className="text-[15px] font-semibold text-[var(--mw-ink)]">
                   Lesson Notes &amp; Slides
                 </h2>
-                {currentLesson.notesDriveFileId ? (
-                  <iframe
-                    src={`https://drive.google.com/file/d/${currentLesson.notesDriveFileId}/preview`}
-                    title="Lesson PDF Notes"
-                    className="w-full h-[420px] rounded-[12px] border border-[var(--mw-border)]"
-                  />
-                ) : (
-                  <p className="text-[14px] text-[var(--mw-ink-muted)]">
-                    No accompanying PDF notes are attached to this lesson yet.
-                  </p>
-                )}
+                {(() => {
+                  const notesPdf = resolveLessonPdf(currentLesson.notesDriveFileId, "notes");
+                  return notesPdf ? (
+                    <iframe
+                      src={notesPdf.previewUrl}
+                      title="Lesson PDF Notes"
+                      className="w-full h-[420px] rounded-[12px] border border-[var(--mw-border)]"
+                    />
+                  ) : (
+                    <p className="text-[14px] text-[var(--mw-ink-muted)]">
+                      No accompanying PDF notes are attached to this lesson yet.
+                    </p>
+                  );
+                })()}
               </div>
             )}
           </div>
@@ -624,57 +630,63 @@ export function LessonStudioClient({ course, currentLesson }: LessonStudioClient
 
               {activeTab === "notes_pdf" && (
                 <div className="space-y-3">
-                  {currentLesson.notesDriveFileId ? (
-                    <>
-                      <div className="flex justify-end">
-                        <a
-                          href={`https://drive.google.com/open?id=${currentLesson.notesDriveFileId}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--mw-deep-gold)] hover:underline"
-                        >
-                          Open original PDF <ExternalLink className="w-3.5 h-3.5" />
-                        </a>
-                      </div>
-                      <iframe
-                        src={`https://drive.google.com/file/d/${currentLesson.notesDriveFileId}/preview`}
-                        title="PDF notes preview"
-                        className="w-full h-[520px] rounded-[12px] border border-[var(--mw-border)]"
-                      />
-                    </>
-                  ) : (
-                    <p className="text-[14px] text-[var(--mw-ink-muted)]">
-                      No downloadable PDF notes accompany this lesson yet.
-                    </p>
-                  )}
+                  {(() => {
+                    const notesPdf = resolveLessonPdf(currentLesson.notesDriveFileId, "notes");
+                    return notesPdf ? (
+                      <>
+                        <div className="flex justify-end">
+                          <a
+                            href={notesPdf.openUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--mw-deep-gold)] hover:underline"
+                          >
+                            Open original PDF <ExternalLink className="w-3.5 h-3.5" />
+                          </a>
+                        </div>
+                        <iframe
+                          src={notesPdf.previewUrl}
+                          title="PDF notes preview"
+                          className="w-full h-[520px] rounded-[12px] border border-[var(--mw-border)]"
+                        />
+                      </>
+                    ) : (
+                      <p className="text-[14px] text-[var(--mw-ink-muted)]">
+                        No downloadable PDF notes accompany this lesson yet.
+                      </p>
+                    );
+                  })()}
                 </div>
               )}
 
               {activeTab === "slides_pdf" && (
                 <div className="space-y-3">
-                  {currentLesson.slidesDriveFileId ? (
-                    <>
-                      <div className="flex justify-end">
-                        <a
-                          href={`https://drive.google.com/open?id=${currentLesson.slidesDriveFileId}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--mw-deep-gold)] hover:underline"
-                        >
-                          Open original slides <ExternalLink className="w-3.5 h-3.5" />
-                        </a>
-                      </div>
-                      <iframe
-                        src={`https://drive.google.com/file/d/${currentLesson.slidesDriveFileId}/preview`}
-                        title="Presentation slides PDF preview"
-                        className="w-full h-[520px] rounded-[12px] border border-[var(--mw-border)]"
-                      />
-                    </>
-                  ) : (
-                    <p className="text-[14px] text-[var(--mw-ink-muted)]">
-                      No presentation slide deck accompanies this lesson yet.
-                    </p>
-                  )}
+                  {(() => {
+                    const slidesPdf = resolveLessonPdf(currentLesson.slidesDriveFileId, "slides");
+                    return slidesPdf ? (
+                      <>
+                        <div className="flex justify-end">
+                          <a
+                            href={slidesPdf.openUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--mw-deep-gold)] hover:underline"
+                          >
+                            Open original slides <ExternalLink className="w-3.5 h-3.5" />
+                          </a>
+                        </div>
+                        <iframe
+                          src={slidesPdf.previewUrl}
+                          title="Presentation slides PDF preview"
+                          className="w-full h-[520px] rounded-[12px] border border-[var(--mw-border)]"
+                        />
+                      </>
+                    ) : (
+                      <p className="text-[14px] text-[var(--mw-ink-muted)]">
+                        No presentation slide deck accompanies this lesson yet.
+                      </p>
+                    );
+                  })()}
                 </div>
               )}
 

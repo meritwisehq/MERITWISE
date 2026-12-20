@@ -93,6 +93,16 @@ export function CatalogueStudio({
   const [newModuleStageId, setNewModuleStageId] = useState("");
   const [newSubTitle, setNewSubTitle] = useState("");
   const [newSubModuleId, setNewSubModuleId] = useState("");
+  const [newSubVideoUrl, setNewSubVideoUrl] = useState("");
+  const [newSubPdfUrl, setNewSubPdfUrl] = useState("");
+  const [newSubDuration, setNewSubDuration] = useState("");
+  const [editingSubId, setEditingSubId] = useState<string | null>(null);
+  const [editSubDraft, setEditSubDraft] = useState({
+    title: "",
+    video_url: "",
+    pdf_url: "",
+    duration_seconds: "",
+  });
   const [newQuizTitle, setNewQuizTitle] = useState("");
   const [newQuizModuleId, setNewQuizModuleId] = useState("");
 
@@ -434,8 +444,8 @@ export function CatalogueStudio({
     }
   };
 
-  const addCurriculumItem = async (payload: Record<string, unknown>) => {
-    if (!editingCourse || isNewCourse) return;
+  const addCurriculumItem = async (payload: Record<string, unknown>): Promise<boolean> => {
+    if (!editingCourse || isNewCourse) return false;
     const res = await fetch(`/api/admin/courses/${editingCourse.id}/curriculum`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -446,10 +456,30 @@ export function CatalogueStudio({
       const json = await refreshed.json();
       if (json.ok) setCurrData(json.data);
       showMsg("ok", "Curriculum item saved.");
-    } else {
-      const err = await res.json();
-      showMsg("err", err.error?.message ?? "Could not add item.");
+      return true;
     }
+    const err = await res.json();
+    showMsg("err", err.error?.message ?? "Could not add item.");
+    return false;
+  };
+
+  const updateCurriculumItem = async (payload: Record<string, unknown>): Promise<boolean> => {
+    if (!editingCourse || isNewCourse) return false;
+    const res = await fetch(`/api/admin/courses/${editingCourse.id}/curriculum`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (res.ok) {
+      const refreshed = await fetch(`/api/admin/courses/${editingCourse.id}/curriculum`);
+      const json = await refreshed.json();
+      if (json.ok) setCurrData(json.data);
+      showMsg("ok", "Lesson media updated.");
+      return true;
+    }
+    const err = await res.json();
+    showMsg("err", err.error?.message ?? "Could not update item.");
+    return false;
   };
 
   const removeCurriculumItem = async (entity: string, itemId: string) => {
@@ -1407,53 +1437,88 @@ export function CatalogueStudio({
                         </button>
                       </div>
 
-                      {/* Add Submodule / Quiz */}
+                      {/* Add Submodule (with YouTube Unlisted URL & PDF Notes) / Quiz */}
                       {currData && currData.modules.length > 0 && (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                          <div className="flex gap-2">
-                            <select
-                              value={newSubModuleId}
-                              onChange={(e) => setNewSubModuleId(e.target.value)}
-                              className="h-[38px] px-2 rounded-[10px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[12.5px] max-w-[140px]"
-                            >
-                              <option value="">Module…</option>
-                              {currData.modules.map((m) => (
-                                <option key={m.id} value={m.id}>
-                                  {m.title}
-                                </option>
-                              ))}
-                            </select>
-                            <input
-                              value={newSubTitle}
-                              onChange={(e) => setNewSubTitle(e.target.value)}
-                              placeholder="Submodule title…"
-                              className="flex-1 h-[38px] px-3 rounded-[10px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[13px]"
-                            />
-                            <button
-                              type="button"
-                              onClick={() => {
-                                if (!newSubTitle.trim() || !newSubModuleId) return;
-                                const pos =
-                                  currData.submodules.filter((s) => s.module_id === newSubModuleId).length + 1;
-                                addCurriculumItem({
-                                  entity: "submodule",
-                                  module_id: newSubModuleId,
-                                  position: pos,
-                                  title: newSubTitle.trim(),
-                                });
-                                setNewSubTitle("");
-                              }}
-                              className="px-3 h-[38px] rounded-[10px] border border-[var(--mw-border-strong)] text-[12.5px] font-medium"
-                            >
-                              + Sub
-                            </button>
+                        <div className="space-y-3 pt-1">
+                          <div className="p-3.5 rounded-[12px] border border-[var(--mw-border)] bg-[var(--mw-bg-alt)]/30 space-y-2.5">
+                            <p className="text-[12px] font-medium text-[var(--mw-ink-muted)]">
+                              Add lesson (YouTube Unlisted video &amp; optional PDF notes)
+                            </p>
+                            <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                              <select
+                                value={newSubModuleId}
+                                onChange={(e) => setNewSubModuleId(e.target.value)}
+                                className="sm:col-span-3 h-[38px] px-2.5 rounded-[10px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[12.5px]"
+                              >
+                                <option value="">Module…</option>
+                                {currData.modules.map((m) => (
+                                  <option key={m.id} value={m.id}>
+                                    {m.title}
+                                  </option>
+                                ))}
+                              </select>
+                              <input
+                                value={newSubTitle}
+                                onChange={(e) => setNewSubTitle(e.target.value)}
+                                placeholder="Lesson title…"
+                                className="sm:col-span-6 h-[38px] px-3 rounded-[10px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[13px]"
+                              />
+                              <input
+                                type="number"
+                                min={0}
+                                value={newSubDuration}
+                                onChange={(e) => setNewSubDuration(e.target.value)}
+                                placeholder="Duration (sec)"
+                                className="sm:col-span-3 h-[38px] px-3 rounded-[10px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[13px]"
+                              />
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                              <input
+                                value={newSubVideoUrl}
+                                onChange={(e) => setNewSubVideoUrl(e.target.value)}
+                                placeholder="YouTube Unlisted URL (youtu.be/... or watch?v=...)"
+                                className="sm:col-span-5 h-[38px] px-3 rounded-[10px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[12.5px]"
+                              />
+                              <input
+                                value={newSubPdfUrl}
+                                onChange={(e) => setNewSubPdfUrl(e.target.value)}
+                                placeholder="PDF notes URL (Google Drive or HTTPS)"
+                                className="sm:col-span-5 h-[38px] px-3 rounded-[10px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[12.5px]"
+                              />
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  if (!newSubTitle.trim() || !newSubModuleId) return;
+                                  const pos =
+                                    currData.submodules.filter((s) => s.module_id === newSubModuleId).length + 1;
+                                  const ok = await addCurriculumItem({
+                                    entity: "submodule",
+                                    module_id: newSubModuleId,
+                                    position: pos,
+                                    title: newSubTitle.trim(),
+                                    duration_seconds: Math.max(0, Number.parseInt(newSubDuration || "0", 10) || 0),
+                                    video_url: newSubVideoUrl.trim() || null,
+                                    pdf_url: newSubPdfUrl.trim() || null,
+                                  });
+                                  if (ok) {
+                                    setNewSubTitle("");
+                                    setNewSubVideoUrl("");
+                                    setNewSubPdfUrl("");
+                                    setNewSubDuration("");
+                                  }
+                                }}
+                                className="sm:col-span-2 px-3 h-[38px] rounded-[10px] bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[12.5px] font-medium"
+                              >
+                                + Lesson
+                              </button>
+                            </div>
                           </div>
 
-                          <div className="flex gap-2">
+                          <div className="flex flex-wrap gap-2">
                             <select
                               value={newQuizModuleId}
                               onChange={(e) => setNewQuizModuleId(e.target.value)}
-                              className="h-[38px] px-2 rounded-[10px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[12.5px] max-w-[140px]"
+                              className="h-[38px] px-2.5 rounded-[10px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[12.5px] max-w-[180px]"
                             >
                               <option value="">Module…</option>
                               {currData.modules.map((m) => (
@@ -1466,7 +1531,7 @@ export function CatalogueStudio({
                               value={newQuizTitle}
                               onChange={(e) => setNewQuizTitle(e.target.value)}
                               placeholder="Module quiz title…"
-                              className="flex-1 h-[38px] px-3 rounded-[10px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[13px]"
+                              className="flex-1 min-w-[200px] h-[38px] px-3 rounded-[10px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[13px]"
                             />
                             <button
                               type="button"
@@ -1479,7 +1544,7 @@ export function CatalogueStudio({
                                 });
                                 setNewQuizTitle("");
                               }}
-                              className="px-3 h-[38px] rounded-[10px] border border-[var(--mw-border-strong)] text-[12.5px] font-medium"
+                              className="px-4 h-[38px] rounded-[10px] border border-[var(--mw-border-strong)] text-[12.5px] font-medium"
                             >
                               + Quiz
                             </button>
@@ -1511,20 +1576,125 @@ export function CatalogueStudio({
                               <ul className="pl-4 space-y-1 text-[13px] text-[var(--mw-ink-muted)]">
                                 {currData.submodules
                                   .filter((s) => s.module_id === m.id)
-                                  .map((s) => (
-                                    <li key={s.id} className="flex items-center justify-between">
-                                      <span>
-                                        {m.position}.{s.position} {s.title}
-                                      </span>
-                                      <button
-                                        type="button"
-                                        onClick={() => removeCurriculumItem("submodule", s.id)}
-                                        className="text-[var(--mw-ink-subtle)] hover:text-[var(--mw-danger)]"
-                                      >
-                                        <X className="w-3 h-3" />
-                                      </button>
-                                    </li>
-                                  ))}
+                                  .map((s) => {
+                                    const isEditingSub = editingSubId === s.id;
+                                    return (
+                                      <li key={s.id} className="space-y-2 py-1">
+                                        <div className="flex items-center justify-between gap-2">
+                                          <div className="flex flex-wrap items-center gap-2 min-w-0">
+                                            <span className="truncate">
+                                              {m.position}.{s.position} {s.title}
+                                            </span>
+                                            {s.video_url && (
+                                              <span className="text-[11px] px-1.5 py-0.5 rounded bg-[var(--mw-gold-soft)] text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)]">
+                                                YouTube
+                                              </span>
+                                            )}
+                                            {s.pdf_url && (
+                                              <span className="text-[11px] px-1.5 py-0.5 rounded bg-[var(--mw-surface-muted)] text-[var(--mw-ink-muted)]">
+                                                PDF
+                                              </span>
+                                            )}
+                                            {s.duration_seconds > 0 && (
+                                              <span className="text-[11px] tabular text-[var(--mw-ink-subtle)]">
+                                                {formatDuration(s.duration_seconds)}
+                                              </span>
+                                            )}
+                                          </div>
+                                          <div className="flex items-center gap-2 shrink-0">
+                                            <button
+                                              type="button"
+                                              onClick={() => {
+                                                if (isEditingSub) {
+                                                  setEditingSubId(null);
+                                                } else {
+                                                  setEditingSubId(s.id);
+                                                  setEditSubDraft({
+                                                    title: s.title,
+                                                    video_url: s.video_url ?? "",
+                                                    pdf_url: s.pdf_url ?? "",
+                                                    duration_seconds: s.duration_seconds > 0 ? String(s.duration_seconds) : "",
+                                                  });
+                                                }
+                                              }}
+                                              className="text-[11.5px] font-medium text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)] hover:underline"
+                                            >
+                                              {isEditingSub ? "Close" : "Edit media"}
+                                            </button>
+                                            <button
+                                              type="button"
+                                              onClick={() => removeCurriculumItem("submodule", s.id)}
+                                              className="text-[var(--mw-ink-subtle)] hover:text-[var(--mw-danger)]"
+                                              aria-label={`Delete ${s.title}`}
+                                            >
+                                              <X className="w-3 h-3" />
+                                            </button>
+                                          </div>
+                                        </div>
+                                        {isEditingSub && (
+                                          <div className="p-3 rounded-[10px] border border-[var(--mw-border)] bg-[var(--mw-bg-alt)]/40 space-y-2">
+                                            <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                                              <input
+                                                value={editSubDraft.title}
+                                                onChange={(e) => setEditSubDraft((d) => ({ ...d, title: e.target.value }))}
+                                                placeholder="Lesson title"
+                                                className="sm:col-span-8 h-[34px] px-2.5 rounded-[8px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[12.5px]"
+                                              />
+                                              <input
+                                                type="number"
+                                                min={0}
+                                                value={editSubDraft.duration_seconds}
+                                                onChange={(e) => setEditSubDraft((d) => ({ ...d, duration_seconds: e.target.value }))}
+                                                placeholder="Duration (sec)"
+                                                className="sm:col-span-4 h-[34px] px-2.5 rounded-[8px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[12.5px]"
+                                              />
+                                            </div>
+                                            <input
+                                              value={editSubDraft.video_url}
+                                              onChange={(e) => setEditSubDraft((d) => ({ ...d, video_url: e.target.value }))}
+                                              placeholder="YouTube Unlisted URL (youtu.be/... or youtube.com/watch?v=...)"
+                                              className="w-full h-[34px] px-2.5 rounded-[8px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[12.5px]"
+                                            />
+                                            <input
+                                              value={editSubDraft.pdf_url}
+                                              onChange={(e) => setEditSubDraft((d) => ({ ...d, pdf_url: e.target.value }))}
+                                              placeholder="PDF notes URL (Google Drive or HTTPS)"
+                                              className="w-full h-[34px] px-2.5 rounded-[8px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[12.5px]"
+                                            />
+                                            <div className="flex justify-end gap-2">
+                                              <button
+                                                type="button"
+                                                onClick={() => setEditingSubId(null)}
+                                                className="px-3 h-[32px] rounded-[8px] border border-[var(--mw-border-strong)] text-[12px]"
+                                              >
+                                                Cancel
+                                              </button>
+                                              <button
+                                                type="button"
+                                                onClick={async () => {
+                                                  const ok = await updateCurriculumItem({
+                                                    entity: "submodule",
+                                                    item_id: s.id,
+                                                    title: editSubDraft.title.trim() || s.title,
+                                                    duration_seconds: Math.max(
+                                                      0,
+                                                      Number.parseInt(editSubDraft.duration_seconds || "0", 10) || 0
+                                                    ),
+                                                    video_url: editSubDraft.video_url.trim() || null,
+                                                    pdf_url: editSubDraft.pdf_url.trim() || null,
+                                                  });
+                                                  if (ok) setEditingSubId(null);
+                                                }}
+                                                className="px-3 h-[32px] rounded-[8px] bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[12px] font-medium"
+                                              >
+                                                Save media
+                                              </button>
+                                            </div>
+                                          </div>
+                                        )}
+                                      </li>
+                                    );
+                                  })}
                                 {currData.quizzes
                                   .filter((q) => q.module_id === m.id)
                                   .map((q) => (

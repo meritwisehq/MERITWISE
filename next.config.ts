@@ -11,7 +11,7 @@ const cspDirectives = [
   "img-src 'self' data: blob: https://i.ytimg.com https://yt3.ggpht.com https://*.r2.cloudflarestorage.com https://*.supabase.co",
   "font-src 'self' data:",
   "media-src 'self' blob: https://*.r2.cloudflarestorage.com https://*.r2.dev",
-  "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://drive.google.com https://docs.google.com https://api.razorpay.com https://checkout.razorpay.com",
+  "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://drive.google.com https://docs.google.com https://*.supabase.co https://api.razorpay.com https://checkout.razorpay.com",
   "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.r2.cloudflarestorage.com https://api.razorpay.com https://lumberjack.razorpay.com https://www.youtube.com",
   "worker-src 'self' blob:",
   "object-src 'none'",

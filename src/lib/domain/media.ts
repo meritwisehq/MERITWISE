@@ -61,11 +61,30 @@ export function parseYouTubeUrl(input: string): { ok: true; data: ParsedYouTube 
     ok: true,
     data: {
       videoId: candidateId,
-      embedUrl: `https://www.youtube.com/embed/${candidateId}?rel=0&modestbranding=1&enablejsapi=1`,
+      embedUrl: `https://www.youtube-nocookie.com/embed/${candidateId}?rel=0&modestbranding=1&enablejsapi=1`,
       watchUrl: `https://www.youtube.com/watch?v=${candidateId}`,
       thumbnailUrl: `https://i.ytimg.com/vi/${candidateId}/hqdefault.jpg`,
     },
   };
+}
+
+/**
+ * Safely extracts an 11-character YouTube video ID from any supported URL or bare ID.
+ * Returns null for empty, malformed, or non-YouTube inputs.
+ */
+export function extractYouTubeVideoId(input: string | null | undefined): string | null {
+  if (!input) return null;
+  const parsed = parseYouTubeUrl(input);
+  return parsed.ok ? parsed.data.videoId : null;
+}
+
+/**
+ * Builds the privacy-enhanced YouTube embed URL for a validated video ID or URL.
+ */
+export function buildYouTubeEmbedUrl(input: string | null | undefined): string | null {
+  const videoId = extractYouTubeVideoId(input);
+  if (!videoId) return null;
+  return `https://www.youtube-nocookie.com/embed/${videoId}?rel=0&modestbranding=1&enablejsapi=1`;
 }
 
 export interface ParsedDrivePdf {
@@ -148,6 +167,62 @@ export function parseDrivePdfUrl(
       kind,
     },
   };
+}
+
+export interface ResolvedLessonPdf {
+  previewUrl: string;
+  openUrl: string;
+  source: "drive" | "https";
+}
+
+/**
+ * Resolves a lesson PDF reference from either:
+ * - a full Google Drive PDF URL
+ * - a bare Google Drive file ID
+ * - a direct HTTPS PDF URL (e.g. Supabase Storage or private CDN)
+ * Rejects non-HTTPS schemes, javascript:, and raw PowerPoint/Google Slides links.
+ */
+export function resolveLessonPdf(
+  input: string | null | undefined,
+  kind: "notes" | "slides" = "notes"
+): ResolvedLessonPdf | null {
+  if (!input) return null;
+  const trimmed = input.trim();
+  if (!trimmed) return null;
+
+  if (PPT_EXT_RE.test(trimmed)) return null;
+
+  if (DRIVE_ID_RE.test(trimmed)) {
+    return {
+      previewUrl: `https://drive.google.com/file/d/${trimmed}/preview`,
+      openUrl: `https://drive.google.com/open?id=${trimmed}`,
+      source: "drive",
+    };
+  }
+
+  const drive = parseDrivePdfUrl(trimmed, kind);
+  if (drive.ok) {
+    return {
+      previewUrl: drive.data.previewUrl,
+      openUrl: drive.data.openUrl,
+      source: "drive",
+    };
+  }
+
+  try {
+    const url = new URL(trimmed);
+    if (url.protocol !== "https:") return null;
+    if (url.hostname.toLowerCase() === "docs.google.com" && url.pathname.includes("/presentation/")) {
+      return null;
+    }
+    return {
+      previewUrl: url.toString(),
+      openUrl: url.toString(),
+      source: "https",
+    };
+  } catch {
+    return null;
+  }
 }
 
 export const ALLOWED_AUDIO_MIME_TYPES = new Set([
