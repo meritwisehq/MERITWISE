@@ -3,6 +3,7 @@ import { apiError, apiSuccess, AppError } from "@/lib/errors";
 import { getCourseBySlug } from "@/lib/data/catalogue-source";
 import { verifyCourseAccess } from "@/lib/auth/course-access";
 import { calculatePrice, MIN_PAID_PAYABLE_PAISE, type CouponRule } from "@/lib/domain/pricing";
+import { evaluateCourseReadiness } from "@/lib/domain/course-readiness";
 import { createRazorpayClient } from "@/lib/razorpay";
 import { getCurrentUser } from "@/lib/supabase/server";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
@@ -44,6 +45,15 @@ export async function POST(request: Request) {
       throw new AppError(
         "VALIDATION_ERROR",
         "Pricing for this course has not been configured for paid enrollment.",
+        400
+      );
+    }
+
+    const readiness = evaluateCourseReadiness(course);
+    if (!readiness.readyForEnrolment) {
+      throw new AppError(
+        "VALIDATION_ERROR",
+        "This course is still being finalized and is not ready for new enrolments yet.",
         400
       );
     }

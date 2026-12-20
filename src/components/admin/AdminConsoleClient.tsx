@@ -18,6 +18,7 @@ import {
   Wallet,
   X,
   ArrowLeft,
+  Bell,
   Globe,
   Clock,
 } from "lucide-react";
@@ -27,6 +28,7 @@ import { PublicPagesStudio } from "@/components/admin/PublicPagesStudio";
 import { AssessmentBankStudio } from "@/components/admin/AssessmentBankStudio";
 import { CouponsStudio } from "@/components/admin/CouponsStudio";
 import { SupportQueueStudio } from "@/components/admin/SupportQueueStudio";
+import { NotificationManager } from "@/components/admin/notifications/NotificationManager";
 import type { CategoryDTO, CourseDTO, SchoolDTO } from "@/lib/data/catalogue-source";
 import { ROLE_CAPABILITIES, STAFF_ROLE_LABELS, type StaffRole } from "@/lib/constants";
 import type { ProviderStatus } from "@/lib/env";
@@ -41,6 +43,7 @@ const ADMIN_SECTIONS = [
   { id: "finance", label: "Finance & ledger", icon: Wallet },
   { id: "people", label: "People", icon: Users },
   { id: "cms", label: "CMS & SEO", icon: Globe },
+  { id: "notifications", label: "Notifications", icon: Bell },
   { id: "support", label: "Support inbox", icon: LifeBuoy },
   { id: "staff", label: "Staff & RBAC", icon: Shield },
   { id: "automations", label: "Automations", icon: Clock },
@@ -417,8 +420,9 @@ export function AdminConsoleClient({
           {section === "finance" && <CouponsStudio />}
           {section === "support" && <SupportQueueStudio />}
           {section === "cms" && <PublicPagesStudio />}
+          {section === "notifications" && <NotificationManager />}
 
-          {!["overview", "catalogue", "import", "staff", "cms", "assessments", "finance", "support"].includes(section) && (
+          {!["overview", "catalogue", "import", "staff", "cms", "notifications", "assessments", "finance", "support"].includes(section) && (
             <section className="mw-surface rounded-[22px] p-8 space-y-3">
               <h2 className="text-[20px] font-semibold text-[var(--mw-ink)] capitalize">
                 {ADMIN_SECTIONS.find((s) => s.id === section)?.label}

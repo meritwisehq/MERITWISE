@@ -22,21 +22,21 @@
 
 :root {
   color-scheme: light;
-  --mw-bg: #f8f8f5;
+  --mw-bg: #faf9f6;
   --mw-hero-bg: #f5f5f2;
-  --mw-bg-alt: #efefeb;
+  --mw-bg-alt: #f5f4f0;
   --mw-surface: #ffffff;
-  --mw-surface-muted: #f1f1ed;
-  --mw-ink: #0f0f10;
-  --mw-ink-muted: #4b4b48;
-  --mw-ink-subtle: #5c5c58;
-  --mw-border: #e3e2dc;
-  --mw-border-strong: #c9c8c0;
+  --mw-surface-muted: #f2f1ec;
+  --mw-ink: #111111;
+  --mw-ink-muted: #585853;
+  --mw-ink-subtle: #66655f;
+  --mw-border: #e8e6e0;
+  --mw-border-strong: #cfccc3;
 
   /* Restrained high-contrast brand gold tokens (AA+ on light) */
   --mw-gold: #bd9953;
-  --mw-champagne: #e8d5a3;
-  --mw-deep-gold: #78591f;
+  --mw-champagne: #e6c987;
+  --mw-deep-gold: #806124;
   --mw-gold-ink: #111111;
   --mw-gold-soft: rgba(189, 153, 83, 0.12);
 
@@ -77,12 +77,12 @@
   --mw-glass-sat: 160%;
 
   /* Golden activity heatmap scale (light) */
-  --mw-streak-0: #efefec;
-  --mw-streak-1: #f5ebd0;
-  --mw-streak-2: #ebd495;
-  --mw-streak-3: #d9b65e;
+  --mw-streak-0: #eceae5;
+  --mw-streak-1: #f2e6cb;
+  --mw-streak-2: #e8d09a;
+  --mw-streak-3: #d6b36a;
   --mw-streak-4: #bd9953;
-  --mw-streak-5: #8a692f;
+  --mw-streak-5: #89692f;
 
   /* Status tokens */
   --mw-success: #166534;
@@ -162,6 +162,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 96px;
   background-color: var(--mw-bg);
   color: var(--mw-ink);
   overflow-x: clip;
