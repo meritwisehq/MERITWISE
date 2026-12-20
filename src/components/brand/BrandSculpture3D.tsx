@@ -185,12 +185,12 @@ export function BrandSculpture3D({
     // Main symbol extrusion with smooth interpolated curves and deep studio bevels
     const bodyShape = buildSmoothShapeFromPoints(markGeometry.bodyPoints);
     const bodyGeo = new THREE.ExtrudeGeometry(bodyShape, {
-      depth: 0.46,
+      depth: 0.56,
       bevelEnabled: true,
-      bevelThickness: 0.095,
-      bevelSize: 0.065,
-      bevelSegments: 14,
-      curveSegments: 36,
+      bevelThickness: 0.125,
+      bevelSize: 0.08,
+      bevelSegments: 16,
+      curveSegments: 42,
     });
     bodyGeo.computeBoundingBox();
     const bodyCenterWorld = new THREE.Vector3();
@@ -211,35 +211,35 @@ export function BrandSculpture3D({
           })
         : isDark
           ? new THREE.MeshPhysicalMaterial({
-              color: 0x2c2f36,
-              metalness: 0.16,
-              roughness: 0.09,
+              color: 0x343842,
+              metalness: 0.22,
+              roughness: 0.065,
               transparent: true,
-              opacity: 0.92,
+              opacity: 0.94,
               clearcoat: 1.0,
-              clearcoatRoughness: 0.05,
+              clearcoatRoughness: 0.035,
               reflectivity: 1.0,
-              ior: 1.52,
-              sheen: 0.35,
-              sheenColor: new THREE.Color(0xd7dce6),
-              sheenRoughness: 0.45,
-              envMapIntensity: 1.4,
+              ior: 1.58,
+              sheen: 0.48,
+              sheenColor: new THREE.Color(0xe8d5a3),
+              sheenRoughness: 0.38,
+              envMapIntensity: 1.65,
             })
           : new THREE.MeshPhysicalMaterial({
-              // Tinted optical crystal that reads unmistakably against warm porcelain #F8F8F6
-              color: 0xd9dce2,
-              metalness: 0.1,
-              roughness: 0.08,
+              // Tinted optical crystal that reads unmistakably against warm porcelain
+              color: 0xd0d4dc,
+              metalness: 0.14,
+              roughness: 0.06,
               transparent: true,
-              opacity: 0.88,
+              opacity: 0.9,
               clearcoat: 1.0,
-              clearcoatRoughness: 0.04,
+              clearcoatRoughness: 0.03,
               reflectivity: 1.0,
-              ior: 1.52,
-              sheen: 0.4,
+              ior: 1.56,
+              sheen: 0.5,
               sheenColor: new THREE.Color(0xffffff),
-              sheenRoughness: 0.35,
-              envMapIntensity: 1.05,
+              sheenRoughness: 0.28,
+              envMapIntensity: 1.25,
             });
 
     const bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
@@ -426,7 +426,9 @@ export function BrandSculpture3D({
       );
 
       if (!reducedMotion) {
-        keyLight.position.x = -5.2 + Math.sin(t * 0.42) * 1.15;
+        keyLight.position.x = -5.2 + Math.sin(t * 0.48) * 1.45;
+        goldAccentLight.position.x = 3.2 + Math.cos(t * 0.55) * 0.9;
+        goldAccentLight.position.y = 2.8 + Math.sin(t * 0.45) * 0.55;
       }
 
       renderer.render(scene, camera);

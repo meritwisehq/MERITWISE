@@ -7,7 +7,7 @@ import { ChevronDown } from "lucide-react";
 import { BrandMark } from "@/components/glass/BrandMark";
 import { useTheme, type ThemePreference } from "./ThemeProvider";
 import { useCookieConsent } from "@/components/public/CookieConsentProvider";
-import { cn } from "@/lib/utils";
+import { SquashToggle } from "@/components/glass/SquashToggle";
 
 const FOOTER_GROUPS = [
   {
@@ -107,28 +107,14 @@ export function SiteFooter() {
               </span>
             </Link>
 
-            <div
-              className="inline-flex items-center gap-1 p-1 rounded-full border border-[var(--mw-border)] bg-[var(--mw-bg-alt)]"
-              role="group"
-              aria-label="Theme preference"
-            >
-              {THEME_OPTIONS.map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => setPreference(opt.value)}
-                  aria-pressed={preference === opt.value}
-                  className={cn(
-                    "px-3 min-h-[34px] rounded-full text-[12.5px] font-medium transition-colors",
-                    preference === opt.value
-                      ? "bg-[var(--mw-ink)] text-[var(--mw-bg)]"
-                      : "text-[var(--mw-ink-muted)] hover:text-[var(--mw-ink)]"
-                  )}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
+            <SquashToggle<ThemePreference>
+              layoutId="mw-footer-theme-squash"
+              ariaLabel="Theme preference"
+              size="sm"
+              value={preference}
+              onChange={setPreference}
+              options={THEME_OPTIONS}
+            />
           </div>
 
           {/* Desktop & Tablet: 3 clean navigation columns */}

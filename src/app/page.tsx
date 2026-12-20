@@ -5,6 +5,7 @@ import { SignatureHero } from "@/components/home/SignatureHero";
 import { SubjectExplorer } from "@/components/home/SubjectExplorer";
 import { LearningPreview } from "@/components/home/LearningPreview";
 import { EditorialFaq } from "@/components/home/EditorialFaq";
+import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { getCategories, getPublishedCourses, getSchools } from "@/lib/data/catalogue-source";
 import { formatDuration, formatINR } from "@/lib/format";
 
@@ -52,10 +53,11 @@ export default async function HomePage() {
 
       {/* 3 — Dynamic Course Discovery (strictly from Supabase — zero hardcoded courses) */}
       <section
-        className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 py-20 sm:py-28 lg:py-32 border-t border-[var(--mw-border)]"
+        className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 py-14 sm:py-20 lg:py-24 border-t border-[var(--mw-border)]"
         aria-labelledby="discover-heading"
       >
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 sm:mb-16">
+        <ScrollReveal>
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 sm:mb-12">
           <h2
             id="discover-heading"
             className="font-medium tracking-[-0.04em] leading-[1.03] text-[var(--mw-ink)] max-w-[660px]"
@@ -70,6 +72,7 @@ export default async function HomePage() {
             <span className="mw-link-underline">Explore full catalogue</span>
           </Link>
         </div>
+        </ScrollReveal>
 
         {courses.length === 0 ? (
           <div className="border-y border-[var(--mw-border)] py-14 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
@@ -192,7 +195,7 @@ export default async function HomePage() {
       {/* 6 — How It Works */}
       <section
         id="how-it-works"
-        className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 py-20 sm:py-28 lg:py-32 border-t border-[var(--mw-border)] scroll-mt-24"
+        className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 py-14 sm:py-20 lg:py-24 border-t border-[var(--mw-border)] scroll-mt-24"
         aria-labelledby="how-heading"
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
@@ -238,7 +241,7 @@ export default async function HomePage() {
 
       {/* 7 — Contrasting Obsidian Certification Band (zero sample certificate graphic) */}
       <section
-        className="w-full bg-[#090909] text-[#F7F7F5] py-24 sm:py-32 lg:py-36"
+        className="w-full bg-[#080809] text-[#F7F6F2] py-16 sm:py-22 lg:py-26"
         aria-labelledby="certification-showcase-heading"
       >
         <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-end">

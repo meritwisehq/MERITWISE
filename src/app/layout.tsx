@@ -8,6 +8,7 @@ import { GlassDock } from "@/components/glass/GlassDock";
 import { LiquidGlassFilters } from "@/components/glass/LiquidGlassFilters";
 import { MainFrame } from "@/components/layout/MainFrame";
 import { CookieConsentProvider } from "@/components/public/CookieConsentProvider";
+import { ScrollProgressRail } from "@/components/motion/ScrollProgressRail";
 import "./globals.css";
 
 const interTight = Inter_Tight({
@@ -90,6 +91,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         <ThemeProvider>
           <CookieConsentProvider>
+            <ScrollProgressRail />
             <SiteHeader />
             <MainFrame>{children}</MainFrame>
             <SiteFooter />

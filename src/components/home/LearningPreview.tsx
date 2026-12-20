@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Play, Pause, FileText, Presentation, PenLine, Check, Volume2 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { SquashToggle } from "@/components/glass/SquashToggle";
 
 type ModeId = "video" | "audio" | "notes" | "slides" | "journal";
 
@@ -55,10 +55,10 @@ export function LearningPreview() {
 
   return (
     <section
-      className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 py-20 sm:py-28 lg:py-32 border-t border-[var(--mw-border)]"
+      className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 py-14 sm:py-20 lg:py-24 border-t border-[var(--mw-border)]"
       aria-labelledby="learning-experience-heading"
     >
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end mb-12 sm:mb-16">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-end mb-8 sm:mb-12">
         <div className="lg:col-span-7">
           <h2
             id="learning-experience-heading"
@@ -77,43 +77,17 @@ export function LearningPreview() {
       </div>
 
       {/* Interactive surface preview */}
-      <div className="rounded-[24px] border border-[var(--mw-border)] bg-[var(--mw-surface)] overflow-hidden">
-        {/* Top Liquid Glass-inspired mode switcher strip */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-5 sm:px-7 py-4 border-b border-[var(--mw-border)] bg-[var(--mw-bg-alt)]/60">
-          <div
+      <div className="rounded-[24px] border border-[var(--mw-border)] bg-[var(--mw-surface)] overflow-hidden shadow-[0_24px_60px_-28px_rgba(15,15,16,0.14)] dark:shadow-[0_24px_60px_-28px_rgba(0,0,0,0.75)]">
+        {/* Top Liquid Glass Squash Toggle Bar */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-5 sm:px-7 py-3.5 border-b border-[var(--mw-border)] bg-[var(--mw-bg-alt)]/75">
+          <SquashToggle
             role="tablist"
-            aria-label="Lesson format preview"
-            className="flex items-center gap-1 overflow-x-auto pb-1 sm:pb-0 -mx-1 px-1"
-          >
-            {MODES.map((m) => {
-              const active = mode === m.id;
-              return (
-                <button
-                  key={m.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setMode(m.id)}
-                  className={cn(
-                    "relative px-3.5 py-2 min-h-[38px] rounded-full text-[13.5px] font-medium transition-colors whitespace-nowrap shrink-0",
-                    active
-                      ? "text-[var(--mw-ink)]"
-                      : "text-[var(--mw-ink-muted)] hover:text-[var(--mw-ink)]"
-                  )}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="mw-preview-tab"
-                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                      className="absolute inset-0 rounded-full bg-[var(--mw-surface)] border border-[var(--mw-border-strong)] -z-0"
-                      aria-hidden="true"
-                    />
-                  )}
-                  <span className="relative z-10">{m.label}</span>
-                </button>
-              );
-            })}
-          </div>
+            layoutId="mw-preview-squash-tab"
+            ariaLabel="Lesson format preview"
+            value={mode}
+            onChange={setMode}
+            options={MODES.map((m) => ({ value: m.id, label: m.label }))}
+          />
 
           <div className="flex items-center gap-3 shrink-0">
             <span className="text-[12.5px] text-[var(--mw-ink-subtle)] tabular">3 of 4 complete</span>

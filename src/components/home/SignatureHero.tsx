@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { motion, useScroll, useTransform } from "motion/react";
-import { ArrowRight } from "lucide-react";
+import { ArrowDown, ArrowRight } from "lucide-react";
 import { useTheme } from "@/components/layout/ThemeProvider";
 
 const BrandSculpture3D = dynamic(
@@ -52,7 +52,7 @@ export function SignatureHero({ variant = "crystal", skipIntro = false }: Signat
   return (
     <section
       ref={heroRef}
-      className="relative w-full min-h-[100svh] bg-[var(--mw-hero-bg)] overflow-x-clip flex items-center"
+      className="relative w-full min-h-[calc(100svh-8px)] lg:min-h-[90svh] mw-hero-studio overflow-x-clip flex flex-col justify-between"
       aria-label="Welcome to MERITWISE"
     >
       {/* Full-bleed desktop sculpture canvas — integrated directly into hero background, zero box/frame */}
@@ -72,7 +72,7 @@ export function SignatureHero({ variant = "crystal", skipIntro = false }: Signat
       </motion.div>
 
       {/* Main editorial grid */}
-      <div className="relative z-10 w-full mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 pt-[92px] sm:pt-[110px] lg:pt-[76px] pb-12 sm:pb-16 lg:pb-12">
+      <div className="relative z-10 flex-1 w-full mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 pt-[88px] sm:pt-[96px] lg:pt-[84px] pb-6 flex items-center">
         <div className="flex flex-col justify-center">
           <motion.div
             style={{ y: textY, opacity: textOpacity }}
@@ -159,11 +159,25 @@ export function SignatureHero({ variant = "crystal", skipIntro = false }: Signat
             initial={playIntro ? { opacity: 0, y: 14 } : false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: playIntro ? 0.32 : 0, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:hidden relative w-[calc(100%+2.5rem)] -mx-5 sm:w-[calc(100%+4rem)] sm:-mx-8 h-[280px] sm:h-[400px] mt-6 pointer-events-none"
+            className="lg:hidden relative w-[calc(100%+2.5rem)] -mx-5 sm:w-[calc(100%+4rem)] sm:-mx-8 h-[240px] sm:h-[340px] mt-4 pointer-events-none"
             aria-hidden="true"
           >
             <BrandSculpture3D theme={resolved} variant={variant} />
           </motion.div>
+        </div>
+      </div>
+
+      {/* Crisp bottom architectural strip — anchors hero tightly with scroll cue */}
+      <div className="relative z-10 mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-12 pb-5">
+        <div className="pt-4 border-t border-[var(--mw-border)]/80 flex items-center justify-between gap-4 text-[13px] text-[var(--mw-ink-subtle)]">
+          <a
+            href="#discover-heading"
+            className="inline-flex items-center gap-2 hover:text-[var(--mw-ink)] transition-colors"
+          >
+            <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Scroll to explore</span>
+          </a>
+          <span className="hidden sm:inline">All-inclusive · Self-paced · Verifiable</span>
         </div>
       </div>
     </section>

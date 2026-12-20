@@ -35,10 +35,10 @@ export function SubjectExplorer({ categories, courses }: SubjectExplorerProps) {
 
   return (
     <section
-      className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 py-20 sm:py-28 lg:py-32 border-t border-[var(--mw-border)]"
+      className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 py-14 sm:py-20 lg:py-24 border-t border-[var(--mw-border)]"
       aria-labelledby="subjects-heading"
     >
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 sm:mb-16">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 sm:mb-12">
         <h2
           id="subjects-heading"
           className="font-medium tracking-[-0.04em] leading-[1.03] text-[var(--mw-ink)] max-w-[620px]"
@@ -144,7 +144,7 @@ export function SubjectExplorer({ categories, courses }: SubjectExplorerProps) {
               <span>{activeItem.category.name}</span>
               <span className="tabular">
                 {activeItem.count > 0
-                  ? `${activeItem.count} published ${activeItem.count === 1 ? "course" : "courses"}`
+                  ? `${activeItem.count} ${activeItem.count === 1 ? "course" : "courses"}`
                   : "Curriculum in preparation"}
               </span>
             </div>
