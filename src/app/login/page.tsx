@@ -53,8 +53,8 @@ function LoginForm() {
         </div>
         <h1 className="font-editorial text-[32px] text-[var(--mw-ink)]">Sign in to MERITWISE</h1>
         <p className="text-[14.5px] text-[var(--mw-ink-muted)]">
-          Sign in with Google for synced cross-device progress, bookmarks, and optional
-          certification. No passwords or OTP emails.
+          Sign in with Google to enroll in courses, sync cross-device progress, take assessments,
+          and access your verified certificates. No passwords or OTP emails.
         </p>
       </div>
 
@@ -79,7 +79,7 @@ function LoginForm() {
 
       <div className="text-center space-y-2 pt-2 border-t border-[var(--mw-border)] text-[12.5px] text-[var(--mw-ink-subtle)]">
         <p>
-          You never need an account to watch or read free lessons.{" "}
+          Browse course overviews and public verification anytime without an account.{" "}
           <Link href="/courses" className="underline text-[var(--mw-ink)]">
             Explore courses
           </Link>

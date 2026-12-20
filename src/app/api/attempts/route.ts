@@ -62,7 +62,7 @@ export async function POST(request: Request) {
     // Check active attempt or cooldown window
     const { data: existing } = await adminDb
       .from("assessment_attempts")
-      .select("id, status, deadline_at, submitted_at")
+      .select("id, status, expires_at, submitted_at")
       .eq("user_id", access.userId)
       .eq("course_version_id", enrollment.course_version_id)
       .order("started_at", { ascending: false })
@@ -70,7 +70,7 @@ export async function POST(request: Request) {
       .maybeSingle();
 
     if (existing && existing.status === "in_progress") {
-      return apiSuccess({ resumed: true, attemptId: existing.id, deadlineAt: existing.deadline_at });
+      return apiSuccess({ resumed: true, attemptId: existing.id, expiresAt: existing.expires_at });
     }
 
     const cooldownMinutes = course.assessment.cooldownMinutes ?? 30;
@@ -85,8 +85,23 @@ export async function POST(request: Request) {
       }
     }
 
+    // Ensure an approved question bank exists for this course version
+    const { count: questionCount } = await adminDb
+      .from("questions")
+      .select("id", { count: "exact", head: true })
+      .eq("course_version_id", enrollment.course_version_id)
+      .eq("approved", true);
+
+    if (!questionCount || questionCount === 0) {
+      throw new AppError(
+        "ASSESSMENT_LOCKED",
+        "The final assessment question bank for this course is being prepared. Your certificate will unlock as soon as you pass it — no extra payment required.",
+        409
+      );
+    }
+
     const durationMinutes = course.assessment.durationMinutes ?? 30;
-    const deadlineAt = new Date(Date.now() + durationMinutes * 60_000).toISOString();
+    const expiresAt = new Date(Date.now() + durationMinutes * 60_000).toISOString();
 
     const { data: attempt, error } = await adminDb
       .from("assessment_attempts")
@@ -94,16 +109,17 @@ export async function POST(request: Request) {
         user_id: access.userId,
         course_version_id: enrollment.course_version_id,
         status: "in_progress",
-        deadline_at: deadlineAt,
+        expires_at: expiresAt,
+        total_questions: questionCount,
       })
-      .select("id, deadline_at")
+      .select("id, expires_at")
       .single();
 
     if (error || !attempt) {
       throw new AppError("INTERNAL_ERROR", error?.message ?? "Could not start assessment attempt.", 500);
     }
 
-    return apiSuccess({ resumed: false, attemptId: attempt.id, deadlineAt: attempt.deadline_at }, 201);
+    return apiSuccess({ resumed: false, attemptId: attempt.id, expiresAt: attempt.expires_at }, 201);
   } catch (err) {
     return apiError(err);
   }

@@ -117,10 +117,19 @@ export function LessonStudioClient({ course, currentLesson }: LessonStudioClient
     }
   };
 
-  const completeCourse = () => {
+  const completeCourse = async () => {
     if (!courseProgress.canCompleteCourse) return;
     setCourseCompleted(true);
+    setSaveState("saving");
     persistLocal(completedIds, true);
+    try {
+      const res = await fetch(`/api/courses/${encodeURIComponent(course.slug)}/complete`, {
+        method: "POST",
+      });
+      setSaveState(res.ok ? "saved" : "local");
+    } catch {
+      setSaveState("local");
+    }
   };
 
   const addNote = () => {
@@ -175,10 +184,10 @@ export function LessonStudioClient({ course, currentLesson }: LessonStudioClient
         )}
         {courseCompleted && (
           <Link
-            href={`/checkout/${course.slug}`}
+            href={`/assessments/${course.slug}/instructions`}
             className="mt-3 w-full min-h-[44px] rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[13.5px] font-semibold flex items-center justify-center gap-1.5"
           >
-            Proceed to certification <ArrowRight className="w-3.5 h-3.5" />
+            Proceed to final assessment <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         )}
       </div>
