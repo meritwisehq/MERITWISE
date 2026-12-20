@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { SignatureHero } from "@/components/home/SignatureHero";
+import { MeritHero } from "@/components/home/MeritHero";
 import { SubjectExplorer } from "@/components/home/SubjectExplorer";
 import { LearningPreview } from "@/components/home/LearningPreview";
 import { EditorialFaq } from "@/components/home/EditorialFaq";
@@ -48,8 +48,8 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* 1 & 2 — Floating Liquid Glass Nav + Signature Optical Crystal Hero */}
-      <SignatureHero variant="crystal" />
+      {/* 1 & 2 — Editorial Hero with Crystal-Glass Book */}
+      <MeritHero />
 
       {/* 3 — Dynamic Course Discovery (strictly from Supabase — zero hardcoded courses) */}
       <section
