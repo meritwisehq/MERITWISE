@@ -161,7 +161,7 @@ export default async function DashboardPage() {
                   {c.title}
                 </h3>
                 <p className="text-[13.5px] text-[var(--mw-ink-subtle)] tabular">
-                  Free learning · Optional cert {formatINR(c.certificationFeePaise)}
+                  {c.sellingPricePaise !== null ? formatINR(c.sellingPricePaise) : "Pricing TBA"}
                 </p>
               </div>
             </Link>

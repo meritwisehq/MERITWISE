@@ -13,7 +13,9 @@ export default async function AssessmentInstructionsPage({
   const course = await getCourseBySlug(slug);
   if (!course) notFound();
 
-  const passCount = Math.ceil((course.assessment.questions * course.assessment.passPercent) / 100);
+  const qCount = course.assessment.questions;
+  const passPct = course.assessment.passPercent;
+  const passCount = qCount !== null && passPct !== null ? Math.ceil((qCount * passPct) / 100) : null;
 
   return (
     <div className="mx-auto max-w-[820px] px-5 sm:px-8 py-12 space-y-6">
@@ -33,21 +35,31 @@ export default async function AssessmentInstructionsPage({
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 tabular">
           <div>
             <p className="text-[12px] text-[var(--mw-ink-subtle)]">Questions</p>
-            <p className="text-[22px] font-semibold">{course.assessment.questions}</p>
+            <p className="text-[22px] font-semibold">{qCount ?? "TBA"}</p>
           </div>
           <div>
             <p className="text-[12px] text-[var(--mw-ink-subtle)]">Duration</p>
-            <p className="text-[22px] font-semibold">{course.assessment.durationMinutes} min</p>
+            <p className="text-[22px] font-semibold">
+              {course.assessment.durationMinutes !== null
+                ? `${course.assessment.durationMinutes} min`
+                : "TBA"}
+            </p>
           </div>
           <div>
             <p className="text-[12px] text-[var(--mw-ink-subtle)]">Pass threshold</p>
             <p className="text-[22px] font-semibold">
-              {course.assessment.passPercent}% ({passCount}/{course.assessment.questions})
+              {passPct !== null
+                ? `${passPct}%${passCount !== null && qCount !== null ? ` (${passCount}/${qCount})` : ""}`
+                : "TBA"}
             </p>
           </div>
           <div>
             <p className="text-[12px] text-[var(--mw-ink-subtle)]">Retry cooldown</p>
-            <p className="text-[22px] font-semibold">{course.assessment.cooldownMinutes} min</p>
+            <p className="text-[22px] font-semibold">
+              {course.assessment.cooldownMinutes !== null
+                ? `${course.assessment.cooldownMinutes} min`
+                : "TBA"}
+            </p>
           </div>
         </div>
 

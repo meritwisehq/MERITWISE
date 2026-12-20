@@ -26,8 +26,7 @@ export function SubjectExplorer({ categories, courses }: SubjectExplorerProps) {
         count: matching.length,
         cover: matching.find((c) => c.coverImage)?.coverImage ?? null,
       };
-    })
-    .filter((item) => item.count > 0);
+    });
 
   const [activeSlug, setActiveSlug] = useState<string>(populated[0]?.category.slug ?? "");
   const activeItem = populated.find((p) => p.category.slug === activeSlug) ?? populated[0];
@@ -103,11 +102,11 @@ export function SubjectExplorer({ categories, courses }: SubjectExplorerProps) {
           })}
         </ul>
 
-        {/* Desktop interactive cover reveal */}
+        {/* Desktop interactive reveal */}
         <div className="hidden lg:block lg:col-span-5 sticky top-28">
-          <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[18px] bg-[var(--mw-bg-alt)]">
+          <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[18px] bg-[var(--mw-bg-alt)] border border-[var(--mw-border)] flex items-center justify-center">
             <AnimatePresence mode="wait">
-              {activeItem?.cover && (
+              {activeItem?.cover ? (
                 <motion.img
                   key={activeItem.category.slug}
                   src={activeItem.cover}
@@ -118,14 +117,35 @@ export function SubjectExplorer({ categories, courses }: SubjectExplorerProps) {
                   transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
                   className="absolute inset-0 w-full h-full object-cover"
                 />
-              )}
+              ) : activeItem ? (
+                <motion.div
+                  key={activeItem.category.slug}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.28 }}
+                  className="p-8 space-y-2.5 text-left w-full"
+                >
+                  <p className="text-[12.5px] font-medium text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)]">
+                    {activeItem.category.schoolName ?? "MERITWISE School"}
+                  </p>
+                  <p className="text-[28px] font-medium tracking-[-0.03em] leading-[1.1] text-[var(--mw-ink)]">
+                    {activeItem.category.name}
+                  </p>
+                  <p className="text-[14.5px] leading-[1.6] text-[var(--mw-ink-muted)] max-w-[360px]">
+                    {activeItem.category.description}
+                  </p>
+                </motion.div>
+              ) : null}
             </AnimatePresence>
           </div>
           {activeItem && (
             <div className="mt-4 flex items-center justify-between text-[13.5px] text-[var(--mw-ink-subtle)]">
               <span>{activeItem.category.name}</span>
               <span className="tabular">
-                {activeItem.count} published {activeItem.count === 1 ? "course" : "courses"}
+                {activeItem.count > 0
+                  ? `${activeItem.count} published ${activeItem.count === 1 ? "course" : "courses"}`
+                  : "Curriculum in preparation"}
               </span>
             </div>
           )}

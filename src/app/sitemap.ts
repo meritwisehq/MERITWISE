@@ -1,13 +1,19 @@
 import type { MetadataRoute } from "next";
 import { PRODUCTION_ORIGIN } from "@/lib/constants";
-import { CATEGORIES, getPublishedCourses } from "@/lib/data/catalogue-source";
+import { getCategories, getPublishedCourses } from "@/lib/data/catalogue-source";
 import { LEGAL_DOCUMENTS } from "@/lib/data/legal-docs";
 
+export const dynamic = "force-dynamic";
+
 /**
- * Dynamic sitemap.xml strictly excluding private, checkout, admin, and individual /verify/[code] pages.
+ * Dynamic sitemap.xml strictly reflecting live published categories & courses in Supabase.
+ * Draft, archived, private, checkout, and admin pages are strictly excluded.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const { courses } = await getPublishedCourses();
+  const [{ courses }, categories] = await Promise.all([
+    getPublishedCourses(),
+    getCategories(),
+  ]);
   const staticPaths = [
     "/",
     "/courses",
@@ -35,16 +41,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly" as const,
       priority: p === "/" ? 1 : 0.7,
     })),
-    ...CATEGORIES.map((c) => ({
+    ...categories.map((c) => ({
       url: `${PRODUCTION_ORIGIN}/courses/${c.slug}`,
       changeFrequency: "weekly" as const,
       priority: 0.7,
     })),
-    ...courses.map((c) => ({
-      url: `${PRODUCTION_ORIGIN}/course/${c.slug}`,
-      changeFrequency: "weekly" as const,
-      priority: 0.8,
-    })),
+    ...courses
+      .filter((c) => c.status === "published")
+      .map((c) => ({
+        url: `${PRODUCTION_ORIGIN}/course/${c.slug}`,
+        changeFrequency: "weekly" as const,
+        priority: 0.8,
+      })),
     ...LEGAL_DOCUMENTS.map((d) => ({
       url: `${PRODUCTION_ORIGIN}/${d.slug}`,
       changeFrequency: "monthly" as const,

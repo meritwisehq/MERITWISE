@@ -36,6 +36,22 @@ export async function POST(request: Request) {
       throw new AppError("NOT_FOUND", "Course not found.", 404);
     }
 
+    if (course.status !== "published" || !course.enrollmentEnabled) {
+      throw new AppError(
+        "VALIDATION_ERROR",
+        "Enrollment is not currently open for this course.",
+        400
+      );
+    }
+
+    if (course.certificationFeePaise === null) {
+      throw new AppError(
+        "VALIDATION_ERROR",
+        "Pricing for this course has not been configured yet.",
+        400
+      );
+    }
+
     const pricing = calculatePrice({
       baseAmountPaise: course.certificationFeePaise,
       courseId: course.id,

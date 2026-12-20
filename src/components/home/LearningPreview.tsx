@@ -153,21 +153,24 @@ export function LearningPreview() {
                   transition={{ duration: 0.28 }}
                   className="flex flex-col h-full justify-between gap-8"
                 >
-                  <div className="relative aspect-[16/9] w-full rounded-[16px] overflow-hidden bg-[#121212]">
-                    <img
-                      src="/covers/accessible-web-interfaces.webp"
-                      alt="Accessible Web Interfaces lesson frame"
-                      className="w-full h-full object-cover opacity-80"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <span className="w-14 h-14 rounded-full bg-white/90 text-[#111111] flex items-center justify-center">
+                  <div className="relative aspect-[16/9] w-full rounded-[16px] overflow-hidden bg-[#111111] flex flex-col justify-between p-6 sm:p-8">
+                    <div className="flex items-center justify-between text-white/70 text-[12.5px]">
+                      <span>Lecture workspace</span>
+                      <span className="tabular">HD stream</span>
+                    </div>
+                    <div className="flex items-center justify-center">
+                      <span className="w-14 h-14 rounded-full bg-white/95 text-[#111111] flex items-center justify-center">
                         <Play className="w-5 h-5 ml-0.5" fill="currentColor" />
                       </span>
                     </div>
-                    <div className="absolute bottom-4 inset-x-5 flex items-center justify-between text-white text-[13px]">
-                      <span className="font-medium">Focus order & keyboard landmarks</span>
-                      <span className="tabular text-white/80">04:18 / 07:00</span>
+                    <div className="space-y-2">
+                      <div className="h-[3px] w-full rounded-full bg-white/20 overflow-hidden">
+                        <div className="h-full w-[58%] mw-gold-fill rounded-full" />
+                      </div>
+                      <div className="flex items-center justify-between text-white text-[13px]">
+                        <span className="font-medium">Structured video lesson player</span>
+                        <span className="tabular text-white/75">Illustrative preview</span>
+                      </div>
                     </div>
                   </div>
                 </motion.div>

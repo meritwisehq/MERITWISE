@@ -1,17 +1,23 @@
 import React, { Suspense } from "react";
 import type { Metadata } from "next";
-import { CATEGORIES, getPublishedCourses } from "@/lib/data/catalogue-source";
+import { getCategories, getPublishedCourses, getSchools } from "@/lib/data/catalogue-source";
 import { CourseCatalogClient } from "@/components/courses/CourseCatalogClient";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Explore Courses",
   description:
-    "Browse curated free self-paced courses on MERITWISE. Optional verified INR certification assessments available upon completion.",
+    "Browse curated certification programs across MERITWISE academic schools. All courses and details are dynamically managed.",
   alternates: { canonical: "/courses" },
 };
 
 export default async function CoursesPage() {
-  const { courses, isLiveDatabase } = await getPublishedCourses();
+  const [{ courses, isLiveDatabase }, categories, schools] = await Promise.all([
+    getPublishedCourses(),
+    getCategories(),
+    getSchools(),
+  ]);
 
   return (
     <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 py-12 sm:py-16">
@@ -23,8 +29,8 @@ export default async function CoursesPage() {
           Courses.
         </h1>
         <p className="text-[16.5px] sm:text-[18px] leading-[1.58] text-[var(--mw-ink-muted)]">
-          Every course is free to study at your own pace. Optional certification is available once
-          you finish the required lessons.
+          Explore structured programs across our schools of Technology, Electronics &amp;
+          Semiconductors, and Business &amp; Management.
         </p>
       </div>
 
@@ -35,7 +41,8 @@ export default async function CoursesPage() {
       >
         <CourseCatalogClient
           courses={courses}
-          categories={CATEGORIES}
+          categories={categories}
+          schools={schools}
           isLiveDatabase={isLiveDatabase}
         />
       </Suspense>

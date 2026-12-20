@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { apiError, apiSuccess, AppError } from "@/lib/errors";
+import { requireStaffSession } from "@/lib/auth/admin-guard";
 import {
   validateCourseDraft,
   validateCourseForPublish,
@@ -13,6 +14,7 @@ const importSchema = z.object({
 
 export async function POST(request: Request) {
   try {
+    await requireStaffSession();
     const body = await request.json();
     const parsed = importSchema.safeParse(body);
     if (!parsed.success) {

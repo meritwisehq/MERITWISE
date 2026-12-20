@@ -22,6 +22,8 @@ import {
   Clock,
 } from "lucide-react";
 import { BrandMark } from "@/components/glass/BrandMark";
+import { CatalogueStudio } from "@/components/admin/CatalogueStudio";
+import type { CategoryDTO, CourseDTO, SchoolDTO } from "@/lib/data/catalogue-source";
 import { ROLE_CAPABILITIES, STAFF_ROLE_LABELS, type StaffRole } from "@/lib/constants";
 import type { ProviderStatus } from "@/lib/env";
 import { cn } from "@/lib/utils";
@@ -47,12 +49,18 @@ export function AdminConsoleClient({
   diagnostics,
   courseCount,
   legalCount,
+  initialSchools,
+  initialCategories,
+  initialCourses,
 }: {
   diagnostics: readonly ProviderStatus[];
   courseCount: number;
   legalCount: number;
+  initialSchools: SchoolDTO[];
+  initialCategories: CategoryDTO[];
+  initialCourses: CourseDTO[];
 }) {
-  const [section, setSection] = useState<SectionId>("overview");
+  const [section, setSection] = useState<SectionId>("catalogue");
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   // Import Centre dry-run validator state
@@ -62,12 +70,12 @@ export function AdminConsoleClient({
       {
         schemaVersion: 1,
         status: "draft",
-        externalId: "sample-web-01",
-        title: "Accessible Web Interfaces",
-        slug: "accessible-web-interfaces",
-        language: "en-IN",
-        level: "beginner",
-        category: "Web development",
+        externalId: "course-code-placeholder",
+        title: "Course Title",
+        slug: "course-url-slug",
+        language: "English",
+        level: "beginner_to_advanced",
+        category: "Category Name",
         learningFeePaise: 0,
         certificationFeePaise: 29900,
         currency: "INR",
@@ -216,13 +224,13 @@ export function AdminConsoleClient({
             <>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {[
-                  { label: "Fixture / live courses", value: String(courseCount) },
-                  { label: "Legal draft docs", value: String(legalCount) },
+                  { label: "Database courses", value: String(courseCount) },
+                  { label: "Active schools", value: String(initialSchools.length) },
                   {
                     label: "Configured providers",
                     value: `${diagnostics.filter((d) => d.configured).length}/${diagnostics.length}`,
                   },
-                  { label: "Mail triggers allowed", value: "2 max" },
+                  { label: "Legal draft docs", value: String(legalCount) },
                 ].map((stat) => (
                   <div key={stat.label} className="mw-surface rounded-[18px] p-5">
                     <p className="text-[12px] text-[var(--mw-ink-subtle)]">{stat.label}</p>
@@ -262,6 +270,14 @@ export function AdminConsoleClient({
                 </div>
               </section>
             </>
+          )}
+
+          {section === "catalogue" && (
+            <CatalogueStudio
+              initialSchools={initialSchools}
+              initialCategories={initialCategories}
+              initialCourses={initialCourses}
+            />
           )}
 
           {section === "import" && (
@@ -393,7 +409,7 @@ export function AdminConsoleClient({
             </section>
           )}
 
-          {!["overview", "import", "staff"].includes(section) && (
+          {!["overview", "catalogue", "import", "staff"].includes(section) && (
             <section className="mw-surface rounded-[22px] p-8 space-y-3">
               <h2 className="text-[20px] font-semibold text-[var(--mw-ink)] capitalize">
                 {ADMIN_SECTIONS.find((s) => s.id === section)?.label}
