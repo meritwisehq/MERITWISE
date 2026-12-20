@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { Award, Download, ShieldCheck } from "lucide-react";
+import { Award, Download, Eye, ShieldCheck } from "lucide-react";
 import { StudentShell } from "@/components/layout/StudentShell";
 import { createServerSupabaseClient, getCurrentUser } from "@/lib/supabase/server";
 
@@ -113,12 +113,20 @@ export default async function CertificatesWalletPage() {
                 </p>
               </div>
               <div className="flex flex-wrap gap-2.5 pt-2 border-t border-[var(--mw-border)]">
-                <a
-                  href={`/api/credentials/${cred.id}/download`}
+                <Link
+                  href={`/certificates/${cred.id}`}
                   className="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[13px] font-medium"
                 >
-                  <Download className="w-3.5 h-3.5" /> Download PDF
-                </a>
+                  <Eye className="w-3.5 h-3.5" /> View certificate
+                </Link>
+                {cred.status === "issued" && (
+                  <a
+                    href={`/api/credentials/${cred.id}/download`}
+                    className="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-full border border-[var(--mw-border-strong)] text-[13px] font-medium"
+                  >
+                    <Download className="w-3.5 h-3.5" /> Download PDF
+                  </a>
+                )}
                 <Link
                   href={`/verify/${cred.public_code}`}
                   className="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-full border border-[var(--mw-border-strong)] text-[13px] font-medium"

@@ -28,7 +28,7 @@ export async function GET(
         data: {
           status: "unavailable",
           code: normalized,
-          message: "Verification ledger is not connected in this local environment.",
+          message: "Certificate verification is temporarily unavailable. Please try again shortly.",
         },
       },
       { status: 503, headers }

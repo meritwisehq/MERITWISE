@@ -32,6 +32,15 @@ export async function GET(
       throw new AppError("NOT_FOUND", "Certificate not found or access denied.", 404);
     }
 
+    if (cred.status === "revoked") {
+      throw new AppError("CONFLICT", "This credential has been revoked and cannot be downloaded.", 409);
+    }
+    if (cred.status === "superseded") {
+      throw new AppError("CONFLICT", "This certificate version was superseded by an updated reissue.", 409);
+    }
+    if (cred.status === "expired") {
+      throw new AppError("CONFLICT", "This credential has expired and cannot be downloaded.", 409);
+    }
     if (cred.status !== "issued" || !cred.storage_path) {
       throw new AppError("CONFLICT", "Certificate PDF is still being prepared.", 409);
     }
@@ -49,7 +58,14 @@ export async function GET(
       throw new AppError("INTERNAL_ERROR", "Unable to sign certificate download.", 500);
     }
 
-    return Response.redirect(signed.signedUrl, 302);
+    return new Response(null, {
+      status: 302,
+      headers: {
+        Location: signed.signedUrl,
+        "Cache-Control": "no-store, max-age=0",
+        "X-Robots-Tag": "noindex, nofollow",
+      },
+    });
   } catch (err) {
     return apiError(err);
   }

@@ -18,7 +18,7 @@ export default async function VerifyCodePage({
   const normalized = decodeURIComponent(code).trim().toUpperCase();
   const validFormat = /^MW-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(normalized);
 
-  let status: "valid" | "revoked" | "superseded" | "invalid" | "unavailable" = "invalid";
+  let status: "verified" | "revoked" | "superseded" | "expired" | "invalid" | "unavailable" = "invalid";
   let record: {
     recipient_name: string;
     course_title: string;
@@ -41,27 +41,31 @@ export default async function VerifyCodePage({
           record = row;
           status =
             row.status === "issued"
-              ? "valid"
+              ? "verified"
               : row.status === "revoked"
                 ? "revoked"
                 : row.status === "superseded"
                   ? "superseded"
-                  : "invalid";
+                  : row.status === "expired"
+                    ? "expired"
+                    : "invalid";
         }
       }
     }
   }
 
   const badge =
-    status === "valid"
-      ? { icon: CheckCircle2, label: "Valid Credential", color: "text-[var(--mw-success)] bg-[var(--mw-success-bg)]" }
+    status === "verified"
+      ? { icon: CheckCircle2, label: "Verified Credential", color: "text-[var(--mw-success)] bg-[var(--mw-success-bg)]" }
       : status === "superseded"
         ? { icon: AlertTriangle, label: "Superseded Version", color: "text-[var(--mw-warning)] bg-[var(--mw-warning-bg)]" }
-        : status === "revoked"
-          ? { icon: ShieldAlert, label: "Revoked Credential", color: "text-[var(--mw-danger)] bg-[var(--mw-danger-bg)]" }
-          : status === "unavailable"
-            ? { icon: AlertTriangle, label: "Verification Temporarily Unavailable", color: "text-[var(--mw-warning)] bg-[var(--mw-warning-bg)]" }
-            : { icon: XCircle, label: "Invalid Credential ID", color: "text-[var(--mw-danger)] bg-[var(--mw-danger-bg)]" };
+        : status === "expired"
+          ? { icon: AlertTriangle, label: "Expired Credential", color: "text-[var(--mw-warning)] bg-[var(--mw-warning-bg)]" }
+          : status === "revoked"
+            ? { icon: ShieldAlert, label: "Revoked Credential", color: "text-[var(--mw-danger)] bg-[var(--mw-danger-bg)]" }
+            : status === "unavailable"
+              ? { icon: AlertTriangle, label: "Verification Temporarily Unavailable", color: "text-[var(--mw-warning)] bg-[var(--mw-warning-bg)]" }
+              : { icon: XCircle, label: "Invalid Credential ID", color: "text-[var(--mw-danger)] bg-[var(--mw-danger-bg)]" };
 
   const Icon = badge.icon;
 
@@ -106,14 +110,23 @@ export default async function VerifyCodePage({
             </div>
             <div className="py-3 flex justify-between gap-4">
               <dt className="text-[var(--mw-ink-muted)]">Issuer</dt>
-              <dd className="text-[var(--mw-ink)]">MERITWISE (meritwise.in)</dd>
+              <dd className="text-[var(--mw-ink)]">AXIOMIS TECHNOLOGIES (meritwise.in)</dd>
             </div>
           </dl>
         ) : (
           <p className="text-[14.5px] text-[var(--mw-ink-muted)] leading-relaxed">
-            {status === "unavailable"
-              ? "Certificate verification is temporarily unavailable. Please try again shortly."
-              : "No issued credential matches this identifier. Please check the Credential ID printed on the certificate or report suspected misuse via /report-fraud."}
+            {status === "unavailable" ? (
+              "Certificate verification is temporarily unavailable. Please try again shortly."
+            ) : (
+              <>
+                No issued credential matches this identifier. Please check the Credential ID printed
+                on the certificate or{" "}
+                <Link href="/help#report-fraud" className="underline underline-offset-4 hover:text-[var(--mw-ink)]">
+                  report suspected misuse
+                </Link>
+                .
+              </>
+            )}
           </p>
         )}
       </div>
