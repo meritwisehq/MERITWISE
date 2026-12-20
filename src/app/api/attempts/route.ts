@@ -3,15 +3,16 @@ import { apiError, apiSuccess, AppError } from "@/lib/errors";
 import { verifyCourseAccess } from "@/lib/auth/course-access";
 import { getCourseBySlug } from "@/lib/data/catalogue-source";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
+import { buildAttemptSnapshot, type PrivateQuestion } from "@/lib/domain/assessments";
 
 const startSchema = z.object({
   courseSlug: z.string().min(2).max(160),
 });
 
 /**
- * Starts (or resumes) a server-timed assessment attempt.
+ * Starts (or resumes) a server-timed assessment attempt with a randomized,
+ * balanced, answer-stripped question snapshot.
  * Option B: Included in the original course purchase — zero extra payment required.
- * Enforces: active paid enrollment + completed mandatory lessons + explicit completion.
  */
 export async function POST(request: Request) {
   try {
@@ -42,7 +43,6 @@ export async function POST(request: Request) {
       );
     }
 
-    // Verify course completion before granting assessment start
     const { data: enrollment } = await adminDb
       .from("enrollments")
       .select("id, course_version_id, completed_at")
@@ -54,50 +54,70 @@ export async function POST(request: Request) {
     if (!enrollment || !enrollment.completed_at) {
       throw new AppError(
         "ASSESSMENT_LOCKED",
-        "Complete all mandatory lessons and mark the course complete before starting the assessment.",
+        "Complete all mandatory lessons and click Complete course before starting the assessment.",
         403
       );
     }
 
-    // Check active attempt or cooldown window
     const { data: existing } = await adminDb
       .from("assessment_attempts")
-      .select("id, status, expires_at, submitted_at")
+      .select("id, status, expires_at, submitted_at, passed")
       .eq("user_id", access.userId)
       .eq("course_version_id", enrollment.course_version_id)
       .order("started_at", { ascending: false })
       .limit(1)
       .maybeSingle();
 
-    if (existing && existing.status === "in_progress") {
+    if (existing && existing.status === "in_progress" && new Date(existing.expires_at).getTime() > Date.now()) {
       return apiSuccess({ resumed: true, attemptId: existing.id, expiresAt: existing.expires_at });
     }
 
     const cooldownMinutes = course.assessment.cooldownMinutes ?? 30;
-    if (existing && existing.submitted_at) {
+    if (existing && existing.submitted_at && existing.passed !== true) {
       const nextAllowed = new Date(existing.submitted_at).getTime() + cooldownMinutes * 60_000;
       if (Date.now() < nextAllowed) {
+        const minsLeft = Math.ceil((nextAllowed - Date.now()) / 60_000);
         throw new AppError(
           "ASSESSMENT_LOCKED",
-          `Free reassessment unlocks after the ${cooldownMinutes}-minute cooldown period.`,
+          `Free reassessment unlocks in ${minsLeft} minute${minsLeft === 1 ? "" : "s"}. Use this time to review missed topics.`,
           403
         );
       }
     }
 
-    // Ensure an approved question bank exists for this course version
-    const { count: questionCount } = await adminDb
+    // Load approved questions (never leak answer keys — question_keys stays server-only!)
+    const { data: rawQuestions } = await adminDb
       .from("questions")
-      .select("id", { count: "exact", head: true })
+      .select("id, topic, difficulty, lesson_id, prompt, choices, approved")
       .eq("course_version_id", enrollment.course_version_id)
       .eq("approved", true);
 
-    if (!questionCount || questionCount === 0) {
+    const bank: PrivateQuestion[] = (rawQuestions ?? []).map((q) => ({
+      id: String(q.id),
+      topic: String(q.topic),
+      difficulty: (q.difficulty as PrivateQuestion["difficulty"]) ?? "intermediate",
+      lessonId: q.lesson_id ? String(q.lesson_id) : null,
+      prompt: String(q.prompt),
+      choices: Array.isArray(q.choices)
+        ? (q.choices as Array<{ id: string; text: string }>)
+        : [],
+      correctId: "", // Intentionally blank — only loaded inside server /submit
+      explanation: "",
+      approved: Boolean(q.approved),
+    }));
+
+    if (bank.length === 0) {
       throw new AppError(
         "ASSESSMENT_LOCKED",
-        "The final assessment question bank for this course is being prepared. Your certificate will unlock as soon as you pass it — no extra payment required.",
+        "The final assessment question bank for this course is being finalized. No extra payment is needed.",
         409
       );
+    }
+
+    const targetCount = Math.min(bank.length, course.assessment.questions ?? 25);
+    const sampled = buildAttemptSnapshot(bank, targetCount);
+    if (!sampled.ok) {
+      throw new AppError("ASSESSMENT_LOCKED", sampled.error, 409);
     }
 
     const durationMinutes = course.assessment.durationMinutes ?? 30;
@@ -109,8 +129,11 @@ export async function POST(request: Request) {
         user_id: access.userId,
         course_version_id: enrollment.course_version_id,
         status: "in_progress",
+        question_snapshot: sampled.snapshot,
+        answers: {},
+        flagged: [],
         expires_at: expiresAt,
-        total_questions: questionCount,
+        total_questions: sampled.snapshot.length,
       })
       .select("id, expires_at")
       .single();

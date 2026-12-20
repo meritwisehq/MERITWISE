@@ -125,6 +125,18 @@ export default async function CertificatesWalletPage() {
                 >
                   <ShieldCheck className="w-3.5 h-3.5" /> Verify link
                 </Link>
+                <a
+                  href={`https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=${encodeURIComponent(
+                    cred.course_title
+                  )}&organizationName=${encodeURIComponent("MERITWISE")}&certId=${encodeURIComponent(
+                    cred.public_code
+                  )}&certUrl=${encodeURIComponent(`https://meritwise.in/verify/${cred.public_code}`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-full border border-[var(--mw-border-strong)] text-[13px] font-medium"
+                >
+                  Add to LinkedIn ↗
+                </a>
               </div>
             </article>
           ))}

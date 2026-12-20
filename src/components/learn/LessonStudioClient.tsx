@@ -164,6 +164,32 @@ export function LessonStudioClient({ course, currentLesson }: LessonStudioClient
     if (audioRef.current) audioRef.current.playbackRate = rate;
   };
 
+  // Keyboard-first Lesson Studio shortcuts (Space, J/L ±15s, M split-view, N personal notes)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+      const k = e.key.toLowerCase();
+      if (k === "m") {
+        setSplitView((v) => !v);
+      } else if (k === "n") {
+        setActiveTab("personal");
+      } else if (k === "j") {
+        skipAudio(-15);
+      } else if (k === "l") {
+        skipAudio(15);
+      } else if (e.code === "Space" && currentLesson.kind === "audio" && audioRef.current) {
+        e.preventDefault();
+        if (audioRef.current.paused) void audioRef.current.play();
+        else audioRef.current.pause();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  });
+
   const renderCurriculumList = () => (
     <div className="space-y-4">
       <div className="p-4 rounded-[18px] bg-[var(--mw-surface-muted)]/60 border border-[var(--mw-border)]">

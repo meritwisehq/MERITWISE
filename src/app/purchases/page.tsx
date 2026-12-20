@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
 import { StudentShell } from "@/components/layout/StudentShell";
+import { PrintPageButton } from "@/components/public/PrintPageButton";
 import { createServerSupabaseClient, getCurrentUser } from "@/lib/supabase/server";
 import { formatINR } from "@/lib/format";
 
@@ -155,14 +156,23 @@ export default async function PurchasesPage() {
                 <p className="text-[22px] font-medium tabular tracking-[-0.02em] text-[var(--mw-ink)]">
                   {formatINR(order.payable_amount_paise)}
                 </p>
-                {order.courseSlug && (
+                <div className="flex flex-wrap items-center gap-2">
+                  {order.courseSlug && (
+                    <Link
+                      href={`/course/${order.courseSlug}`}
+                      className="inline-flex items-center justify-center min-h-[40px] px-5 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[13px] font-medium"
+                    >
+                      Open course
+                    </Link>
+                  )}
+                  <PrintPageButton />
                   <Link
-                    href={`/course/${order.courseSlug}`}
-                    className="inline-flex items-center justify-center min-h-[40px] px-5 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[13px] font-medium"
+                    href="/help#contact"
+                    className="inline-flex items-center justify-center min-h-[40px] px-3 text-[12.5px] underline text-[var(--mw-ink-muted)] hover:text-[var(--mw-ink)]"
                   >
-                    Open course
+                    Order help
                   </Link>
-                )}
+                </div>
               </div>
             </article>
           ))}
