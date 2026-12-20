@@ -41,17 +41,20 @@ export async function generateMetadata({
 
 export default async function CourseDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ enrolled?: string }>;
 }) {
   const { slug } = await params;
+  const { enrolled } = await searchParams;
   const course = await getCourseBySlug(slug);
   if (!course) notFound();
 
   const firstLesson = course.modules[0]?.lessons[0] ?? null;
   const canEnroll = course.status === "published" && course.enrollmentEnabled && course.sellingPricePaise !== null;
   const access = await verifyCourseAccess(course.id);
-  const isEnrolled = access.allowed && !access.isStaff;
+  const isEnrolled = access.enrollmentId !== null || access.reason === "entitled";
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -84,6 +87,48 @@ export default async function CourseDetailPage({
       >
         <ArrowLeft className="w-4 h-4" /> Back to catalogue
       </Link>
+
+      {(enrolled === "1" || isEnrolled) && (
+        <div
+          role="status"
+          className="mb-8 rounded-[16px] border border-[var(--mw-success)]/30 bg-[var(--mw-success-bg)] px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        >
+          <div className="flex items-start gap-3">
+            <CheckCircle2 className="w-5 h-5 text-[var(--mw-success)] shrink-0 mt-0.5" />
+            <div>
+              <p className="text-[14.5px] font-medium text-[var(--mw-ink)]">
+                {enrolled === "1"
+                  ? "Payment verified — you are enrolled in this course."
+                  : "You are enrolled in this course."}
+              </p>
+              <p className="text-[13px] text-[var(--mw-ink-muted)] mt-0.5">
+                {firstLesson
+                  ? "Your full curriculum, resources, assessment, and certificate are unlocked."
+                  : "Your seat and purchase receipt are confirmed. Modules and lessons will appear here as soon as they are published."}
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/purchases"
+            className="text-[13px] font-medium text-[var(--mw-ink)] underline underline-offset-4 shrink-0"
+          >
+            View receipt
+          </Link>
+        </div>
+      )}
+
+      {enrolled === "pending" && !isEnrolled && (
+        <div
+          role="status"
+          className="mb-8 rounded-[16px] border border-[var(--mw-gold)]/40 bg-[var(--mw-gold-soft)] px-5 py-4 text-[14px] text-[var(--mw-ink)]"
+        >
+          Your payment signature was verified. Your enrollment will unlock automatically once payment settlement completes — please refresh in a moment or check{" "}
+          <Link href="/purchases" className="underline underline-offset-4 font-medium">
+            Purchases
+          </Link>
+          .
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
         <div className="lg:col-span-8 space-y-12">
@@ -353,6 +398,18 @@ export default async function CourseDetailPage({
                 >
                   Continue Learning <ArrowRight className="w-4 h-4" />
                 </Link>
+              ) : isEnrolled ? (
+                <>
+                  <Link
+                    href="/my-learning"
+                    className="w-full h-[48px] rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[14.5px] font-medium inline-flex items-center justify-center gap-2 hover:opacity-92 transition-opacity"
+                  >
+                    <CheckCircle2 className="w-4 h-4" /> Enrolled — My Learning
+                  </Link>
+                  <p className="text-[12.5px] text-[var(--mw-ink-muted)] text-center">
+                    Modules and learning materials are being finalized and will unlock here once uploaded.
+                  </p>
+                </>
               ) : canEnroll ? (
                 <Link
                   href={access.userId ? `/checkout/${course.slug}` : `/login?next=/checkout/${course.slug}`}

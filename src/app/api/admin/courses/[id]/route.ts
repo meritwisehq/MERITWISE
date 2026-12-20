@@ -45,6 +45,15 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       );
     }
 
+    // Automatically snapshot an immutable course_version when publishing without one
+    if (data.status === "published" && !data.published_version_id) {
+      try {
+        await supabase.rpc("mw_publish_course_version", { p_course_id: id });
+      } catch {
+        // Price validation error is surfaced when using Publish Version Snapshot explicitly
+      }
+    }
+
     await logStaffAudit(supabase, "course.updated", "course", id, {
       fields: Object.keys(parsed.data),
       status: data.status,

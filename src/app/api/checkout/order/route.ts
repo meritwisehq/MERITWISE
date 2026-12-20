@@ -146,22 +146,52 @@ export async function POST(request: Request) {
     }
 
     // Persist authoritative internal order record when server-role key is available
-    if (adminDb && course.publishedVersionId) {
-      await adminDb.from("orders").insert({
-        order_number: orderNumber,
-        idempotency_key: `order:${user.id}:${course.id}:${order.id}`,
-        user_id: user.id,
-        course_version_id: course.publishedVersionId,
-        status: "created",
-        base_amount_paise: pricing.data.baseAmountPaise,
-        discount_paise: pricing.data.discountPaise,
-        tax_paise: pricing.data.taxPaise,
-        payable_amount_paise: pricing.data.payableAmountPaise,
-        currency: "INR",
-        coupon_code: pricing.data.appliedCouponCode,
-        razorpay_order_id: order.id,
-        certificate_name_snapshot: parsed.data.certificateName,
-      });
+    if (adminDb) {
+      let versionId = course.publishedVersionId;
+      if (!versionId) {
+        const { data: cv } = await adminDb
+          .from("course_versions")
+          .insert({
+            course_id: course.id,
+            version_number: 1,
+            status: "published",
+            learning_fee_paise: course.sellingPricePaise,
+            certification_fee_paise: 0,
+            currency: "INR",
+            assessment_pass_percent: course.minPassPercent ?? 70,
+            outcomes: course.outcomes,
+            prerequisites: course.prerequisites,
+            skills: course.skills,
+            published_at: new Date().toISOString(),
+          })
+          .select("id")
+          .single();
+        if (cv?.id) {
+          versionId = String(cv.id);
+          await adminDb
+            .from("courses")
+            .update({ published_version_id: versionId })
+            .eq("id", course.id);
+        }
+      }
+
+      if (versionId) {
+        await adminDb.from("orders").insert({
+          order_number: orderNumber,
+          idempotency_key: `order:${user.id}:${course.id}:${order.id}`,
+          user_id: user.id,
+          course_version_id: versionId,
+          status: "created",
+          base_amount_paise: pricing.data.baseAmountPaise,
+          discount_paise: pricing.data.discountPaise,
+          tax_paise: pricing.data.taxPaise,
+          payable_amount_paise: pricing.data.payableAmountPaise,
+          currency: "INR",
+          coupon_code: pricing.data.appliedCouponCode,
+          razorpay_order_id: order.id,
+          certificate_name_snapshot: parsed.data.certificateName,
+        });
+      }
     }
 
     return apiSuccess({

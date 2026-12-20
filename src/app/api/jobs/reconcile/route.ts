@@ -36,7 +36,7 @@ export async function POST(request: Request) {
       .schema("mw_private")
       .from("mail_outbox")
       .select("*")
-      .eq("status", "pending")
+      .eq("status", "queued")
       .lt("attempts", 5)
       .order("created_at", { ascending: true })
       .limit(20);
@@ -60,7 +60,7 @@ export async function POST(request: Request) {
           .schema("mw_private")
           .from("mail_outbox")
           .update({
-            status: "sent",
+            status: "accepted",
             provider_message_id: res.providerMessageId ?? null,
             attempts: Number(row.attempts ?? 0) + 1,
             updated_at: new Date().toISOString(),

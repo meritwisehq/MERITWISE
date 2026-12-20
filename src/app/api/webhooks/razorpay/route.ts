@@ -42,6 +42,7 @@ export async function POST(request: Request) {
             status?: string;
             method?: string;
             email?: string;
+            notes?: Record<string, string | undefined>;
           };
         };
       };
@@ -58,20 +59,90 @@ export async function POST(request: Request) {
         paymentEntity.status === "captured" &&
         typeof paymentEntity.amount === "number"
       ) {
-        const { data: orderRow } = await adminDb
+        let { data: orderRow } = await adminDb
           .from("orders")
-          .select("id")
+          .select("id, user_id")
           .eq("razorpay_order_id", paymentEntity.order_id)
           .maybeSingle();
 
+        // Recovery path when order row wasn't pre-saved
+        if (!orderRow && paymentEntity.notes?.course_id && paymentEntity.notes?.user_id) {
+          const courseId = paymentEntity.notes.course_id;
+          const noteUserId = paymentEntity.notes.user_id;
+          const { data: courseRow } = await adminDb
+            .from("courses")
+            .select("id, published_version_id")
+            .eq("id", courseId)
+            .maybeSingle();
+
+          let versionId = courseRow?.published_version_id
+            ? String(courseRow.published_version_id)
+            : null;
+          if (!versionId && courseRow) {
+            const { data: cv } = await adminDb
+              .from("course_versions")
+              .insert({
+                course_id: courseId,
+                version_number: 1,
+                status: "published",
+                learning_fee_paise: paymentEntity.amount,
+                certification_fee_paise: 0,
+                currency: "INR",
+                assessment_pass_percent: 70,
+                published_at: new Date().toISOString(),
+              })
+              .select("id")
+              .single();
+            if (cv?.id) {
+              versionId = String(cv.id);
+              await adminDb
+                .from("courses")
+                .update({ published_version_id: versionId })
+                .eq("id", courseId);
+            }
+          }
+
+          if (versionId) {
+            const { data: createdOrder } = await adminDb
+              .from("orders")
+              .insert({
+                order_number: `MWO-${paymentEntity.order_id.replace("order_", "")}`,
+                idempotency_key: `order:${noteUserId}:${courseId}:${paymentEntity.order_id}`,
+                user_id: noteUserId,
+                course_version_id: versionId,
+                status: "created",
+                base_amount_paise: paymentEntity.amount,
+                discount_paise: 0,
+                tax_paise: 0,
+                payable_amount_paise: paymentEntity.amount,
+                currency: "INR",
+                razorpay_order_id: paymentEntity.order_id,
+                certificate_name_snapshot: paymentEntity.notes.certificate_name || "Learner",
+              })
+              .select("id, user_id")
+              .single();
+            orderRow = createdOrder;
+          }
+        }
+
         if (orderRow) {
-          await adminDb.rpc("mw_fulfill_course_purchase", {
+          let recipientEmail = paymentEntity.email ?? "";
+          if (!recipientEmail || recipientEmail === "void@razorpay.com") {
+            const { data: userRes } = await adminDb.auth.admin.getUserById(String(orderRow.user_id));
+            if (userRes?.user?.email) recipientEmail = userRes.user.email;
+          }
+
+          const { error: fulfillError } = await adminDb.rpc("mw_fulfill_course_purchase", {
             p_order_id: orderRow.id,
             p_provider_payment_id: paymentEntity.id,
             p_amount_paise: paymentEntity.amount,
             p_method: paymentEntity.method ?? null,
-            p_recipient_email: paymentEntity.email ?? "",
+            p_recipient_email: recipientEmail,
           });
+          if (fulfillError) {
+            console.error("Webhook mw_fulfill_course_purchase failed:", fulfillError.message);
+            throw new AppError("INTERNAL_ERROR", "Unable to fulfill captured order.", 500);
+          }
         }
       }
     }

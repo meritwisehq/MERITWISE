@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { AlertCircle, CheckCircle2, Lock } from "lucide-react";
 import { formatINR } from "@/lib/format";
 
@@ -30,7 +29,6 @@ export function RazorpayCheckoutButton({
   isSignedIn,
   publicKeyId,
 }: RazorpayCheckoutButtonProps) {
-  const router = useRouter();
   const [certificateName, setCertificateName] = useState("");
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [scriptReady, setScriptReady] = useState(false);
@@ -67,8 +65,7 @@ export function RazorpayCheckoutButton({
   if (!publicKeyId) {
     return (
       <div className="rounded-[14px] border border-[var(--mw-gold)]/40 bg-[var(--mw-gold-soft)] p-4 text-[13.5px] text-[var(--mw-ink)]">
-        Online checkout is temporarily unavailable right now. All course lessons remain free to
-        study, and you can return anytime to complete certification.
+        Online checkout is temporarily unavailable right now. Please try again shortly.
       </div>
     );
   }
@@ -145,7 +142,7 @@ export function RazorpayCheckoutButton({
         amount: orderJson.data.amount,
         currency: orderJson.data.currency ?? "INR",
         name: "MERITWISE",
-        description: `Optional Certification Assessment — ${courseTitle}`,
+        description: `All-Inclusive Course Enrollment — ${courseTitle}`,
         order_id: orderJson.data.order_id,
         theme: { color: "#BD9953" },
         modal: {
@@ -174,7 +171,7 @@ export function RazorpayCheckoutButton({
             });
             const verifyJson = (await verifyRes.json()) as {
               ok: boolean;
-              data?: { verified?: boolean; paymentId?: string };
+              data?: { verified?: boolean; fulfilled?: boolean; paymentId?: string; note?: string };
               error?: { message?: string };
             };
             if (!verifyRes.ok || !verifyJson.ok || !verifyJson.data?.verified) {
@@ -185,16 +182,17 @@ export function RazorpayCheckoutButton({
                   "We could not verify this payment signature. Please contact support before retrying.",
               });
             } else {
-              const verifiedOrderId = response.razorpay_order_id;
               const verifiedPaymentId = response.razorpay_payment_id;
+              const isFulfilled = Boolean(verifyJson.data.fulfilled);
               setStatus({
                 tone: "success",
                 paymentId: verifiedPaymentId,
-                message: "Payment verified! Redirecting to your confirmation receipt…",
+                message: isFulfilled
+                  ? "Payment verified! Opening your enrolled course…"
+                  : verifyJson.data.note ||
+                    "Payment verified! Redirecting to your course while settlement completes…",
               });
-              router.push(
-                `/payments/${encodeURIComponent(verifiedOrderId)}/status?payment_id=${encodeURIComponent(verifiedPaymentId)}&course=${encodeURIComponent(courseSlug)}&amount=${encodeURIComponent(String(amountPaise))}`
-              );
+              window.location.href = `/course/${encodeURIComponent(courseSlug)}?enrolled=${isFulfilled ? "1" : "pending"}`;
             }
           } catch {
             setStatus({
@@ -252,8 +250,8 @@ export function RazorpayCheckoutButton({
         />
         <span>
           I confirm my certificate name and agree to the{" "}
-          <Link href="/assessment-policy" className="underline text-[var(--mw-ink)]">
-            assessment terms
+          <Link href="/terms" className="underline text-[var(--mw-ink)]">
+            enrollment terms
           </Link>{" "}
           and{" "}
           <Link href="/refund-policy" className="underline text-[var(--mw-ink)]">
@@ -303,10 +301,10 @@ export function RazorpayCheckoutButton({
           </button>
         ) : (
           <Link
-            href={`/assessments/${encodeURIComponent(courseSlug)}/instructions`}
+            href={`/course/${encodeURIComponent(courseSlug)}`}
             className="min-h-[48px] px-7 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] font-semibold text-[15px] inline-flex items-center justify-center gap-2 mw-press"
           >
-            Continue to assessment
+            Go to my course
           </Link>
         )}
         <Link

@@ -1,8 +1,9 @@
 import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, CheckCircle2 } from "lucide-react";
 import { getCourseBySlug } from "@/lib/data/catalogue-source";
+import { verifyCourseAccess } from "@/lib/auth/course-access";
 import { formatINR } from "@/lib/format";
 import { GlassSurface } from "@/components/glass/GlassSurface";
 import { RazorpayCheckoutButton } from "@/components/checkout/RazorpayCheckoutButton";
@@ -21,6 +22,8 @@ export default async function CheckoutPage({
   if (!course) notFound();
 
   const user = await getCurrentUser();
+  const access = user ? await verifyCourseAccess(course.id) : null;
+  const alreadyEnrolled = Boolean(access && (access.enrollmentId !== null || access.reason === "entitled"));
   const publicKeyId = getRazorpayPublicKeyId() || null;
   const feePaise = course.sellingPricePaise;
   const checkoutAvailable =
@@ -36,7 +39,7 @@ export default async function CheckoutPage({
       </Link>
 
       <h1 className="text-[34px] sm:text-[42px] font-medium tracking-[-0.035em] text-[var(--mw-ink)]">
-        Certification checkout
+        Course enrollment checkout
       </h1>
 
       <GlassSurface className="p-7 sm:p-9 space-y-6">
@@ -49,7 +52,30 @@ export default async function CheckoutPage({
           </p>
         </div>
 
-        {checkoutAvailable ? (
+        {alreadyEnrolled ? (
+          <div className="space-y-4">
+            <div className="flex items-start gap-3 rounded-[14px] border border-[var(--mw-success)]/30 bg-[var(--mw-success-bg)] p-4 text-[14px] text-[var(--mw-ink)]">
+              <CheckCircle2 className="w-5 h-5 text-[var(--mw-success)] shrink-0 mt-0.5" />
+              <p>
+                You are already enrolled in <strong>{course.title}</strong>. No additional payment is needed.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href={`/course/${course.slug}`}
+                className="inline-flex items-center justify-center min-h-[46px] px-6 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[14px] font-medium"
+              >
+                Open course
+              </Link>
+              <Link
+                href="/purchases"
+                className="inline-flex items-center justify-center min-h-[46px] px-6 rounded-full border border-[var(--mw-border-strong)] text-[14px] font-medium"
+              >
+                View receipt
+              </Link>
+            </div>
+          </div>
+        ) : checkoutAvailable ? (
           <>
             <dl className="space-y-2.5 text-[15px] tabular">
               <div className="flex justify-between">

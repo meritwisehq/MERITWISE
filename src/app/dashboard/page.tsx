@@ -3,10 +3,11 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { StudentShell } from "@/components/layout/StudentShell";
 import { ActivityGrid } from "@/components/glass/ActivityGrid";
-import { getCurrentUser } from "@/lib/supabase/server";
+import { createServerSupabaseClient, getCurrentUser } from "@/lib/supabase/server";
 import { getPublishedCourses } from "@/lib/data/catalogue-source";
 import { formatDuration, formatINR } from "@/lib/format";
 
+export const dynamic = "force-dynamic";
 export const metadata = { title: "Student Dashboard" };
 
 function getISTGreeting(): string {
@@ -30,14 +31,52 @@ export default async function DashboardPage() {
       ? user.user_metadata.full_name.trim().split(/\s+/)[0]
       : null;
   const greeting = firstName ? `${getISTGreeting()}, ${firstName}.` : `${getISTGreeting()}.`;
-  const featured = courses[0];
+
+  let enrolledCount = 0;
+  let certificatesCount = 0;
+  let activeCourse = courses[0] ?? null;
+  let activeIsEnrolled = false;
+
+  if (user) {
+    const supabase = await createServerSupabaseClient();
+    if (supabase) {
+      const [enrRes, certRes] = await Promise.all([
+        supabase
+          .from("enrollments")
+          .select("id, course_id, enrolled_at")
+          .eq("user_id", user.id)
+          .eq("access_status", "active")
+          .order("enrolled_at", { ascending: false }),
+        supabase
+          .from("credentials")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", user.id)
+          .eq("status", "issued"),
+      ]);
+
+      const enrollments = enrRes.data ?? [];
+      enrolledCount = enrollments.length;
+      certificatesCount = certRes.count ?? 0;
+
+      const firstEnrollment = enrollments[0];
+      if (firstEnrollment) {
+        const latestCourse = courses.find((c) => c.id === String(firstEnrollment.course_id));
+        if (latestCourse) {
+          activeCourse = latestCourse;
+          activeIsEnrolled = true;
+        }
+      }
+    }
+  }
+
+  const activeFirstLesson = activeCourse?.modules[0]?.lessons[0] ?? null;
 
   return (
     <StudentShell
       title={greeting}
       subtitle={
         user
-          ? "Pick up where you left off. Your lessons, notes, and credentials stay synced."
+          ? "Pick up where you left off. Your enrolled courses, notes, and credentials stay synced."
           : "Browse course overviews anytime. Sign in with Google to enroll, track cross-device progress, and earn verifiable credentials."
       }
     >
@@ -49,8 +88,8 @@ export default async function DashboardPage() {
               Save your learning rhythm
             </h2>
             <p className="text-[15px] leading-[1.6] text-[var(--mw-ink-muted)]">
-              All lessons remain open without an account. Sign in to track completions, keep private
-              notes, and unlock optional assessments.
+              Sign in with Google to enroll in a course, access protected lessons and resources,
+              keep private notes, and unlock your final assessment and verified certificate.
             </p>
           </div>
           <Link
@@ -60,13 +99,13 @@ export default async function DashboardPage() {
             Continue with Google <ArrowRight className="w-4 h-4" />
           </Link>
         </section>
-      ) : featured ? (
+      ) : activeCourse ? (
         <section className="rounded-[20px] border border-[var(--mw-border)] bg-[var(--mw-surface)] overflow-hidden grid grid-cols-1 md:grid-cols-12">
           <div className="md:col-span-5 bg-[var(--mw-bg-alt)] relative aspect-[16/9] md:aspect-auto">
-            {featured.coverImage && (
+            {activeCourse.coverImage && (
               <img
-                src={featured.coverImage}
-                alt={featured.title}
+                src={activeCourse.coverImage}
+                alt={activeCourse.title}
                 className="w-full h-full object-cover"
               />
             )}
@@ -74,42 +113,53 @@ export default async function DashboardPage() {
           <div className="md:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6">
             <div className="space-y-2">
               <span className="text-[12.5px] text-[var(--mw-ink-subtle)]">
-                Suggested next step · {featured.categoryName}
+                {activeIsEnrolled ? "Enrolled" : "Featured course"} · {activeCourse.categoryName}
               </span>
               <h2 className="text-[24px] font-medium tracking-[-0.03em] text-[var(--mw-ink)]">
-                {featured.title}
+                {activeCourse.title}
               </h2>
               <p className="text-[14.5px] leading-[1.6] text-[var(--mw-ink-muted)]">
-                {featured.subtitle}
+                {activeCourse.shortDescription ?? activeCourse.subtitle}
               </p>
             </div>
             <div className="space-y-4">
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-[12.5px] text-[var(--mw-ink-subtle)] tabular">
-                  <span>0% complete</span>
-                  <span>{formatDuration(featured.totalDurationSeconds)} total</span>
+              {activeCourse.totalDurationSeconds > 0 && (
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between text-[12.5px] text-[var(--mw-ink-subtle)] tabular">
+                    <span>{activeIsEnrolled ? "Active enrollment" : "Self-paced"}</span>
+                    <span>{formatDuration(activeCourse.totalDurationSeconds)} total</span>
+                  </div>
+                  <div className="h-[4px] w-full rounded-full bg-[var(--mw-border)] overflow-hidden">
+                    <div className="h-full w-0 mw-gold-fill rounded-full" />
+                  </div>
                 </div>
-                <div className="h-[4px] w-full rounded-full bg-[var(--mw-border)] overflow-hidden">
-                  <div className="h-full w-0 mw-gold-fill rounded-full" />
-                </div>
-              </div>
+              )}
               <Link
-                href={`/course/${featured.slug}`}
+                href={
+                  activeIsEnrolled && activeFirstLesson
+                    ? `/learn/${activeCourse.slug}/${activeFirstLesson.id}`
+                    : `/course/${activeCourse.slug}`
+                }
                 className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[14px] font-medium hover:opacity-90 transition-opacity"
               >
-                Continue learning <ArrowRight className="w-4 h-4" />
+                {activeIsEnrolled
+                  ? activeFirstLesson
+                    ? "Continue learning"
+                    : "Open enrolled course"
+                  : "View course"}
+                <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
           </div>
         </section>
       ) : null}
 
-      {/* Minimal tabular summary strip — clean hairline separation */}
+      {/* Minimal tabular summary strip — real database counts */}
       <div className="grid grid-cols-3 gap-6 py-6 border-y border-[var(--mw-border)]">
         <div>
           <p className="text-[13px] text-[var(--mw-ink-subtle)]">Active courses</p>
           <p className="mt-1 text-[28px] font-medium tabular tracking-[-0.03em] text-[var(--mw-ink)]">
-            0
+            {enrolledCount}
           </p>
         </div>
         <div>
@@ -121,7 +171,7 @@ export default async function DashboardPage() {
         <div>
           <p className="text-[13px] text-[var(--mw-ink-subtle)]">Certificates</p>
           <p className="mt-1 text-[28px] font-medium tabular tracking-[-0.03em] text-[var(--mw-ink)]">
-            0
+            {certificatesCount}
           </p>
         </div>
       </div>
@@ -133,7 +183,7 @@ export default async function DashboardPage() {
       <section className="space-y-6 pt-2">
         <div className="flex items-end justify-between gap-4">
           <h2 className="text-[22px] font-medium tracking-[-0.025em] text-[var(--mw-ink)]">
-            Recommended courses
+            {enrolledCount > 0 ? "Your catalogue" : "Explore courses"}
           </h2>
           <Link
             href="/courses"
