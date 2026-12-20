@@ -1,89 +1,129 @@
 /*
- * MERITWISE Editorial Hero — Studio Light (#FBFAF7) & Smoked Obsidian (#10100F)
- * Scoped strictly to .mwHeroSection so no other homepage section is altered.
+ * MERITWISE Final Editorial Hero — Spacious Composition (IMAGE 02 proportions)
+ * Strictly scoped to .mwHeroSection. Exact approved photograph preserved.
  */
 
 .mwHeroSection {
-  --mw-h-bg: #fbfaf7;
-  --mw-h-bg-edge: var(--mw-bg, #f8f8f5);
-  --mw-h-ink: #171614;
-  --mw-h-sub: #585651;
+  --mw-h-bg: #f3f1ed;
+  --mw-h-bg-edge: #f3f1ed;
+  --mw-h-ink: #111111;
+  --mw-h-sub: #454541;
   --mw-h-gold: #bd9953;
-  --mw-h-btn-bg: #151514;
+  --mw-h-btn-bg: #111111;
+  --mw-h-btn-hover: #242422;
   --mw-h-btn-ink: #ffffff;
-  --mw-h-btn-shadow: 0 8px 20px -6px rgba(23, 22, 20, 0.22), 0 2px 6px -1px rgba(52, 39, 9, 0.08);
-  --mw-h-link-rule: #aaa69d;
+  --mw-h-btn-shadow: 0 10px 24px -10px rgba(17, 17, 17, 0.28);
   --mw-h-focus: #8a692f;
 
   position: relative;
+  box-sizing: border-box;
   width: 100%;
-  background: linear-gradient(180deg, var(--mw-h-bg) 0%, var(--mw-h-bg) 86%, var(--mw-h-bg-edge) 100%);
+  min-height: 100vh;
+  min-height: 100dvh;
+  height: 100vh;
+  height: 100dvh;
+  background: var(--mw-h-bg);
   color: var(--mw-h-ink);
-  overflow-x: clip;
+  overflow: hidden;
+  isolation: isolate;
 }
 
 :is(.dark, [data-theme="dark"]) .mwHeroSection {
-  --mw-h-bg: #10100f;
-  --mw-h-bg-edge: var(--mw-bg, #080809);
-  --mw-h-ink: #f8f7f4;
-  --mw-h-sub: #c9c5bf;
-  --mw-h-gold: #c5a568;
-  --mw-h-btn-bg: #f8f7f4;
+  --mw-h-bg: #090909;
+  --mw-h-bg-edge: #141414;
+  --mw-h-ink: #faf9f6;
+  --mw-h-sub: #bdbdb8;
+  --mw-h-gold: #d2af68;
+  --mw-h-btn-bg: #faf9f6;
+  --mw-h-btn-hover: #e9e6de;
   --mw-h-btn-ink: #111111;
-  --mw-h-btn-shadow: 0 10px 26px -8px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.35);
-  --mw-h-link-rule: rgba(201, 197, 191, 0.45);
-  --mw-h-focus: #e8d5a3;
+  --mw-h-btn-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.6);
+  --mw-h-focus: #eacf98;
 }
 
+/*
+ * Spacious bottom-right photographic layer starting behind the floating nav (y = 0).
+ * Photo scales to ~80–82% of hero height so the learner's head has generous
+ * breathing room beneath the floating navigation, while hands, notebook,
+ * laptop, and wooden desk remain grounded at the bottom edge of the viewport.
+ */
+.mwHeroPhotoLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  pointer-events: none;
+  overflow: hidden;
+  animation: mwHeroPhotoSettle 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.mwHeroPhoto {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: cover;
+  object-position: right bottom;
+  user-select: none;
+  opacity: 1;
+}
+
+.mwHeroPhotoLight {
+  display: block;
+}
+
+.mwHeroPhotoMobile {
+  display: none;
+}
+
+.mwHeroPhotoDark {
+  display: none;
+}
+
+:is(.dark, [data-theme="dark"]) .mwHeroPhotoLight {
+  display: none;
+}
+
+:is(.dark, [data-theme="dark"]) .mwHeroPhotoDark {
+  display: block;
+  height: clamp(72%, 82%, 85%);
+}
+
+/* Foreground typography & CTA — optically aligned to IMAGE 02 landmarks */
 .mwHeroInner {
-  width: min(88%, 1380px);
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
-  align-items: center;
-  gap: clamp(20px, 3vw, 56px);
-  min-height: min(740px, calc(100svh - 28px));
-  padding: clamp(86px, 8.2vw, 118px) 0 clamp(32px, 3.8vw, 56px);
+  position: relative;
+  z-index: 2;
   box-sizing: border-box;
+  width: 100%;
+  max-width: 1480px;
+  height: 100%;
+  margin: 0 auto;
+  padding:
+    clamp(108px, 14dvh, 148px)
+    clamp(24px, 7.5vw, 112px)
+    clamp(32px, 5dvh, 72px);
+  display: flex;
+  align-items: center;
 }
 
 .mwHeroCopy {
-  position: relative;
-  z-index: 2;
+  width: 100%;
+  max-width: min(44%, 580px);
   min-width: 0;
-}
-
-.mwHeroEyebrow {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  font-family: var(--font-sans);
-  font-size: 11.5px;
-  font-weight: 600;
-  line-height: 1.4;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--mw-h-ink);
-  animation: mwHeroFadeUp 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.mwHeroEyebrow::before {
-  content: "";
-  width: 38px;
-  height: 1.5px;
-  background-color: var(--mw-h-gold);
-  flex-shrink: 0;
+  transform: translateY(clamp(-48px, -4.5dvh, -28px));
 }
 
 .mwHeroTitle {
-  font-family: var(--font-sans);
-  font-size: clamp(72px, 6.5vw, 106px);
-  font-weight: 500;
+  font-family: var(--font-hero-serif), var(--font-serif), Georgia, serif;
+  font-size: clamp(50px, min(5.4vw, 9.6dvh), 92px);
+  font-weight: 400;
   line-height: 1.03;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.025em;
   color: var(--mw-h-ink);
-  margin: 0.28em 0 0.26em;
-  animation: mwHeroFadeUp 580ms cubic-bezier(0.22, 1, 0.36, 1) 70ms both;
+  margin: 0;
+  animation: mwHeroFadeUp 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .mwHeroTitleLine {
@@ -92,178 +132,86 @@
 }
 
 .mwHeroItalic {
-  font-family: var(--font-serif);
+  font-family: var(--font-hero-serif), var(--font-serif), Georgia, serif;
   font-style: italic;
   font-weight: 400;
-  font-size: 1.11em;
-  letter-spacing: -0.03em;
-  line-height: 1;
-  padding-right: 0.02em;
+  padding-right: 0.04em;
 }
 
 .mwHeroDot {
   color: var(--mw-h-gold);
   font-style: normal;
-  font-family: var(--font-sans);
-  font-weight: 500;
+  font-family: var(--font-hero-serif), var(--font-serif), Georgia, serif;
 }
 
 .mwHeroDesc {
   font-family: var(--font-sans);
-  font-size: clamp(18px, 1.32vw, 20.5px);
+  font-size: clamp(16.5px, min(1.28vw, 2.3dvh), 19.5px);
   font-weight: 400;
-  line-height: 1.58;
-  letter-spacing: -0.012em;
+  line-height: 1.56;
+  letter-spacing: -0.01em;
   color: var(--mw-h-sub);
-  max-width: 490px;
-  margin: 0;
-  animation: mwHeroFadeUp 540ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+  max-width: 470px;
+  margin: clamp(22px, 3.8dvh, 42px) 0 0;
+  animation: mwHeroFadeUp 650ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
 }
 
 .mwHeroActions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: clamp(22px, 2.4vw, 38px);
-  margin: 34px 0 18px;
-  animation: mwHeroFadeUp 520ms cubic-bezier(0.22, 1, 0.36, 1) 210ms both;
+  margin-top: clamp(26px, 4dvh, 44px);
+  animation: mwHeroFadeUp 650ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
 }
 
 .mwHeroPrimaryCta {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 18px;
-  height: 56px;
-  padding: 0 28px;
+  gap: 16px;
+  height: clamp(50px, 6.8dvh, 58px);
+  padding: 0 34px;
   border-radius: 9999px;
   background-color: var(--mw-h-btn-bg);
   color: var(--mw-h-btn-ink);
   font-family: var(--font-sans);
-  font-size: 15.5px;
+  font-size: 16.5px;
   font-weight: 500;
   letter-spacing: -0.01em;
   text-decoration: none;
   box-shadow: var(--mw-h-btn-shadow);
   transition:
-    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 180ms ease;
+    background-color 250ms ease,
+    transform 250ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 250ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .mwHeroPrimaryCta:hover {
+  background-color: var(--mw-h-btn-hover);
   transform: translateY(-1px);
-  opacity: 0.94;
 }
 
 .mwHeroPrimaryCta:active {
-  transform: translateY(0) scale(0.985);
+  transform: scale(0.985);
+}
+
+.mwHeroPrimaryCta:focus-visible {
+  outline: 2px solid var(--mw-h-focus);
+  outline-offset: 4px;
 }
 
 .mwHeroArrow {
-  display: inline-block;
-  font-size: 19px;
-  line-height: 1;
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .mwHeroPrimaryCta:hover .mwHeroArrow {
   transform: translateX(4px);
 }
 
-.mwHeroSecondaryCta {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-family: var(--font-sans);
-  font-size: 15.5px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  color: var(--mw-h-ink);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-decoration-color: var(--mw-h-link-rule);
-  text-underline-offset: 7px;
-  transition:
-    text-decoration-color 200ms ease,
-    color 200ms ease;
-}
-
-.mwHeroSecondaryCta:hover {
-  text-decoration-color: var(--mw-h-gold);
-}
-
-.mwHeroPrimaryCta:focus-visible,
-.mwHeroSecondaryCta:focus-visible {
-  outline: 2px solid var(--mw-h-focus);
-  outline-offset: 4px;
-}
-
-.mwHeroMicro {
-  display: block;
-  margin: 0;
-  font-family: var(--font-sans);
-  font-size: 13.5px;
-  font-weight: 400;
-  line-height: 1.5;
-  color: var(--mw-h-sub);
-  animation: mwHeroFadeUp 480ms cubic-bezier(0.22, 1, 0.36, 1) 280ms both;
-}
-
-/* Right column — Sculptural crystal-glass book (zero border, zero card, zero crop)
- * IMPORTANT: mix-blend-mode MUST live on the SAME element as transform/animation
- * (and ancestors .mwHeroInner must NOT establish an isolated stacking context)
- * so white (#FFFFFF) multiplies seamlessly into #FBFAF7 and black (#000000)
- * screens seamlessly into #10100F.
- */
-.mwHeroMedia {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  justify-self: center;
-  width: 100%;
-  max-width: 720px;
-  min-width: 0;
-  mix-blend-mode: multiply;
-  animation: mwHeroArtSettle 820ms cubic-bezier(0.22, 1, 0.36, 1) 160ms backwards;
-  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-:is(.dark, [data-theme="dark"]) .mwHeroMedia {
-  mix-blend-mode: screen;
-}
-
-.mwHeroArt {
-  display: block;
-  width: 106%;
-  max-width: none;
-  margin-left: -3%;
-  height: auto;
-  user-select: none;
-  pointer-events: none;
-}
-
-.mwHeroArtLight {
-  display: block;
-}
-
-.mwHeroArtDark {
-  display: none;
-}
-
-:is(.dark, [data-theme="dark"]) .mwHeroArtLight {
-  display: none;
-}
-
-:is(.dark, [data-theme="dark"]) .mwHeroArtDark {
-  display: block;
-}
-
 @keyframes mwHeroFadeUp {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
@@ -271,170 +219,203 @@
   }
 }
 
-@keyframes mwHeroArtSettle {
+@keyframes mwHeroPhotoSettle {
   from {
-    opacity: 0;
-    transform: translateY(18px) scale(0.975);
+    opacity: 0.94;
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
   }
 }
 
-/* Laptop / Compact desktop tuning (1024px–1279px) */
-@media (max-width: 1200px) {
+/* Laptop / Medium Desktop (1024px–1279px) */
+@media (max-width: 1279px) {
   .mwHeroInner {
-    width: 90%;
-    min-height: 0;
-    padding: 96px 0 44px;
-    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    padding:
+      clamp(96px, 12dvh, 120px)
+      clamp(24px, 5.5vw, 68px)
+      clamp(24px, 4.5dvh, 48px);
   }
 
   .mwHeroTitle {
-    font-size: clamp(56px, 6.4vw, 82px);
+    font-size: clamp(46px, min(5.2vw, 9.2dvh), 72px);
   }
 
-  .mwHeroArt {
-    width: 102%;
-    margin-left: -1%;
+  .mwHeroPhoto {
+    height: clamp(66%, 78%, 82%);
   }
 }
 
-/* Tablet layout (768px–980px) */
-@media (max-width: 980px) {
-  .mwHeroInner {
-    width: 90%;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-    gap: 16px;
-    padding: 92px 0 36px;
+/* Tablet Landscape (768px–1023px) */
+@media (max-width: 1023px) and (orientation: landscape) {
+  .mwHeroCopy {
+    max-width: 48%;
   }
 
   .mwHeroTitle {
-    font-size: clamp(46px, 6.6vw, 66px);
+    font-size: clamp(38px, min(5.2vw, 10dvh), 58px);
   }
 
   .mwHeroDesc {
-    font-size: 16.5px;
-    line-height: 1.56;
+    font-size: 15.5px;
+    max-width: 360px;
   }
 
-  .mwHeroActions {
-    margin: 26px 0 14px;
-    gap: 20px;
-  }
-
-  .mwHeroPrimaryCta {
-    height: 50px;
-    padding: 0 22px;
-    font-size: 14.5px;
-    gap: 12px;
-  }
-
-  .mwHeroSecondaryCta {
-    font-size: 14.5px;
+  .mwHeroPhoto {
+    height: 76%;
   }
 }
 
-/* Dedicated Mobile composition (<= 767px) */
-@media (max-width: 767px) {
+/* Vertical Full-Viewport Composition — Mobile (<= 767px) & Tablet Portrait */
+@media (max-width: 767px), ((max-width: 1023px) and (orientation: portrait)) {
+  .mwHeroSection {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    min-height: 100vh;
+    min-height: 100dvh;
+    height: 100vh;
+    height: 100dvh;
+    background: linear-gradient(
+      180deg,
+      var(--mw-h-bg) 0%,
+      var(--mw-h-bg) 56%,
+      var(--mw-h-bg-edge) 100%
+    );
+  }
+
   .mwHeroInner {
-    width: calc(100% - 44px);
-    max-width: 520px;
-    display: flex;
-    flex-direction: column;
+    grid-row: 1;
+    height: auto;
+    padding:
+      clamp(84px, 11.5dvh, 108px)
+      clamp(20px, 6vw, 48px)
+      clamp(8px, 1.8dvh, 20px);
     align-items: flex-start;
-    gap: 8px;
-    min-height: 0;
-    padding: 84px 0 20px;
   }
 
-  .mwHeroEyebrow {
-    font-size: 11px;
-    letter-spacing: 0.16em;
-    gap: 11px;
-  }
-
-  .mwHeroEyebrow::before {
-    width: 28px;
+  .mwHeroCopy {
+    max-width: 100%;
+    transform: none;
   }
 
   .mwHeroTitle {
-    font-size: clamp(40px, 11.4vw, 56px);
+    font-size: clamp(36px, min(9.8vw, 6.8dvh), 58px);
     line-height: 1.04;
-    letter-spacing: -0.05em;
-    margin: 0.34em 0 0.3em;
+    letter-spacing: -0.022em;
   }
 
   .mwHeroDesc {
-    font-size: 16px;
-    line-height: 1.58;
-    max-width: 100%;
+    font-size: clamp(15.5px, 2.1dvh, 18px);
+    line-height: 1.5;
+    max-width: 38ch;
+    margin-top: clamp(14px, 2.2dvh, 24px);
   }
 
   .mwHeroActions {
-    margin: 24px 0 14px;
-    gap: 18px 22px;
+    margin-top: clamp(18px, 2.6dvh, 28px);
   }
 
   .mwHeroPrimaryCta {
-    height: 52px;
-    padding: 0 24px;
-    font-size: 15px;
+    height: clamp(48px, 6dvh, 54px);
+    padding: 0 26px;
+    font-size: 15.5px;
     gap: 14px;
   }
 
-  .mwHeroSecondaryCta {
-    font-size: 15px;
-  }
-
-  .mwHeroMicro {
-    font-size: 13px;
-    line-height: 1.5;
-  }
-
-  .mwHeroMedia {
+  .mwHeroPhotoLayer {
+    grid-row: 2;
+    position: relative;
+    inset: auto;
     width: 100%;
-    max-width: 420px;
-    align-self: center;
-    margin-top: 6px;
+    height: 100%;
+    min-height: 0;
+    justify-content: center;
+    align-items: flex-end;
   }
 
-  .mwHeroArt {
-    width: 92%;
-    margin: 0 auto;
+  .mwHeroPhoto {
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    object-position: center bottom;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .mwHeroPhotoDesktop {
+    display: none !important;
+  }
+
+  .mwHeroPhotoMobile {
+    display: block;
+  }
+
+  :is(.dark, [data-theme="dark"]) .mwHeroPhotoMobile {
+    display: none;
+  }
+
+  :is(.dark, [data-theme="dark"]) .mwHeroPhotoDark {
+    display: block;
+    height: 100%;
+    object-position: 78% bottom;
+    object-fit: cover;
+  }
+}
+
+/* Short-height landscape safeguard */
+@media (max-height: 520px) and (orientation: landscape) {
+  .mwHeroSection {
+    min-height: 100dvh;
+    height: auto;
+  }
+
+  .mwHeroInner {
+    padding: 78px clamp(20px, 5vw, 48px) 24px;
+  }
+
+  .mwHeroTitle {
+    font-size: clamp(32px, 9dvh, 46px);
+  }
+
+  .mwHeroDesc {
+    font-size: 14.5px;
+    margin-top: 12px;
+  }
+
+  .mwHeroActions {
+    margin-top: 16px;
+  }
+
+  .mwHeroPrimaryCta {
+    height: 44px;
+    padding: 0 22px;
+    font-size: 14.5px;
   }
 }
 
 /* Very narrow mobile safeguard (320px) */
 @media (max-width: 350px) {
-  .mwHeroInner {
-    width: calc(100% - 36px);
-  }
-
   .mwHeroTitle {
-    font-size: 38px;
+    font-size: 34px;
   }
 
-  .mwHeroPrimaryCta {
-    width: 100%;
+  .mwHeroTitleLine {
+    white-space: normal;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mwHeroEyebrow,
   .mwHeroTitle,
   .mwHeroDesc,
   .mwHeroActions,
-  .mwHeroMicro,
-  .mwHeroMedia {
+  .mwHeroPhotoLayer {
     animation: none;
   }
 
   .mwHeroPrimaryCta,
-  .mwHeroArrow,
-  .mwHeroSecondaryCta,
-  .mwHeroMedia {
+  .mwHeroArrow {
     transition: none;
   }
 }

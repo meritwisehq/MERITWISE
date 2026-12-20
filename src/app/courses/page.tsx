@@ -26,16 +26,15 @@ export default async function CoursesPage() {
 
   return (
     <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 py-12 sm:py-16">
-      <div className="max-w-[680px] mb-12 sm:mb-14 space-y-4">
+      <div className="max-w-[680px] mb-10 sm:mb-12 space-y-3.5">
         <h1
-          className="font-medium tracking-[-0.045em] leading-[1.02] text-[var(--mw-ink)]"
-          style={{ fontSize: "clamp(38px, 5vw, 66px)" }}
+          className="font-editorial font-normal tracking-[-0.025em] leading-[1.03] text-[var(--mw-ink)]"
+          style={{ fontSize: "clamp(42px, 5vw, 68px)" }}
         >
-          Courses.
+          Explore courses.
         </h1>
         <p className="text-[16.5px] sm:text-[18px] leading-[1.58] text-[var(--mw-ink-muted)]">
-          One payment grants complete access to lessons, study materials, your final assessment,
-          and a verifiable certificate upon passing.
+          Find a course that fits your interests, experience and ambitions.
         </p>
       </div>
 

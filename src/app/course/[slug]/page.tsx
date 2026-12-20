@@ -7,14 +7,17 @@ import {
   ArrowRight,
   CheckCircle2,
   Download,
-  Lock,
-  PlayCircle,
   ShieldCheck,
 } from "lucide-react";
-import { getCourseBySlug } from "@/lib/data/catalogue-source";
+import { getCourseBySlug, getPublishedCourses } from "@/lib/data/catalogue-source";
 import { verifyCourseAccess } from "@/lib/auth/course-access";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { WishlistButton } from "@/components/student/WishlistButton";
+import { CourseArtwork } from "@/components/courses/CourseArtwork";
+import { CourseCard } from "@/components/courses/CourseCard";
+import { CurriculumAccordion } from "@/components/courses/CurriculumAccordion";
+import { MobileEnrolmentBar } from "@/components/courses/MobileEnrolmentBar";
+import { RecentlyViewedTracker } from "@/components/courses/RecentlyViewedTracker";
 import { formatDuration, formatINR } from "@/lib/format";
 import { PRODUCTION_ORIGIN } from "@/lib/constants";
 
@@ -54,9 +57,52 @@ export default async function CourseDetailPage({
   if (!course) notFound();
 
   const firstLesson = course.modules[0]?.lessons[0] ?? null;
-  const canEnroll = course.status === "published" && course.enrollmentEnabled && course.sellingPricePaise !== null;
+  const canEnroll =
+    course.status === "published" &&
+    course.enrollmentEnabled &&
+    course.sellingPricePaise !== null &&
+    course.sellingPricePaise > 0;
   const access = await verifyCourseAccess(course.id);
   const isEnrolled = access.enrollmentId !== null || access.reason === "entitled";
+
+  const { courses: allPublished } = await getPublishedCourses();
+  const relatedCourses = allPublished
+    .filter((c) => c.id !== course.id && (c.categorySlug === course.categorySlug || c.schoolId === course.schoolId))
+    .slice(0, 3);
+
+  const PLACEHOLDER_RE = /\b(abcd|lorem\s*ipsum|tbd|placeholder|dummy|test)\b/i;
+  const hasVerifiedInstructor =
+    Boolean(course.instructor.name?.trim()) && !PLACEHOLDER_RE.test(course.instructor.name!.trim());
+
+  const visibleFaqs = course.faqs.filter((faq) => {
+    if (canEnroll && /when will pricing|enrollment details be available/i.test(faq.q)) {
+      return false;
+    }
+    return true;
+  });
+
+  const enrolmentActionHref = isEnrolled && firstLesson
+    ? `/learn/${course.slug}/${firstLesson.id}`
+    : isEnrolled
+      ? "/my-learning"
+      : access.userId
+        ? `/checkout/${course.slug}`
+        : `/login?next=/checkout/${course.slug}`;
+
+  const enrolmentActionLabel = isEnrolled && firstLesson
+    ? "Continue learning"
+    : isEnrolled
+      ? "View course"
+      : "Enrol now";
+
+  const discountPercent =
+    course.originalPricePaise !== null &&
+    course.sellingPricePaise !== null &&
+    course.originalPricePaise > course.sellingPricePaise
+      ? Math.round(
+          ((course.originalPricePaise - course.sellingPricePaise) / course.originalPricePaise) * 100
+        )
+      : null;
   let isSaved = false;
   if (access.userId) {
     const supabase = await createServerSupabaseClient();
@@ -90,7 +136,8 @@ export default async function CourseDetailPage({
   };
 
   return (
-    <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 py-10 sm:py-14">
+    <div className="mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-12 py-10 sm:py-14 pb-28 lg:pb-16">
+      <RecentlyViewedTracker slug={course.slug} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -178,15 +225,15 @@ export default async function CourseDetailPage({
               </p>
             )}
 
-            {course.coverImage && (
-              <div className="mt-6 aspect-[16/9] w-full overflow-hidden rounded-[16px] bg-[var(--mw-bg-alt)] border border-[var(--mw-border)]">
-                <img
-                  src={course.coverImage}
-                  alt={course.title}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            )}
+            <div className="mt-6 rounded-[20px] overflow-hidden border border-[var(--mw-border)]">
+              <CourseArtwork
+                src={course.coverImage}
+                alt={course.title}
+                categoryName={course.categoryName}
+                courseCode={course.courseCode}
+                priority
+              />
+            </div>
 
             {/* Dynamic calculated stats — never hardcoded */}
             <div className="pt-4 border-t border-[var(--mw-border)] flex flex-wrap gap-x-8 gap-y-2 text-[13.5px] text-[var(--mw-ink-subtle)] tabular">
@@ -230,23 +277,11 @@ export default async function CourseDetailPage({
             </div>
           </div>
 
-          {/* Overview */}
-          {(course.detailedOverview || course.shortDescription) && (
-            <section className="space-y-4">
-              <h2 className="text-[26px] font-medium tracking-[-0.03em] text-[var(--mw-ink)]">
-                Course overview
-              </h2>
-              <p className="text-[16px] leading-[1.72] text-[var(--mw-ink-muted)] max-w-[68ch] whitespace-pre-line">
-                {course.detailedOverview ?? course.shortDescription}
-              </p>
-            </section>
-          )}
-
-          {/* Learning outcomes */}
+          {/* Learning outcomes — positioned before long description */}
           {course.outcomes.length > 0 && (
             <section className="space-y-5 pt-8 border-t border-[var(--mw-border)]">
-              <h2 className="text-[26px] font-medium tracking-[-0.03em] text-[var(--mw-ink)]">
-                Learning outcomes
+              <h2 className="text-[24px] sm:text-[26px] font-medium tracking-[-0.025em] text-[var(--mw-ink)]">
+                What you will learn
               </h2>
               <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3.5">
                 {course.outcomes.map((o) => (
@@ -256,6 +291,39 @@ export default async function CourseDetailPage({
                   </li>
                 ))}
               </ul>
+            </section>
+          )}
+
+          {/* Dynamic Curriculum */}
+          <section className="space-y-5 pt-8 border-t border-[var(--mw-border)]">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <h2 className="text-[24px] sm:text-[26px] font-medium tracking-[-0.025em] text-[var(--mw-ink)]">
+                Course curriculum
+              </h2>
+              {course.syllabusPdfUrl && (
+                <a
+                  href={course.syllabusPdfUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)] hover:underline"
+                >
+                  <Download className="w-4 h-4" /> Download syllabus
+                </a>
+              )}
+            </div>
+
+            <CurriculumAccordion modules={course.modules} hasAccess={access.allowed} />
+          </section>
+
+          {/* About this course */}
+          {(course.detailedOverview || course.shortDescription) && (
+            <section className="space-y-4 pt-8 border-t border-[var(--mw-border)]">
+              <h2 className="text-[24px] sm:text-[26px] font-medium tracking-[-0.025em] text-[var(--mw-ink)]">
+                About this course
+              </h2>
+              <p className="text-[16px] leading-[1.72] text-[var(--mw-ink-muted)] max-w-[68ch] whitespace-pre-line">
+                {course.detailedOverview ?? course.shortDescription}
+              </p>
             </section>
           )}
 
@@ -302,7 +370,7 @@ export default async function CourseDetailPage({
               )}
               {course.targetAudience.length > 0 && (
                 <div className="space-y-2.5">
-                  <h3 className="text-[15px] font-semibold text-[var(--mw-ink)]">Who it is for</h3>
+                  <h3 className="text-[15px] font-semibold text-[var(--mw-ink)]">Who this course is for</h3>
                   <ul className="space-y-2 text-[14.5px] text-[var(--mw-ink-muted)]">
                     {course.targetAudience.map((a) => (
                       <li key={a}>{a}</li>
@@ -323,77 +391,33 @@ export default async function CourseDetailPage({
             </section>
           )}
 
-          {/* Dynamic Curriculum */}
-          <section className="space-y-5 pt-8 border-t border-[var(--mw-border)]">
-            <div className="flex items-end justify-between gap-4">
-              <h2 className="text-[26px] font-medium tracking-[-0.03em] text-[var(--mw-ink)]">
-                Curriculum
+          {/* Verified Instructor (hidden when unset or placeholder) */}
+          {hasVerifiedInstructor && (
+            <section className="space-y-3 pt-8 border-t border-[var(--mw-border)]">
+              <h2 className="text-[24px] font-medium tracking-[-0.025em] text-[var(--mw-ink)]">
+                Meet your instructor
               </h2>
-              {course.syllabusPdfUrl && (
-                <a
-                  href={course.syllabusPdfUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)] hover:underline"
-                >
-                  <Download className="w-4 h-4" /> Download syllabus
-                </a>
-              )}
-            </div>
-
-            {course.modules.length === 0 ? (
-              <p className="text-[15px] text-[var(--mw-ink-muted)] py-6 border-y border-[var(--mw-border)]">
-                Curriculum modules and learning materials are being finalized and will appear here
-                once uploaded.
-              </p>
-            ) : (
-              <div className="divide-y divide-[var(--mw-border)] border-y border-[var(--mw-border)]">
-                {course.modules.map((mod) => (
-                  <details key={mod.id} open className="py-5">
-                    <summary className="cursor-pointer flex items-center justify-between gap-4 font-medium text-[17px] text-[var(--mw-ink)]">
-                      <span>
-                        Module {mod.position}: {mod.title}
-                      </span>
-                      <span className="text-[13px] font-normal text-[var(--mw-ink-subtle)] tabular">
-                        {mod.submodules.length} {mod.submodules.length === 1 ? "lesson" : "lessons"}
-                      </span>
-                    </summary>
-                    <ul className="mt-4 pl-2 space-y-2.5">
-                      {mod.submodules.map((sm) => (
-                        <li
-                          key={sm.id}
-                          className="flex items-center justify-between gap-4 text-[14.5px] text-[var(--mw-ink-muted)]"
-                        >
-                          <span className="inline-flex items-center gap-2.5 min-w-0">
-                            {access.allowed ? (
-                              <PlayCircle className="w-4 h-4 text-[var(--mw-gold)] shrink-0" />
-                            ) : (
-                              <Lock className="w-3.5 h-3.5 text-[var(--mw-ink-subtle)] shrink-0" aria-label="Locked until enrolled" />
-                            )}
-                            <span className="truncate">{sm.title}</span>
-                          </span>
-                          {sm.durationSeconds > 0 && (
-                            <span className="text-[12.5px] tabular text-[var(--mw-ink-subtle)] shrink-0">
-                              {formatDuration(sm.durationSeconds)}
-                            </span>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  </details>
-                ))}
+              <div className="rounded-[18px] border border-[var(--mw-border)] bg-[var(--mw-surface)] p-6 space-y-2">
+                <p className="text-[18px] font-medium text-[var(--mw-ink)]">
+                  {course.instructor.name}
+                </p>
+                {course.instructor.bio && (
+                  <p className="text-[15px] leading-[1.65] text-[var(--mw-ink-muted)] max-w-[65ch]">
+                    {course.instructor.bio}
+                  </p>
+                )}
               </div>
-            )}
-          </section>
+            </section>
+          )}
 
           {/* Course FAQs */}
-          {course.faqs.length > 0 && (
+          {visibleFaqs.length > 0 && (
             <section className="space-y-5 pt-8 border-t border-[var(--mw-border)]">
-              <h2 className="text-[26px] font-medium tracking-[-0.03em] text-[var(--mw-ink)]">
+              <h2 className="text-[24px] sm:text-[26px] font-medium tracking-[-0.025em] text-[var(--mw-ink)]">
                 Frequently asked questions
               </h2>
               <div className="divide-y divide-[var(--mw-border)] border-y border-[var(--mw-border)]">
-                {course.faqs.map((faq) => (
+                {visibleFaqs.map((faq) => (
                   <details key={faq.q} className="py-5">
                     <summary className="cursor-pointer text-[16.5px] font-medium text-[var(--mw-ink)]">
                       {faq.q}
@@ -409,15 +433,24 @@ export default async function CourseDetailPage({
         </div>
 
         {/* Right sticky enrollment / summary panel */}
-        <aside className="lg:col-span-4 lg:sticky lg:top-28">
-          <div className="rounded-[18px] border border-[var(--mw-border)] bg-[var(--mw-surface)] p-7 space-y-6">
+        <aside id="course-enrolment-panel" className="lg:col-span-4 lg:sticky lg:top-28">
+          <div className="rounded-[24px] border border-[var(--mw-border)] bg-[var(--mw-surface)] p-7 space-y-6">
             <div className="space-y-1.5">
-              <p className="text-[12.5px] text-[var(--mw-ink-subtle)]">Program fee ({course.currency})</p>
-              <p className="text-[30px] font-medium tabular tracking-[-0.03em] text-[var(--mw-ink)]">
-                {course.sellingPricePaise !== null
-                  ? formatINR(course.sellingPricePaise)
-                  : "Pricing TBA"}
+              <p className="text-[12.5px] text-[var(--mw-ink-subtle)]">
+                One-time payment ({course.currency})
               </p>
+              <div className="flex items-baseline gap-2.5 flex-wrap">
+                <p className="text-[32px] font-semibold tabular tracking-[-0.03em] text-[var(--mw-ink)]">
+                  {course.sellingPricePaise !== null && course.sellingPricePaise > 0
+                    ? formatINR(course.sellingPricePaise)
+                    : "Pricing to be announced"}
+                </p>
+                {discountPercent !== null && (
+                  <span className="text-[13px] font-medium text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)] tabular">
+                    {discountPercent}% off
+                  </span>
+                )}
+              </div>
               {course.originalPricePaise !== null &&
                 course.sellingPricePaise !== null &&
                 course.originalPricePaise > course.sellingPricePaise && (
@@ -493,7 +526,7 @@ export default async function CourseDetailPage({
                   <dd className="text-[var(--mw-ink)] font-medium">{course.accessValidity}</dd>
                 </div>
               )}
-              {course.instructor.name && (
+              {hasVerifiedInstructor && (
                 <div className="flex justify-between gap-4">
                   <dt className="text-[var(--mw-ink-subtle)]">Instructor</dt>
                   <dd className="text-[var(--mw-ink)] font-medium text-right">
@@ -501,19 +534,54 @@ export default async function CourseDetailPage({
                   </dd>
                 </div>
               )}
+              <div className="flex justify-between gap-4">
+                <dt className="text-[var(--mw-ink-subtle)]">Refund policy</dt>
+                <dd className="text-[var(--mw-ink)] font-medium">
+                  <Link href="/refund-policy" className="underline underline-offset-4 hover:opacity-75">
+                    View policy
+                  </Link>
+                </dd>
+              </div>
             </dl>
 
-            <div className="pt-4 border-t border-[var(--mw-border)] flex items-start gap-2.5 text-[13px] text-[var(--mw-ink-subtle)]">
-              <ShieldCheck className="w-4 h-4 text-[var(--mw-gold)] shrink-0 mt-0.5" />
-              <span>
-                {course.certificateEligible && course.certificateTitle
-                  ? course.certificateTitle
-                  : "Certification details will be finalized prior to launch."}
-              </span>
+            <div className="pt-4 border-t border-[var(--mw-border)] space-y-2.5 text-[12.5px] text-[var(--mw-ink-subtle)]">
+              <div className="flex items-start gap-2.5">
+                <ShieldCheck className="w-4 h-4 text-[var(--mw-gold)] shrink-0 mt-0.5" />
+                <span>
+                  {course.certificateEligible && course.certificateTitle
+                    ? course.certificateTitle
+                    : "Certificate of Completion included upon passing."}
+                </span>
+              </div>
+              <p className="pl-6">Payments processed securely through Razorpay.</p>
             </div>
           </div>
         </aside>
       </div>
+
+      {relatedCourses.length > 0 && (
+        <section className="mt-16 pt-12 border-t border-[var(--mw-border)] space-y-7">
+          <h2 className="font-editorial text-[30px] sm:text-[36px] leading-[1.1] text-[var(--mw-ink)]">
+            Related courses.
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+            {relatedCourses.map((rc) => (
+              <CourseCard key={rc.id} course={rc} headingAs="h3" />
+            ))}
+          </div>
+        </section>
+      )}
+
+      <MobileEnrolmentBar
+        targetId="course-enrolment-panel"
+        pricePaise={course.sellingPricePaise}
+        originalPricePaise={course.originalPricePaise}
+        status={course.status}
+        canEnroll={canEnroll}
+        isEnrolled={isEnrolled}
+        actionHref={enrolmentActionHref}
+        actionLabel={enrolmentActionLabel}
+      />
     </div>
   );
 }

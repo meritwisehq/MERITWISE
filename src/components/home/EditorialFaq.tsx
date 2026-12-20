@@ -7,24 +7,24 @@ import { Plus, Minus } from "lucide-react";
 
 const FAQ_ITEMS = [
   {
-    q: "What is included when I enroll in a MERITWISE course?",
-    a: "One all-inclusive payment unlocks complete access to the course: every module, video lesson, audio briefing, PDF note, presentation deck, resource, progress tracking, final assessment, reassessment under course policy, and your verified Certificate of Completion upon passing.",
+    q: "What is included in my course fee?",
+    a: "One all-inclusive payment unlocks complete access to the course: every module, video lesson, audio briefing, PDF note, presentation deck, resource, personal notes, progress tracking, final assessment, reassessment under course policy, and your verified Certificate of Completion upon passing.",
   },
   {
-    q: "Are there any extra certification or assessment fees later?",
-    a: "No. There is no separate assessment charge or hidden certification fee. Once you complete the mandatory lessons, you sit the final assessment and earn your certificate upon passing at no additional cost.",
+    q: "How long can I access my course?",
+    a: "Your access period is displayed clearly on each course page before enrolment. All purchased materials remain available for the published access duration of the course version you enrolled in.",
   },
   {
-    q: "What happens if I do not pass the assessment on my first attempt?",
-    a: "Reassessment is included with your enrollment after the published cooldown period (30 minutes by default). You never need to repurchase the course to retake the assessment.",
+    q: "Can I learn at my own pace?",
+    a: "Yes. All MERITWISE courses are self-paced so you can watch lessons, read notes, listen to audio briefings, and resume from where you left off on your own schedule.",
   },
   {
-    q: "Can I preview or access lessons before purchasing?",
-    a: "Public visitors can explore full course descriptions, learning outcomes, skills, prerequisites, pricing, and the curriculum outline. Actual video lessons, audio recordings, PDF notes, slides, and resources unlock exclusively after enrollment.",
+    q: "How do I earn my certificate?",
+    a: "Complete the required lessons and pass the included final assessment according to the course's published passing criteria. Your personalised Certificate of Completion unlocks automatically upon passing at no extra fee.",
   },
   {
-    q: "How do employers and institutions verify issued certificates?",
-    a: "Every issued certificate includes a unique credential ID and scannable QR code linked to its public verification page, where validity can be confirmed anytime without exposing private account or score details.",
+    q: "How can someone verify my certificate?",
+    a: "Every issued certificate includes a unique credential ID and scannable QR code linked to its public verification page at meritwise.in/verify, where current validity can be confirmed anytime without exposing private account or score details.",
   },
 ];
 

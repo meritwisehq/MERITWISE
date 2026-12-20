@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
 import type { CourseDTO, CategoryDTO } from "@/lib/data/catalogue-source";
+import { CourseArtwork } from "@/components/courses/CourseArtwork";
 import { cn } from "@/lib/utils";
 
 interface SubjectExplorerProps {
@@ -41,8 +42,8 @@ export function SubjectExplorer({ categories, courses }: SubjectExplorerProps) {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 sm:mb-12">
         <h2
           id="subjects-heading"
-          className="font-medium tracking-[-0.04em] leading-[1.03] text-[var(--mw-ink)] max-w-[620px]"
-          style={{ fontSize: "clamp(36px, 5vw, 68px)" }}
+          className="font-editorial font-normal tracking-[-0.025em] leading-[1.04] text-[var(--mw-ink)] max-w-[620px]"
+          style={{ fontSize: "clamp(36px, 4.4vw, 62px)" }}
         >
           Browse by discipline.
         </h2>
@@ -107,16 +108,21 @@ export function SubjectExplorer({ categories, courses }: SubjectExplorerProps) {
           <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[18px] bg-[var(--mw-bg-alt)] border border-[var(--mw-border)] flex items-center justify-center">
             <AnimatePresence mode="wait">
               {activeItem?.cover ? (
-                <motion.img
+                <motion.div
                   key={activeItem.category.slug}
-                  src={activeItem.cover}
-                  alt={activeItem.category.name}
-                  initial={{ opacity: 0, scale: 1.035 }}
+                  initial={{ opacity: 0, scale: 1.02 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.99 }}
-                  transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-                  className="absolute inset-0 w-full h-full object-cover"
-                />
+                  transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute inset-0 w-full h-full"
+                >
+                  <CourseArtwork
+                    src={activeItem.cover}
+                    alt={activeItem.category.name}
+                    categoryName={activeItem.category.name}
+                    className="h-full"
+                  />
+                </motion.div>
               ) : activeItem ? (
                 <motion.div
                   key={activeItem.category.slug}

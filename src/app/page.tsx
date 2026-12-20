@@ -1,11 +1,14 @@
 import React from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { MeritHero } from "@/components/home/MeritHero";
 import { SubjectExplorer } from "@/components/home/SubjectExplorer";
 import { LearningPreview } from "@/components/home/LearningPreview";
 import { EditorialFaq } from "@/components/home/EditorialFaq";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
+import { CourseCard } from "@/components/courses/CourseCard";
+import { CourseArtwork } from "@/components/courses/CourseArtwork";
+import { BrandMark } from "@/components/glass/BrandMark";
 import { getCategories, getPublishedCourses, getSchools } from "@/lib/data/catalogue-source";
 import { formatDuration, formatINR } from "@/lib/format";
 
@@ -15,22 +18,22 @@ const HOW_IT_WORKS_STEPS = [
   {
     num: "01",
     title: "Choose your course.",
-    body: "Browse structured disciplines built around practical foundations across our academic schools.",
+    body: "Explore the curriculum, learning outcomes and assessment requirements before enrolling.",
   },
   {
     num: "02",
-    title: "Learn at your own pace.",
-    body: "Study across video lectures, PDF textbooks, learning resources, and module quizzes on your own schedule.",
+    title: "Learn at your pace.",
+    body: "Access your lessons, study materials and personal learning workspace after payment.",
   },
   {
     num: "03",
     title: "Complete your assessment.",
-    body: "Validate your understanding through module quizzes and the formal final assessment when ready.",
+    body: "Finish the required lessons and demonstrate your understanding through the included assessment.",
   },
   {
     num: "04",
     title: "Earn your certificate.",
-    body: "Upon passing, receive a personalized digital credential with a unique ID and permanent public verification link.",
+    body: "Pass the assessment to unlock your personalised, verifiable certificate of completion.",
   },
 ];
 
@@ -41,6 +44,7 @@ export default async function HomePage() {
     getSchools(),
   ]);
 
+  const featuredCourses = courses.slice(0, 6);
   const activeCategorySlugs = new Set(courses.map((c) => c.categorySlug));
   const activeSchoolIds = new Set(courses.map((c) => c.schoolId).filter(Boolean));
   const visibleCategories = categories.filter((cat) => activeCategorySlugs.has(cat.slug));
@@ -48,44 +52,54 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* 1 & 2 — Editorial Hero with Crystal-Glass Book */}
+      {/* 01 — Existing hero — UNTOUCHED */}
       <MeritHero />
 
-      {/* 3 — Dynamic Course Discovery (strictly from Supabase — zero hardcoded courses) */}
+      {/* 02 — Explore courses (strictly database-driven with adaptive count layouts) */}
       <section
-        className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 py-14 sm:py-20 lg:py-24 border-t border-[var(--mw-border)]"
+        className="mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-12 py-16 sm:py-24 lg:py-28 border-t border-[var(--mw-border)]"
         aria-labelledby="discover-heading"
       >
         <ScrollReveal>
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 sm:mb-12">
-          <h2
-            id="discover-heading"
-            className="font-medium tracking-[-0.04em] leading-[1.03] text-[var(--mw-ink)] max-w-[660px]"
-            style={{ fontSize: "clamp(36px, 5vw, 68px)" }}
-          >
-            What would you like to learn?
-          </h2>
-          <Link
-            href="/courses"
-            className="inline-flex items-center min-h-[44px] text-[15px] font-medium text-[var(--mw-ink)] shrink-0"
-          >
-            <span className="mw-link-underline">Explore full catalogue</span>
-          </Link>
-        </div>
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 sm:mb-14">
+            <div className="space-y-3 max-w-[640px]">
+              <h2
+                id="discover-heading"
+                className="font-editorial font-normal tracking-[-0.025em] leading-[1.04] text-[var(--mw-ink)]"
+                style={{ fontSize: "clamp(36px, 4.4vw, 62px)" }}
+              >
+                What would you like to learn?
+              </h2>
+              <p className="text-[16px] sm:text-[17px] leading-[1.6] text-[var(--mw-ink-muted)] max-w-[500px]">
+                Discover self-paced courses designed around practical skills and measurable
+                outcomes.
+              </p>
+            </div>
+            <Link
+              href="/courses"
+              className="group inline-flex items-center gap-1.5 min-h-[44px] text-[15px] font-medium text-[var(--mw-ink)] shrink-0"
+            >
+              <span className="mw-link-underline">Explore all courses</span>
+              <ArrowRight
+                className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
+                strokeWidth={1.75}
+              />
+            </Link>
+          </div>
         </ScrollReveal>
 
-        {courses.length === 0 ? (
+        {featuredCourses.length === 0 ? (
           <div className="border-y border-[var(--mw-border)] py-14 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-5 space-y-4">
               <p className="text-[13.5px] font-medium text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)]">
                 Academic catalogue
               </p>
-              <h3 className="text-[26px] sm:text-[32px] font-medium tracking-[-0.03em] leading-[1.1] text-[var(--mw-ink)]">
+              <h3 className="font-editorial text-[30px] sm:text-[36px] leading-[1.1] text-[var(--mw-ink)]">
                 Courses are in preparation.
               </h3>
               <p className="text-[15.5px] leading-[1.65] text-[var(--mw-ink-muted)] max-w-[420px]">
-                Courses across our academic schools will appear here once curriculum materials are
-                finalized and open for enrolment.
+                Published courses will appear here once curriculum materials are finalised and open
+                for enrolment.
               </p>
             </div>
 
@@ -100,117 +114,134 @@ export default async function HomePage() {
                       <p className="text-[18px] sm:text-[20px] font-medium tracking-[-0.025em] text-[var(--mw-ink)]">
                         {school.name}
                       </p>
-                      <p className="text-[14px] text-[var(--mw-ink-muted)]">
-                        {school.description}
-                      </p>
+                      <p className="text-[14px] text-[var(--mw-ink-muted)]">{school.description}</p>
                     </div>
                   </div>
                 ))}
               </div>
             )}
           </div>
-        ) : (
-          <div className="flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 overflow-x-auto md:overflow-visible snap-x snap-mandatory pb-4 md:pb-0 -mx-5 px-5 md:mx-0 md:px-0">
-            {courses.map((course) => (
-              <article
-                key={course.id}
-                className="group min-w-[84vw] sm:min-w-[62vw] md:min-w-0 snap-start flex flex-col"
-              >
-                <Link
-                  href={`/course/${course.slug}`}
-                  className="relative aspect-[16/9] w-full overflow-hidden rounded-[14px] bg-[var(--mw-bg-alt)] block border border-[var(--mw-border)]"
-                >
-                  {course.coverImage ? (
-                    <img
-                      src={course.coverImage}
-                      alt={course.title}
-                      className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.035]"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex flex-col justify-between p-6">
-                      <span className="font-mono text-[11.5px] text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)]">
-                        {course.courseCode ?? ""}
-                      </span>
-                      <span className="text-[14px] font-medium text-[var(--mw-ink-muted)]">
-                        {course.categoryName}
-                      </span>
-                    </div>
-                  )}
-                </Link>
-
-                <div className="pt-5 flex-1 flex flex-col">
-                  <div className="flex items-center justify-between text-[13px] text-[var(--mw-ink-subtle)] mb-2 gap-2">
-                    <span className="truncate">{course.categoryName}</span>
-                    <span className="tabular shrink-0">
-                      {course.difficultyLabel}
-                      {course.totalDurationSeconds > 0
-                        ? ` · ${formatDuration(course.totalDurationSeconds)}`
-                        : ""}
-                    </span>
-                  </div>
-
-                  <h3 className="text-[22px] sm:text-[24px] font-medium tracking-[-0.025em] leading-[1.2] text-[var(--mw-ink)]">
-                    <Link
-                      href={`/course/${course.slug}`}
-                      className="inline-flex items-start gap-1.5 group-hover:opacity-80 transition-opacity"
-                    >
-                      <span>{course.title}</span>
-                      <ArrowUpRight className="w-4 h-4 mt-1 shrink-0 opacity-0 -translate-x-1 transition-all duration-200 group-hover:opacity-70 group-hover:translate-x-0" />
-                    </Link>
-                  </h3>
-
-                  <p className="mt-2 text-[14.5px] sm:text-[15px] leading-[1.58] text-[var(--mw-ink-muted)] flex-1 line-clamp-3">
-                    {course.shortDescription ?? course.subtitle}
-                  </p>
-
-                  <div className="mt-5 pt-4 border-t border-[var(--mw-border)] flex items-center justify-between text-[13.5px]">
-                    <span className="font-medium text-[var(--mw-ink)]">
-                      {course.status === "coming_soon"
-                        ? "Coming Soon"
-                        : course.sellingPricePaise !== null
-                          ? formatINR(course.sellingPricePaise)
-                          : "Pricing TBA"}
-                    </span>
-                    <span className="text-[var(--mw-ink-subtle)] tabular">
-                      {course.stats.modulesCount > 0
-                        ? `${course.stats.modulesCount} ${course.stats.modulesCount === 1 ? "module" : "modules"}`
-                        : "Self-paced"}
-                    </span>
-                  </div>
+        ) : featuredCourses.length === 1 ? (
+          <article className="group grid grid-cols-1 lg:grid-cols-12 rounded-[26px] border border-[var(--mw-border)] bg-[var(--mw-surface)] overflow-hidden">
+            <Link
+              href={`/course/${featuredCourses[0]!.slug}`}
+              className="lg:col-span-7 block overflow-hidden"
+              aria-label={`View course: ${featuredCourses[0]!.title}`}
+            >
+              <CourseArtwork
+                src={featuredCourses[0]!.coverImage}
+                alt={featuredCourses[0]!.title}
+                categoryName={featuredCourses[0]!.categoryName}
+                courseCode={featuredCourses[0]!.courseCode}
+                className="h-full"
+                imageClassName="group-hover:scale-[1.03]"
+              />
+            </Link>
+            <div className="lg:col-span-5 p-7 sm:p-10 lg:p-12 flex flex-col justify-between gap-8">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between gap-3 text-[13px]">
+                  <span className="font-medium text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)]">
+                    {featuredCourses[0]!.categoryName}
+                  </span>
+                  <span className="text-[var(--mw-ink-subtle)] tabular">
+                    {featuredCourses[0]!.difficultyLabel}
+                  </span>
                 </div>
-              </article>
+                <h3 className="text-[26px] sm:text-[32px] font-medium tracking-[-0.03em] leading-[1.15] text-[var(--mw-ink)]">
+                  {featuredCourses[0]!.title}
+                </h3>
+                <p className="text-[15.5px] leading-[1.65] text-[var(--mw-ink-muted)] line-clamp-4">
+                  {featuredCourses[0]!.shortDescription ?? featuredCourses[0]!.subtitle}
+                </p>
+                <div className="flex flex-wrap gap-x-5 gap-y-1 text-[13.5px] text-[var(--mw-ink-subtle)] tabular">
+                  {featuredCourses[0]!.stats.modulesCount > 0 && (
+                    <span>
+                      {featuredCourses[0]!.stats.modulesCount}{" "}
+                      {featuredCourses[0]!.stats.modulesCount === 1 ? "module" : "modules"}
+                    </span>
+                  )}
+                  {featuredCourses[0]!.totalDurationSeconds > 0 && (
+                    <span>{formatDuration(featuredCourses[0]!.totalDurationSeconds)}</span>
+                  )}
+                  <span>{featuredCourses[0]!.language}</span>
+                </div>
+              </div>
+              <div className="pt-6 border-t border-[var(--mw-border)] flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <p className="text-[12px] text-[var(--mw-ink-subtle)]">Course fee</p>
+                  <p className="text-[22px] font-semibold tabular text-[var(--mw-ink)]">
+                    {featuredCourses[0]!.status === "coming_soon"
+                      ? "Coming soon"
+                      : featuredCourses[0]!.sellingPricePaise !== null &&
+                          featuredCourses[0]!.sellingPricePaise > 0
+                        ? formatINR(featuredCourses[0]!.sellingPricePaise)
+                        : "Pricing TBA"}
+                  </p>
+                </div>
+                <Link
+                  href={`/course/${featuredCourses[0]!.slug}`}
+                  className="h-[50px] px-7 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[15px] font-medium inline-flex items-center gap-2 hover:opacity-90 transition-opacity"
+                >
+                  <span>View course</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+            </div>
+          </article>
+        ) : featuredCourses.length === 2 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {featuredCourses.map((course) => (
+              <CourseCard key={course.id} course={course} headingAs="h3" />
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 sm:gap-8">
+            {featuredCourses.map((course) => (
+              <CourseCard key={course.id} course={course} headingAs="h3" />
             ))}
           </div>
         )}
       </section>
 
-      {/* 4 — Dynamic Subject Exploration (only categories with available courses) */}
-      {visibleCategories.length > 0 && (
+      {/* 03 — Browse by discipline (hidden when fewer than 2 eligible disciplines exist) */}
+      {visibleCategories.length >= 2 && (
         <SubjectExplorer categories={visibleCategories} courses={courses} />
       )}
 
-      {/* 5 — Interactive Learning Workspace Preview */}
+      {/* 04 — The MERITWISE learning experience */}
       <LearningPreview />
 
-      {/* 6 — How It Works */}
+      {/* 05 — How it works */}
       <section
         id="how-it-works"
-        className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 py-14 sm:py-20 lg:py-24 border-t border-[var(--mw-border)] scroll-mt-24"
+        className="mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-12 py-16 sm:py-24 lg:py-28 border-t border-[var(--mw-border)] scroll-mt-24"
         aria-labelledby="how-heading"
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
           <div className="lg:col-span-4 lg:sticky lg:top-28 self-start space-y-5">
             <h2
               id="how-heading"
-              className="font-medium tracking-[-0.04em] leading-[1.03] text-[var(--mw-ink)]"
-              style={{ fontSize: "clamp(36px, 4.6vw, 62px)" }}
+              className="font-editorial font-normal tracking-[-0.025em] leading-[1.05] text-[var(--mw-ink)]"
+              style={{ fontSize: "clamp(36px, 4.2vw, 56px)" }}
             >
-              How it works.
+              From enrolment to <em className="italic">achievement</em>.
             </h2>
-            <p className="text-[15.5px] leading-[1.6] text-[var(--mw-ink-muted)] max-w-[330px]">
-              Structured self-paced learning across academic schools with formal assessment and
-              online credential verification.
+            <p className="text-[15.5px] leading-[1.65] text-[var(--mw-ink-muted)] max-w-[340px]">
+              One enrolment unlocks your structured learning workspace, included assessment, and
+              verifiable certificate upon passing.
             </p>
+            <div className="pt-1">
+              <Link
+                href="/how-it-works"
+                className="group inline-flex items-center gap-1.5 text-[14.5px] font-medium text-[var(--mw-ink)] min-h-[44px]"
+              >
+                <span className="mw-link-underline">See how it works</span>
+                <ArrowRight
+                  className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
+                  strokeWidth={1.75}
+                />
+              </Link>
+            </div>
           </div>
 
           <ol className="lg:col-span-8 divide-y divide-[var(--mw-border)] border-y border-[var(--mw-border)]">
@@ -224,8 +255,8 @@ export default async function HomePage() {
                 </span>
                 <div className="sm:col-span-10 space-y-2.5">
                   <h3
-                    className="font-medium tracking-[-0.03em] leading-[1.12] text-[var(--mw-ink)]"
-                    style={{ fontSize: "clamp(24px, 2.8vw, 36px)" }}
+                    className="font-medium tracking-[-0.025em] leading-[1.15] text-[var(--mw-ink)]"
+                    style={{ fontSize: "clamp(22px, 2.4vw, 32px)" }}
                   >
                     {step.title}
                   </h3>
@@ -239,73 +270,115 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 7 — Contrasting Obsidian Certification Band (zero sample certificate graphic) */}
+      {/* 06 — Dark editorial Certification statement (NO sample certificate) */}
       <section
-        className="w-full bg-[#080809] text-[#F7F6F2] py-16 sm:py-22 lg:py-26"
+        className="w-full bg-[#111210] text-[#F8F7F4] py-20 sm:py-28 lg:py-32"
         aria-labelledby="certification-showcase-heading"
       >
-        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-end">
+        <div className="mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
           <div className="lg:col-span-7 space-y-7">
-            <p className="text-[13.5px] font-medium text-[#BD9953]">Verifiable certification</p>
+            <p className="text-[13.5px] font-medium text-[#D2AF68]">
+              Certification &amp; verification
+            </p>
             <h2
               id="certification-showcase-heading"
-              className="font-medium tracking-[-0.045em] leading-[1.01] text-[#F7F7F5]"
-              style={{ fontSize: "clamp(38px, 5.6vw, 76px)" }}
+              className="font-editorial font-normal tracking-[-0.025em] leading-[1.03] text-[#F8F7F4]"
+              style={{ fontSize: "clamp(40px, 5vw, 72px)" }}
             >
-              An achievement worth sharing.
+              Your achievement, <em className="italic">verified</em>.
             </h2>
-            <p className="text-[17px] sm:text-[19px] leading-[1.6] text-[#B5B5B5] max-w-[540px]">
-              Earn a personalized certificate with a unique credential ID and online verification.
-              Every issued credential can be independently confirmed by employers and institutions.
+            <p className="text-[17px] sm:text-[18.5px] leading-[1.65] text-[#B8B8B4] max-w-[540px]">
+              Complete your course and pass the final assessment to earn a personalised certificate
+              of completion that can be verified online.
             </p>
-            <div className="pt-2 flex flex-wrap items-center gap-6">
+
+            <ul className="flex flex-wrap gap-x-8 gap-y-3 pt-1 text-[14.5px] text-[#EACF98]">
+              <li className="inline-flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#D2AF68]" aria-hidden="true" />
+                Unique credential ID
+              </li>
+              <li className="inline-flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#D2AF68]" aria-hidden="true" />
+                QR-enabled verification
+              </li>
+              <li className="inline-flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#D2AF68]" aria-hidden="true" />
+                Downloadable digital certificate
+              </li>
+            </ul>
+
+            <div className="pt-3 flex flex-wrap items-center gap-6">
               <Link
-                href="/verify"
-                className="group inline-flex items-center justify-center gap-2.5 h-[52px] px-7 rounded-full bg-[#F7F7F5] text-[#090909] text-[15px] font-medium hover:opacity-92 transition-all active:scale-[0.985]"
+                href="/certification"
+                className="group inline-flex items-center justify-center gap-2.5 h-[52px] px-7 rounded-full bg-[#F8F7F4] text-[#111210] text-[15px] font-medium hover:opacity-92 transition-all active:scale-[0.985]"
               >
-                <span>Verify a certificate</span>
+                <span>Explore certification</span>
                 <ArrowRight
                   className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
                   strokeWidth={1.8}
                 />
               </Link>
               <Link
-                href="/certification"
-                className="inline-flex items-center min-h-[44px] text-[15px] font-medium text-[#F7F7F5]"
+                href="/verify"
+                className="inline-flex items-center min-h-[44px] text-[15px] font-medium text-[#F8F7F4]"
               >
-                <span className="mw-link-underline">About certification</span>
+                <span className="mw-link-underline">Verify a certificate</span>
               </Link>
             </div>
           </div>
 
-          <div className="lg:col-span-5 lg:border-l lg:border-[#292929] lg:pl-12 space-y-8">
-            <div className="space-y-2 pb-6 border-b border-[#292929]">
-              <h3 className="text-[16px] font-medium text-[#F7F7F5]">Earned by assessment</h3>
-              <p className="text-[14.5px] leading-[1.6] text-[#B5B5B5]">
-                Complete required course stages and satisfy the course assessment criteria to
-                qualify for certification.
-              </p>
-            </div>
-            <div className="space-y-2 pb-6 border-b border-[#292929]">
-              <h3 className="text-[16px] font-medium text-[#F7F7F5]">Permanent verification</h3>
-              <p className="text-[14.5px] leading-[1.6] text-[#B5B5B5]">
-                Issued certificates carry a unique identifier and scannable QR link that confirm
-                current validity online.
-              </p>
-            </div>
-            <div className="space-y-2">
-              <h3 className="text-[16px] font-medium text-[#F7F7F5]">Transparent terms</h3>
-              <p className="text-[14.5px] leading-[1.6] text-[#B5B5B5]">
-                All course fees, syllabus outlines, and certification criteria are clearly
-                displayed in INR before enrolment.
-              </p>
+          {/* Restrained metallic gold monogram emblem — zero sample certificate */}
+          <div className="lg:col-span-5 flex items-center justify-center lg:justify-end">
+            <div
+              className="relative w-full max-w-[360px] aspect-square rounded-[32px] border border-white/10 flex flex-col items-center justify-center gap-6 p-10"
+              style={{
+                background:
+                  "radial-gradient(circle at 50% 38%, rgba(210, 175, 104, 0.16) 0%, rgba(17, 18, 16, 0.92) 68%)",
+                boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.08)",
+              }}
+            >
+              <BrandMark size="lg" variant="gold" showWordmark={false} />
+              <div className="text-center space-y-1.5">
+                <p className="text-[13px] font-semibold tracking-[0.26em] text-[#F8F7F4]">
+                  MERITWISE
+                </p>
+                <p className="text-[10.5px] uppercase tracking-[0.18em] text-[#B8B8B4]">
+                  Axiomis Technologies
+                </p>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 8 — Typographic FAQ Accordion */}
+      {/* 07 — Frequently asked questions */}
       <EditorialFaq />
+
+      {/* 08 — Closing CTA */}
+      <section className="mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-12 py-24 sm:py-32 lg:py-36 border-t border-[var(--mw-border)] text-center">
+        <ScrollReveal>
+          <div className="max-w-[680px] mx-auto space-y-8">
+            <h2
+              className="font-editorial font-normal tracking-[-0.025em] leading-[1.04] text-[var(--mw-ink)]"
+              style={{ fontSize: "clamp(42px, 5.2vw, 76px)" }}
+            >
+              What will you learn next<span className="text-[var(--mw-gold)]">.</span>
+            </h2>
+            <div>
+              <Link
+                href="/courses"
+                className="group inline-flex items-center justify-center gap-2.5 h-[54px] px-8 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[15.5px] font-medium hover:opacity-92 transition-all active:scale-[0.985]"
+              >
+                <span>Explore courses</span>
+                <ArrowRight
+                  className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
+                  strokeWidth={1.8}
+                />
+              </Link>
+            </div>
+          </div>
+        </ScrollReveal>
+      </section>
     </>
   );
 }

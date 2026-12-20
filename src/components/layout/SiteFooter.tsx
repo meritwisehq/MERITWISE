@@ -23,7 +23,7 @@ const FOOTER_GROUPS = [
     title: "Company",
     links: [
       { label: "About us", href: "/about" },
-      { label: "AXIOMIS TECHNOLOGIES", href: "https://axiomis.in", external: true },
+      { label: "AXIOMIS TECHNOLOGIES", href: "https://www.axiomis.in", external: true },
       { label: "Contact us", href: "/help#contact" },
       { label: "Legal Centre", href: "/terms#legal-information" },
     ],

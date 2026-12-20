@@ -62,16 +62,16 @@ export function LearningPreview() {
         <div className="lg:col-span-7">
           <h2
             id="learning-experience-heading"
-            className="font-medium tracking-[-0.04em] leading-[1.03] text-[var(--mw-ink)]"
-            style={{ fontSize: "clamp(36px, 5vw, 68px)" }}
+            className="font-editorial font-normal tracking-[-0.025em] leading-[1.04] text-[var(--mw-ink)]"
+            style={{ fontSize: "clamp(36px, 4.4vw, 62px)" }}
           >
-            Designed for quiet focus.
+            Learning, in your <em className="italic">rhythm</em>.
           </h2>
         </div>
         <div className="lg:col-span-5">
           <p className="text-[16px] sm:text-[17px] leading-[1.6] text-[var(--mw-ink-muted)] max-w-[460px]">
-            Switch effortlessly between video lessons, audio briefings, readable PDF notes, slides,
-            and your personal notebook without losing progress.
+            Watch, listen, read and take notes in one connected learning workspace. Pick up exactly
+            where you left off.
           </p>
         </div>
       </div>

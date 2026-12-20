@@ -1,62 +1,78 @@
 import Image from "next/image";
 import Link from "next/link";
-import { MeritHeroTilt } from "./MeritHeroTilt";
+import { ArrowRight } from "lucide-react";
+import { Playfair_Display } from "next/font/google";
 import "./merit-hero.css";
+
+const heroSerif = Playfair_Display({
+  subsets: ["latin"],
+  weight: ["400"],
+  style: ["normal", "italic"],
+  variable: "--font-hero-serif",
+  display: "swap",
+});
 
 export function MeritHero() {
   return (
-    <section className="mwHeroSection" aria-labelledby="mw-hero-title">
+    <section
+      className={`mwHeroSection ${heroSerif.variable}`}
+      aria-labelledby="mw-hero-title"
+    >
+      {/* Seamless full-bleed photographic layer — exact approved learner photograph */}
+      <div className="mwHeroPhotoLayer" aria-hidden="true">
+        <Image
+          src="/images/hero/meritwise-learner-v2.webp"
+          alt=""
+          width={1344}
+          height={756}
+          priority
+          sizes="(min-width: 768px) 100vw, 1px"
+          className="mwHeroPhoto mwHeroPhotoLight mwHeroPhotoDesktop"
+        />
+        <Image
+          src="/images/hero/meritwise-learner-v2-mobile.webp"
+          alt=""
+          width={804}
+          height={756}
+          priority
+          sizes="(max-width: 767px) 100vw, 1px"
+          className="mwHeroPhoto mwHeroPhotoLight mwHeroPhotoMobile"
+        />
+        <Image
+          src="/images/hero/meritwise-learner-dark.webp"
+          alt=""
+          width={1344}
+          height={756}
+          loading="eager"
+          decoding="async"
+          sizes="100vw"
+          className="mwHeroPhoto mwHeroPhotoDark"
+        />
+      </div>
+
+      {/* Editorial headline, concise description & single primary CTA */}
       <div className="mwHeroInner">
         <div className="mwHeroCopy">
-          <div className="mwHeroEyebrow">Self-paced courses</div>
           <h1 id="mw-hero-title" className="mwHeroTitle">
-            <span className="mwHeroTitleLine">Learn smarter.</span>
+            <span className="mwHeroTitleLine">Online courses.</span>
             <span className="mwHeroTitleLine">
-              Achieve <em className="mwHeroItalic">more</em>
+              At <em className="mwHeroItalic">your pace</em>
               <span className="mwHeroDot">.</span>
             </span>
           </h1>
+
           <p className="mwHeroDesc">
-            Build practical skills with video lessons and guided notes. Pass the final assessment to
-            earn a verifiable certificate.
+            Learn with video lessons and notes. Pass the final assessment to earn a verifiable
+            certificate.
           </p>
+
           <div className="mwHeroActions">
             <Link href="/courses" className="mwHeroPrimaryCta">
               <span>Explore courses</span>
-              <span aria-hidden="true" className="mwHeroArrow">
-                →
-              </span>
-            </Link>
-            <Link href="/how-it-works" className="mwHeroSecondaryCta">
-              How it works
+              <ArrowRight className="mwHeroArrow" strokeWidth={1.65} aria-hidden="true" />
             </Link>
           </div>
-          <p className="mwHeroMicro">
-            One payment covers the course, assessment and certificate.
-          </p>
         </div>
-
-        <MeritHeroTilt>
-          <Image
-            className="mwHeroArt mwHeroArtLight"
-            src="/meritwise-book.png"
-            alt=""
-            width={1254}
-            height={1254}
-            sizes="(max-width: 767px) 90vw, (min-width: 1540px) 720px, 48vw"
-            priority
-          />
-          <Image
-            className="mwHeroArt mwHeroArtDark"
-            src="/meritwise-book-dark.png"
-            alt=""
-            width={1254}
-            height={1254}
-            sizes="(max-width: 767px) 90vw, (min-width: 1540px) 720px, 48vw"
-            loading="eager"
-            decoding="async"
-          />
-        </MeritHeroTilt>
       </div>
     </section>
   );

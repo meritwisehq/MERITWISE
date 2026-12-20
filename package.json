@@ -2,7 +2,7 @@
   "name": "meritwise",
   "version": "1.0.0",
   "private": true,
-  "description": "MERITWISE — Free self-paced learning and optional verified certification platform for learners in India.",
+  "description": "MERITWISE — A Product of AXIOMIS TECHNOLOGIES. Digital learning and professional certification platform.",
   "engines": {
     "node": ">=20.11.0 <25.0.0"
   },

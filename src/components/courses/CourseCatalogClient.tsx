@@ -1,13 +1,15 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Bookmark, Search, SlidersHorizontal, X, ArrowUpRight } from "lucide-react";
+import { ArrowRight, Search, SlidersHorizontal, X } from "lucide-react";
 import type { CategoryDTO, CourseDTO, SchoolDTO } from "@/lib/data/catalogue-source";
 import { AdaptiveSheet } from "@/components/glass/AdaptiveSheet";
+import { CourseArtwork } from "@/components/courses/CourseArtwork";
+import { CourseCard } from "@/components/courses/CourseCard";
+import { RECENTLY_VIEWED_STORAGE_KEY } from "@/components/courses/RecentlyViewedTracker";
 import { formatDuration, formatINR } from "@/lib/format";
-import { cn } from "@/lib/utils";
 
 interface CourseCatalogClientProps {
   courses: readonly CourseDTO[];
@@ -32,6 +34,30 @@ export function CourseCatalogClient({
   const [sort, setSort] = useState(params.get("sort") ?? "featured");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [savedIds, setSavedIds] = useState<string[]>([]);
+  const [recentSlugs, setRecentSlugs] = useState<string[]>([]);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(RECENTLY_VIEWED_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as unknown;
+        if (Array.isArray(parsed)) {
+          setRecentSlugs(parsed.filter((item): item is string => typeof item === "string"));
+        }
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+  }, []);
+
+  const clearRecent = () => {
+    setRecentSlugs([]);
+    try {
+      window.localStorage.removeItem(RECENTLY_VIEWED_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+  };
 
   const updateUrl = (next: {
     q?: string;
@@ -59,7 +85,12 @@ export function CourseCatalogClient({
   };
 
   const languages = useMemo(
-    () => Array.from(new Set(courses.map((c) => c.language))),
+    () => Array.from(new Set(courses.map((c) => c.language).filter(Boolean))),
+    [courses]
+  );
+
+  const levels = useMemo(
+    () => Array.from(new Set(courses.map((c) => c.level).filter(Boolean))),
     [courses]
   );
 
@@ -71,7 +102,7 @@ export function CourseCatalogClient({
       if (level !== "all" && c.level !== level) return false;
       if (language !== "all" && c.language !== language) return false;
       if (q) {
-        const hay = `${c.courseCode ?? ""} ${c.title} ${c.shortDescription ?? ""} ${c.subtitle} ${c.schoolName ?? ""} ${c.categoryName} ${c.skills.join(" ")}`.toLowerCase();
+        const hay = `${c.courseCode ?? ""} ${c.title} ${c.shortDescription ?? ""} ${c.subtitle} ${c.schoolName ?? ""} ${c.categoryName} ${c.skills.join(" ")} ${c.toolsTechnologies.join(" ")}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -79,7 +110,9 @@ export function CourseCatalogClient({
 
     if (sort === "fee-asc") {
       list = [...list].sort(
-        (a, b) => (a.sellingPricePaise ?? Number.MAX_SAFE_INTEGER) - (b.sellingPricePaise ?? Number.MAX_SAFE_INTEGER)
+        (a, b) =>
+          (a.sellingPricePaise ?? Number.MAX_SAFE_INTEGER) -
+          (b.sellingPricePaise ?? Number.MAX_SAFE_INTEGER)
       );
     } else if (sort === "duration-asc") {
       list = [...list].sort((a, b) => a.totalDurationSeconds - b.totalDurationSeconds);
@@ -89,13 +122,77 @@ export function CourseCatalogClient({
     return list;
   }, [courses, query, school, category, level, language, sort]);
 
-  const activeFilterCount =
-    (school !== "all" ? 1 : 0) +
-    (category !== "all" ? 1 : 0) +
-    (level !== "all" ? 1 : 0) +
-    (language !== "all" ? 1 : 0) +
-    (sort !== "featured" ? 1 : 0);
+  const recentlyViewedCourses = useMemo(() => {
+    if (recentSlugs.length === 0) return [];
+    const bySlug = new Map(courses.map((c) => [c.slug, c]));
+    return recentSlugs
+      .map((slug) => bySlug.get(slug))
+      .filter((c): c is CourseDTO => Boolean(c))
+      .slice(0, 3);
+  }, [courses, recentSlugs]);
+
+  const activeFilterChips = useMemo(() => {
+    const chips: Array<{ label: string; clear: () => void }> = [];
+    if (school !== "all") {
+      const name = schools.find((s) => s.id === school)?.displayCategory ?? "School";
+      chips.push({
+        label: name,
+        clear: () => {
+          setSchool("all");
+          updateUrl({ school: "all" });
+        },
+      });
+    }
+    if (category !== "all") {
+      const name = categories.find((c) => c.slug === category)?.name ?? category;
+      chips.push({
+        label: name,
+        clear: () => {
+          setCategory("all");
+          updateUrl({ category: "all" });
+        },
+      });
+    }
+    if (level !== "all") {
+      chips.push({
+        label: level.replace(/_/g, " "),
+        clear: () => {
+          setLevel("all");
+          updateUrl({ level: "all" });
+        },
+      });
+    }
+    if (language !== "all") {
+      chips.push({
+        label: language,
+        clear: () => {
+          setLanguage("all");
+          updateUrl({ language: "all" });
+        },
+      });
+    }
+    if (sort !== "featured") {
+      const label =
+        sort === "fee-asc"
+          ? "Price: Low to high"
+          : sort === "duration-asc"
+            ? "Shortest first"
+            : "Title A–Z";
+      chips.push({
+        label,
+        clear: () => {
+          setSort("featured");
+          updateUrl({ sort: "featured" });
+        },
+      });
+    }
+    return chips;
+  }, [school, category, level, language, sort, schools, categories]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const activeFilterCount = activeFilterChips.length;
   const hasFilters = query.trim() !== "" || activeFilterCount > 0;
+  const showFilterButton =
+    courses.length > 1 || schools.length > 1 || categories.length > 1 || levels.length > 1 || languages.length > 1;
 
   const clearFilters = () => {
     setQuery("");
@@ -112,8 +209,8 @@ export function CourseCatalogClient({
   };
 
   const filterControls = (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-      {schools.length > 0 && (
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {schools.length > 1 && (
         <label className="space-y-1.5 block">
           <span className="text-[12.5px] font-medium text-[var(--mw-ink-subtle)]">School</span>
           <select
@@ -122,7 +219,7 @@ export function CourseCatalogClient({
               setSchool(e.target.value);
               updateUrl({ school: e.target.value });
             }}
-            className="w-full h-[44px] px-3 rounded-[10px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[14px] text-[var(--mw-ink)]"
+            className="w-full h-[46px] px-3.5 rounded-[14px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[14px] text-[var(--mw-ink)]"
           >
             <option value="all">All schools</option>
             {schools.map((s) => (
@@ -134,61 +231,69 @@ export function CourseCatalogClient({
         </label>
       )}
 
-      <label className="space-y-1.5 block">
-        <span className="text-[12.5px] font-medium text-[var(--mw-ink-subtle)]">Category</span>
-        <select
-          value={category}
-          onChange={(e) => {
-            setCategory(e.target.value);
-            updateUrl({ category: e.target.value });
-          }}
-          className="w-full h-[44px] px-3 rounded-[10px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[14px] text-[var(--mw-ink)]"
-        >
-          <option value="all">All categories</option>
-          {categories.map((cat) => (
-            <option key={cat.slug} value={cat.slug}>
-              {cat.name}
-            </option>
-          ))}
-        </select>
-      </label>
+      {categories.length > 1 && (
+        <label className="space-y-1.5 block">
+          <span className="text-[12.5px] font-medium text-[var(--mw-ink-subtle)]">Discipline</span>
+          <select
+            value={category}
+            onChange={(e) => {
+              setCategory(e.target.value);
+              updateUrl({ category: e.target.value });
+            }}
+            className="w-full h-[46px] px-3.5 rounded-[14px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[14px] text-[var(--mw-ink)]"
+          >
+            <option value="all">All disciplines</option>
+            {categories.map((cat) => (
+              <option key={cat.slug} value={cat.slug}>
+                {cat.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
 
-      <label className="space-y-1.5 block">
-        <span className="text-[12.5px] font-medium text-[var(--mw-ink-subtle)]">Difficulty</span>
-        <select
-          value={level}
-          onChange={(e) => {
-            setLevel(e.target.value);
-            updateUrl({ level: e.target.value });
-          }}
-          className="w-full h-[44px] px-3 rounded-[10px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[14px] text-[var(--mw-ink)]"
-        >
-          <option value="all">All levels</option>
-          <option value="beginner_to_advanced">Beginner to Advanced</option>
-          <option value="beginner">Beginner</option>
-          <option value="intermediate">Intermediate</option>
-          <option value="advanced">Advanced</option>
-        </select>
-      </label>
+      {levels.length > 1 && (
+        <label className="space-y-1.5 block">
+          <span className="text-[12.5px] font-medium text-[var(--mw-ink-subtle)]">
+            Experience level
+          </span>
+          <select
+            value={level}
+            onChange={(e) => {
+              setLevel(e.target.value);
+              updateUrl({ level: e.target.value });
+            }}
+            className="w-full h-[46px] px-3.5 rounded-[14px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[14px] text-[var(--mw-ink)]"
+          >
+            <option value="all">All levels</option>
+            <option value="beginner_to_advanced">Beginner to Advanced</option>
+            <option value="beginner">Beginner</option>
+            <option value="intermediate">Intermediate</option>
+            <option value="advanced">Advanced</option>
+          </select>
+        </label>
+      )}
 
-      <label className="space-y-1.5 block">
-        <span className="text-[12.5px] font-medium text-[var(--mw-ink-subtle)]">Language</span>
-        <select
-          value={language}
-          onChange={(e) => {
-            setLanguage(e.target.value);
-            updateUrl({ language: e.target.value });
-          }}
-          className="w-full h-[44px] px-3 rounded-[10px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[14px] text-[var(--mw-ink)]"
-        >
-          <option value="all">All languages</option>
-          {languages.map((lang) => (
-            <option key={lang} value={lang}>
-              {lang}
-            </option>
-          ))}
-        </select>
-      </label>
+      {languages.length > 1 && (
+        <label className="space-y-1.5 block">
+          <span className="text-[12.5px] font-medium text-[var(--mw-ink-subtle)]">Language</span>
+          <select
+            value={language}
+            onChange={(e) => {
+              setLanguage(e.target.value);
+              updateUrl({ language: e.target.value });
+            }}
+            className="w-full h-[46px] px-3.5 rounded-[14px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[14px] text-[var(--mw-ink)]"
+          >
+            <option value="all">All languages</option>
+            {languages.map((lang) => (
+              <option key={lang} value={lang}>
+                {lang}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
 
       <label className="space-y-1.5 block">
         <span className="text-[12.5px] font-medium text-[var(--mw-ink-subtle)]">Sort by</span>
@@ -198,7 +303,7 @@ export function CourseCatalogClient({
             setSort(e.target.value);
             updateUrl({ sort: e.target.value });
           }}
-          className="w-full h-[44px] px-3 rounded-[10px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[14px] text-[var(--mw-ink)]"
+          className="w-full h-[46px] px-3.5 rounded-[14px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[14px] text-[var(--mw-ink)]"
         >
           <option value="featured">Featured</option>
           <option value="fee-asc">Price: Low to high</option>
@@ -210,13 +315,14 @@ export function CourseCatalogClient({
   );
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-12">
+      {/* Integrated Search & Filter Toolbar */}
       <div className="space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3 pb-4 border-b border-[var(--mw-border)]">
-          <div className="relative flex-1">
+        <div className="rounded-[20px] border border-[var(--mw-border)] bg-[var(--mw-surface)] px-4 sm:px-5 py-2 flex flex-col sm:flex-row sm:items-center gap-3">
+          <div className="relative flex-1 min-w-0">
             <Search
-              className="w-5 h-5 text-[var(--mw-ink-subtle)] absolute left-1 top-1/2 -translate-y-1/2 pointer-events-none"
-              strokeWidth={1.6}
+              className="w-[18px] h-[18px] text-[var(--mw-ink-subtle)] absolute left-1 top-1/2 -translate-y-1/2 pointer-events-none"
+              strokeWidth={1.65}
             />
             <input
               type="search"
@@ -225,30 +331,32 @@ export function CourseCatalogClient({
                 setQuery(e.target.value);
                 updateUrl({ q: e.target.value });
               }}
-              placeholder="Search courses, schools, or skills…"
+              placeholder="Search by course, discipline, skill, or tool…"
               aria-label="Search courses"
-              className="w-full min-h-[48px] pl-9 pr-3 bg-transparent text-[17px] sm:text-[19px] text-[var(--mw-ink)] placeholder:text-[var(--mw-ink-subtle)] focus:outline-none"
+              className="w-full h-[48px] pl-8 pr-3 bg-transparent text-[15.5px] sm:text-[16px] text-[var(--mw-ink)] placeholder:text-[var(--mw-ink-subtle)] focus:outline-none"
             />
           </div>
 
-          <button
-            type="button"
-            onClick={() => setFiltersOpen((o) => !o)}
-            aria-expanded={filtersOpen}
-            className="inline-flex items-center gap-2 min-h-[42px] px-4 rounded-full border border-[var(--mw-border-strong)] text-[14px] font-medium text-[var(--mw-ink)] hover:bg-[var(--mw-ink)]/[0.04] transition-colors shrink-0"
-          >
-            <SlidersHorizontal className="w-4 h-4" strokeWidth={1.75} />
-            <span>Filters</span>
-            {activeFilterCount > 0 && (
-              <span className="tabular text-[12px] text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)]">
-                ({activeFilterCount})
-              </span>
-            )}
-          </button>
+          {showFilterButton && (
+            <button
+              type="button"
+              onClick={() => setFiltersOpen((o) => !o)}
+              aria-expanded={filtersOpen}
+              className="inline-flex items-center justify-center gap-2 h-[42px] px-4 rounded-full border border-[var(--mw-border-strong)] text-[14px] font-medium text-[var(--mw-ink)] hover:bg-[var(--mw-ink)]/[0.04] transition-colors shrink-0"
+            >
+              <SlidersHorizontal className="w-4 h-4" strokeWidth={1.75} />
+              <span>Filters</span>
+              {activeFilterCount > 0 && (
+                <span className="tabular text-[12px] text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)]">
+                  ({activeFilterCount})
+                </span>
+              )}
+            </button>
+          )}
         </div>
 
-        {filtersOpen && (
-          <div className="hidden md:block mw-glass rounded-[18px] p-6 space-y-4">
+        {filtersOpen && showFilterButton && (
+          <div className="hidden md:block mw-glass rounded-[20px] p-6 space-y-4">
             {filterControls}
             {hasFilters && (
               <div className="flex justify-end">
@@ -257,7 +365,7 @@ export function CourseCatalogClient({
                   onClick={clearFilters}
                   className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[var(--mw-ink-muted)] hover:text-[var(--mw-ink)]"
                 >
-                  <X className="w-3.5 h-3.5" /> Reset all
+                  <X className="w-3.5 h-3.5" /> Clear filters
                 </button>
               </div>
             )}
@@ -265,7 +373,7 @@ export function CourseCatalogClient({
         )}
 
         <AdaptiveSheet
-          open={filtersOpen}
+          open={filtersOpen && showFilterButton}
           onClose={() => setFiltersOpen(false)}
           title="Filter courses"
           className="md:hidden"
@@ -279,7 +387,7 @@ export function CourseCatalogClient({
                   onClick={clearFilters}
                   className="flex-1 min-h-[46px] rounded-full border border-[var(--mw-border-strong)] text-[14px] font-medium text-[var(--mw-ink)]"
                 >
-                  Reset
+                  Clear
                 </button>
               )}
               <button
@@ -293,30 +401,46 @@ export function CourseCatalogClient({
           </div>
         </AdaptiveSheet>
 
-        <div className="flex items-center justify-between text-[13.5px] text-[var(--mw-ink-subtle)]">
-          <span className="tabular">
-            {filtered.length} {filtered.length === 1 ? "course" : "courses"}
-          </span>
+        {/* Active count + chips */}
+        <div className="flex flex-wrap items-center justify-between gap-3 text-[13.5px] text-[var(--mw-ink-subtle)] px-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="tabular">
+              {filtered.length} {filtered.length === 1 ? "course" : "courses"}
+            </span>
+            {activeFilterChips.map((chip) => (
+              <button
+                key={chip.label}
+                type="button"
+                onClick={chip.clear}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[var(--mw-border-strong)] bg-[var(--mw-surface)] text-[12.5px] text-[var(--mw-ink)] hover:border-[var(--mw-ink)] transition-colors capitalize"
+              >
+                <span>{chip.label}</span>
+                <X className="w-3 h-3" aria-hidden="true" />
+              </button>
+            ))}
+          </div>
           {hasFilters && (
             <button
               type="button"
               onClick={clearFilters}
               className="inline-flex items-center gap-1 text-[var(--mw-ink)] font-medium hover:opacity-70"
             >
-              <X className="w-3.5 h-3.5" /> Clear
+              <X className="w-3.5 h-3.5" /> Clear filters
             </button>
           )}
         </div>
       </div>
 
+      {/* Results — Adaptive Layout Based on Course Count */}
       {courses.length === 0 ? (
         <div className="py-16 border-t border-[var(--mw-border)] space-y-10">
           <div className="max-w-[560px] space-y-3">
-            <h2 className="text-[26px] font-medium tracking-[-0.03em] text-[var(--mw-ink)]">
-              Courses are currently in preparation.
+            <h2 className="font-editorial text-[32px] sm:text-[38px] leading-[1.1] text-[var(--mw-ink)]">
+              Courses are in preparation.
             </h2>
-            <p className="text-[15.5px] leading-[1.65] text-[var(--mw-ink-muted)]">
-              Programs appear here dynamically as soon as they are open for enrolment.
+            <p className="text-[16px] leading-[1.65] text-[var(--mw-ink-muted)]">
+              Published courses will appear here dynamically as soon as curriculum materials are
+              finalized and open for enrolment.
             </p>
           </div>
           {schools.length > 0 && (
@@ -324,15 +448,15 @@ export function CourseCatalogClient({
               {schools.map((s) => (
                 <div
                   key={s.id}
-                  className="p-6 rounded-[14px] border border-[var(--mw-border)] bg-[var(--mw-surface)] space-y-2"
+                  className="p-6 rounded-[20px] border border-[var(--mw-border)] bg-[var(--mw-surface)] space-y-2"
                 >
-                  <p className="text-[12px] font-medium text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)]">
+                  <p className="text-[12.5px] font-medium text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)]">
                     {s.displayCategory}
                   </p>
-                  <h3 className="text-[18px] font-medium tracking-[-0.02em] text-[var(--mw-ink)]">
+                  <h3 className="text-[19px] font-medium tracking-[-0.02em] text-[var(--mw-ink)]">
                     {s.name}
                   </h3>
-                  <p className="text-[14px] leading-[1.6] text-[var(--mw-ink-muted)]">
+                  <p className="text-[14.5px] leading-[1.6] text-[var(--mw-ink-muted)]">
                     {s.description}
                   </p>
                 </div>
@@ -342,105 +466,152 @@ export function CourseCatalogClient({
         </div>
       ) : filtered.length === 0 ? (
         <div className="py-20 text-center space-y-4 border-t border-[var(--mw-border)]">
-          <h2 className="text-[22px] font-medium tracking-[-0.02em] text-[var(--mw-ink)]">
-            No courses match your search
-          </h2>
-          <p className="text-[15px] text-[var(--mw-ink-muted)]">
-            Try different keywords or clear your active filters.
+          <h2 className="font-editorial text-[32px] text-[var(--mw-ink)]">No courses found.</h2>
+          <p className="text-[15.5px] text-[var(--mw-ink-muted)]">
+            Try another keyword or adjust your filters.
           </p>
-          <button
-            type="button"
-            onClick={clearFilters}
-            className="mt-2 min-h-[46px] px-6 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[14.5px] font-medium"
+          <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="h-[46px] px-6 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[14.5px] font-medium hover:opacity-90 transition-opacity"
+            >
+              Clear filters
+            </button>
+          </div>
+        </div>
+      ) : filtered.length === 1 ? (
+        /* Single-course editorial featured horizontal layout — avoids empty grid columns */
+        <article className="group grid grid-cols-1 lg:grid-cols-12 rounded-[26px] border border-[var(--mw-border)] bg-[var(--mw-surface)] overflow-hidden">
+          <Link
+            href={`/course/${filtered[0]!.slug}`}
+            className="lg:col-span-7 block overflow-hidden"
+            aria-label={`View course: ${filtered[0]!.title}`}
           >
-            Reset filters
-          </button>
+            <CourseArtwork
+              src={filtered[0]!.coverImage}
+              alt={filtered[0]!.title}
+              categoryName={filtered[0]!.categoryName}
+              courseCode={filtered[0]!.courseCode}
+              className="h-full"
+              imageClassName="group-hover:scale-[1.03]"
+              priority
+            />
+          </Link>
+          <div className="lg:col-span-5 p-7 sm:p-10 lg:p-12 flex flex-col justify-between gap-8">
+            <div className="space-y-4">
+              <div className="flex items-center justify-between gap-3 text-[13px]">
+                <span className="font-medium text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)]">
+                  {filtered[0]!.categoryName}
+                </span>
+                <span className="text-[var(--mw-ink-subtle)] tabular">
+                  {filtered[0]!.difficultyLabel}
+                </span>
+              </div>
+              <h2 className="text-[28px] sm:text-[34px] font-medium tracking-[-0.03em] leading-[1.12] text-[var(--mw-ink)]">
+                {filtered[0]!.title}
+              </h2>
+              <p className="text-[15.5px] sm:text-[16px] leading-[1.65] text-[var(--mw-ink-muted)] line-clamp-4">
+                {filtered[0]!.shortDescription ?? filtered[0]!.subtitle}
+              </p>
+              <div className="flex flex-wrap gap-x-5 gap-y-1 text-[13.5px] text-[var(--mw-ink-subtle)] tabular">
+                {filtered[0]!.stats.modulesCount > 0 && (
+                  <span>
+                    {filtered[0]!.stats.modulesCount}{" "}
+                    {filtered[0]!.stats.modulesCount === 1 ? "module" : "modules"}
+                  </span>
+                )}
+                {filtered[0]!.totalDurationSeconds > 0 && (
+                  <span>{formatDuration(filtered[0]!.totalDurationSeconds)}</span>
+                )}
+                <span>{filtered[0]!.language}</span>
+              </div>
+            </div>
+
+            <div className="pt-6 border-t border-[var(--mw-border)] flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <p className="text-[12px] text-[var(--mw-ink-subtle)]">All-inclusive course fee</p>
+                <div className="flex items-baseline gap-2.5">
+                  <span className="text-[24px] font-semibold tabular text-[var(--mw-ink)]">
+                    {filtered[0]!.status === "coming_soon"
+                      ? "Coming soon"
+                      : filtered[0]!.sellingPricePaise !== null &&
+                          filtered[0]!.sellingPricePaise > 0
+                        ? formatINR(filtered[0]!.sellingPricePaise)
+                        : "Pricing TBA"}
+                  </span>
+                  {filtered[0]!.originalPricePaise !== null &&
+                    filtered[0]!.sellingPricePaise !== null &&
+                    filtered[0]!.originalPricePaise > filtered[0]!.sellingPricePaise && (
+                      <span className="text-[14px] tabular text-[var(--mw-ink-subtle)] line-through">
+                        {formatINR(filtered[0]!.originalPricePaise)}
+                      </span>
+                    )}
+                </div>
+              </div>
+              <Link
+                href={`/course/${filtered[0]!.slug}`}
+                className="h-[50px] px-7 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[15px] font-medium inline-flex items-center justify-center gap-2 hover:opacity-90 transition-opacity"
+              >
+                <span>View course</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </div>
+        </article>
+      ) : filtered.length === 2 ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          {filtered.map((course) => (
+            <CourseCard
+              key={course.id}
+              course={course}
+              isSaved={savedIds.includes(course.id)}
+              onToggleSave={toggleSave}
+              headingAs="h2"
+            />
+          ))}
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-14">
-          {filtered.map((course) => {
-            const isSaved = savedIds.includes(course.id);
-            return (
-              <article key={course.id} className="group flex flex-col">
-                <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[14px] bg-[var(--mw-bg-alt)] border border-[var(--mw-border)]">
-                  <Link href={`/course/${course.slug}`} className="block w-full h-full">
-                    {course.coverImage ? (
-                      <img
-                        src={course.coverImage}
-                        alt={course.title}
-                        className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.035]"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex flex-col justify-between p-6">
-                        <span className="font-mono text-[11.5px] text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)]">
-                          {course.courseCode ?? ""}
-                        </span>
-                        <span className="text-[13.5px] text-[var(--mw-ink-subtle)]">
-                          {course.categoryName}
-                        </span>
-                      </div>
-                    )}
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => toggleSave(course.id)}
-                    aria-label={isSaved ? "Remove from saved" : "Save course"}
-                    aria-pressed={isSaved}
-                    className={cn(
-                      "absolute top-3 right-3 w-9 h-9 rounded-full flex items-center justify-center transition-colors backdrop-blur-md",
-                      isSaved
-                        ? "bg-[#111111] text-[#E8D5A3]"
-                        : "bg-white/80 text-[#111111] hover:bg-white"
-                    )}
-                  >
-                    <Bookmark className="w-4 h-4" fill={isSaved ? "currentColor" : "none"} />
-                  </button>
-                </div>
-
-                <div className="pt-5 flex-1 flex flex-col">
-                  <div className="flex items-center justify-between text-[13px] text-[var(--mw-ink-subtle)] mb-2 gap-2">
-                    <span className="truncate">{course.categoryName}</span>
-                    <span className="tabular shrink-0">
-                      {course.difficultyLabel}
-                      {course.totalDurationSeconds > 0
-                        ? ` · ${formatDuration(course.totalDurationSeconds)}`
-                        : ""}
-                    </span>
-                  </div>
-
-                  <h2 className="text-[22px] font-medium tracking-[-0.025em] leading-[1.2] text-[var(--mw-ink)]">
-                    <Link
-                      href={`/course/${course.slug}`}
-                      className="inline-flex items-start gap-1.5 group-hover:opacity-80 transition-opacity"
-                    >
-                      <span>{course.title}</span>
-                      <ArrowUpRight className="w-4 h-4 mt-1 shrink-0 opacity-0 -translate-x-1 transition-all duration-200 group-hover:opacity-70 group-hover:translate-x-0" />
-                    </Link>
-                  </h2>
-
-                  <p className="mt-2 text-[14.5px] leading-[1.58] text-[var(--mw-ink-muted)] flex-1 line-clamp-3">
-                    {course.shortDescription ?? course.subtitle}
-                  </p>
-
-                  <div className="mt-5 pt-4 border-t border-[var(--mw-border)] flex items-center justify-between text-[13.5px]">
-                    <span className="font-medium text-[var(--mw-ink)]">
-                      {course.status === "coming_soon"
-                        ? "Coming Soon"
-                        : course.sellingPricePaise !== null
-                          ? formatINR(course.sellingPricePaise)
-                          : "Pricing TBA"}
-                    </span>
-                    <span className="text-[var(--mw-ink-subtle)] tabular">
-                      {course.stats.modulesCount > 0
-                        ? `${course.stats.modulesCount} ${course.stats.modulesCount === 1 ? "module" : "modules"}`
-                        : "Self-paced"}
-                    </span>
-                  </div>
-                </div>
-              </article>
-            );
-          })}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 sm:gap-8">
+          {filtered.map((course) => (
+            <CourseCard
+              key={course.id}
+              course={course}
+              isSaved={savedIds.includes(course.id)}
+              onToggleSave={toggleSave}
+              headingAs="h2"
+            />
+          ))}
         </div>
+      )}
+
+      {/* Recently viewed — shown only when genuine local viewing history exists */}
+      {recentlyViewedCourses.length > 0 && (
+        <section
+          className="pt-12 border-t border-[var(--mw-border)] space-y-6"
+          aria-labelledby="recently-viewed-heading"
+        >
+          <div className="flex items-end justify-between gap-4">
+            <h2
+              id="recently-viewed-heading"
+              className="text-[22px] sm:text-[26px] font-medium tracking-[-0.025em] text-[var(--mw-ink)]"
+            >
+              Recently viewed
+            </h2>
+            <button
+              type="button"
+              onClick={clearRecent}
+              className="text-[13.5px] font-medium text-[var(--mw-ink-subtle)] hover:text-[var(--mw-ink)] transition-colors"
+            >
+              Clear history
+            </button>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {recentlyViewedCourses.map((course) => (
+              <CourseCard key={`recent-${course.id}`} course={course} headingAs="h3" />
+            ))}
+          </div>
+        </section>
       )}
     </div>
   );

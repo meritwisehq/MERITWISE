@@ -44,9 +44,70 @@ function formatExpiryShort(iso: string | null): string | null {
  * vertical category rail, and horizontal liquid expansion.
  * Automatically hidden when empty or on focused flows (checkout, lessons, exams, certs, admin).
  */
+/**
+ * Development-only preview items so the complete edge notification interaction
+ * can be inspected locally when no live Supabase rows are published.
+ * Strictly gated behind NODE_ENV === "development" — never shown in production.
+ */
+const DEV_PREVIEW_ITEMS: EdgeNotificationPublicItem[] = [
+  {
+    id: "dev-preview-offer",
+    version: 1,
+    category: "offer",
+    label: "OFFERS",
+    title: "A little more for your learning.",
+    description: "Save 20% on eligible courses for a limited period.",
+    actionType: "link",
+    actionLabel: "Explore courses",
+    actionUrl: "/courses",
+    couponCode: "MERIT20",
+    expiresAt: null,
+    read: false,
+  },
+  {
+    id: "dev-preview-course",
+    version: 1,
+    category: "course",
+    label: "COURSE UPDATES",
+    title: "Something new to explore.",
+    description: "Discover our latest additions to the course catalogue.",
+    actionType: "link",
+    actionLabel: "View courses",
+    actionUrl: "/courses",
+    couponCode: null,
+    expiresAt: null,
+    read: false,
+  },
+  {
+    id: "dev-preview-announcement",
+    version: 1,
+    category: "announcement",
+    label: "ANNOUNCEMENTS",
+    title: "Stay up to date.",
+    description: "View important updates about your MERITWISE learning experience.",
+    actionType: "link",
+    actionLabel: "Learn more",
+    actionUrl: "/how-it-works",
+    couponCode: null,
+    expiresAt: null,
+    read: false,
+  },
+];
+
 export function EdgeNotifications() {
   const pathname = usePathname();
-  const { items, markAsRead, trackEvent } = useEdgeNotifications();
+  const { items: liveItems, markAsRead, trackEvent } = useEdgeNotifications();
+  const [devReadIds, setDevReadIds] = useState<Set<string>>(() => new Set());
+
+  const isDevPreview =
+    process.env.NODE_ENV === "development" && liveItems.length === 0;
+
+  const items: EdgeNotificationPublicItem[] = isDevPreview
+    ? DEV_PREVIEW_ITEMS.map((item) => ({
+        ...item,
+        read: devReadIds.has(item.id),
+      }))
+    : liveItems;
 
   const [open, setOpen] = useState(false);
   const [pinned, setPinned] = useState(false);
@@ -110,9 +171,9 @@ export function EdgeNotifications() {
     closeAll();
   }, [pathname, closeAll]);
 
-  // Record one privacy-safe impression per eligible item shown on screen
+  // Record one privacy-safe impression per eligible live item shown on screen
   useEffect(() => {
-    if (isExcludedRoute || hiddenByEnv || items.length === 0) return;
+    if (isDevPreview || isExcludedRoute || hiddenByEnv || items.length === 0) return;
     for (const item of items) {
       const key = `${item.id}:v${item.version}`;
       if (!impressedRef.current.has(key)) {
@@ -120,7 +181,7 @@ export function EdgeNotifications() {
         trackEvent(item.id, "impression");
       }
     }
-  }, [items, isExcludedRoute, hiddenByEnv, trackEvent]);
+  }, [items, isDevPreview, isExcludedRoute, hiddenByEnv, trackEvent]);
 
   // Outside click / focus dismissal
   useEffect(() => {
@@ -169,16 +230,24 @@ export function EdgeNotifications() {
       if (readTimerRef.current) window.clearTimeout(readTimerRef.current);
       setOpen(true);
       setActiveIndex(idx);
-      trackEvent(item.id, "open");
+      if (!isDevPreview) trackEvent(item.id, "open");
 
-      // Mark read ONLY after ~1 second of actual viewing
+      // Mark read ONLY after ~900ms of actual viewing
       if (!item.read) {
         readTimerRef.current = window.setTimeout(() => {
-          void markAsRead(item);
-        }, 1000);
+          if (isDevPreview) {
+            setDevReadIds((prev) => {
+              const next = new Set(prev);
+              next.add(item.id);
+              return next;
+            });
+          } else {
+            void markAsRead(item);
+          }
+        }, 900);
       }
     },
-    [items, markAsRead, trackEvent]
+    [items, isDevPreview, markAsRead, trackEvent]
   );
 
   const handleCopyCoupon = async (item: EdgeNotificationPublicItem) => {
@@ -186,7 +255,7 @@ export function EdgeNotifications() {
     try {
       await navigator.clipboard.writeText(item.couponCode);
       setCopiedId(item.id);
-      trackEvent(item.id, "coupon_copy");
+      if (!isDevPreview) trackEvent(item.id, "coupon_copy");
       window.setTimeout(() => setCopiedId((cur) => (cur === item.id ? null : cur)), 2000);
     } catch {
       // Clipboard blocked silently
@@ -223,7 +292,7 @@ export function EdgeNotifications() {
           hoverTimerRef.current = null;
         }
         if (!pinned) {
-          leaveTimerRef.current = window.setTimeout(() => closeAll(), 280);
+          leaveTimerRef.current = window.setTimeout(() => closeAll(), 350);
         }
       }}
       onKeyDown={(e) => {
@@ -361,7 +430,7 @@ export function EdgeNotifications() {
                       href={activeItem.actionUrl}
                       className={styles.actionLink}
                       onClick={() => {
-                        trackEvent(activeItem.id, "click");
+                        if (!isDevPreview) trackEvent(activeItem.id, "click");
                         closeAll();
                       }}
                     >
