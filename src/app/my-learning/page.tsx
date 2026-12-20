@@ -30,14 +30,14 @@ export default function MyLearningPage() {
           No courses in this view yet
         </h2>
         <p className="text-[14px] text-[var(--mw-ink-muted)] max-w-md mx-auto">
-          Start any free course from the catalogue. Required lessons completed while signed in are
-          saved permanently against the pinned course version.
+          Purchased courses appear here once your enrollment payment is confirmed. Track live
+          progress, access protected lessons, and unlock your assessment and certificate upon completion.
         </p>
         <Link
           href="/courses"
           className="inline-flex items-center justify-center mt-2 min-h-[44px] px-6 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] font-semibold text-[14px]"
         >
-          Browse free courses
+          Explore courses
         </Link>
       </div>
     </StudentShell>

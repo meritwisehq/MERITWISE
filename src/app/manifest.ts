@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "MERITWISE",
     short_name: "MERITWISE",
-    description: "Learn freely. Earn your merit. Free self-paced courses and optional verified certification.",
+    description: "Learn smarter. Achieve more. All-inclusive professional courses with verifiable certification.",
     start_url: "/",
     display: "standalone",
     background_color: "#F8F5EF",

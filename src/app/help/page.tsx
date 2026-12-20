@@ -3,7 +3,7 @@ import { HelpClient } from "@/components/help/HelpClient";
 
 export const metadata = {
   title: "Help Centre",
-  description: "Search answers about free learning, progress tracking, learning streaks, payments, assessments, and certificates.",
+  description: "Search answers about course enrollment, protected lessons, progress tracking, payments, assessments, and certificates.",
   alternates: { canonical: "/help" },
 };
 

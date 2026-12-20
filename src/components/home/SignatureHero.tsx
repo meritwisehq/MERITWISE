@@ -150,7 +150,7 @@ export function SignatureHero({ variant = "crystal", skipIntro = false }: Signat
               transition={{ duration: 0.4, delay: playIntro ? 0.6 : 0 }}
               className="mt-5 text-[13.5px] text-[var(--mw-ink-subtle)]"
             >
-              Free learning. Optional paid certification.
+              All-inclusive enrollment. Assessment and certificate included.
             </motion.p>
           </motion.div>
 

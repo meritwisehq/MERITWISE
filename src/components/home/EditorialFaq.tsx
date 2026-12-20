@@ -7,24 +7,24 @@ import { Plus, Minus } from "lucide-react";
 
 const FAQ_ITEMS = [
   {
-    q: "Is learning on MERITWISE really free?",
-    a: "Yes. Every published course, video, audio briefing, reading note, and slide deck is free to access at your own pace with no subscription.",
+    q: "What is included when I enroll in a MERITWISE course?",
+    a: "One all-inclusive payment unlocks complete access to the course: every module, video lesson, audio briefing, PDF note, presentation deck, resource, progress tracking, final assessment, reassessment under course policy, and your verified Certificate of Completion upon passing.",
   },
   {
-    q: "When do I pay for certification?",
-    a: "Payment is strictly optional and only occurs if you choose to sit a timed assessment and earn a personalized, verifiable Certificate of Completion.",
+    q: "Are there any extra certification or assessment fees later?",
+    a: "No. There is no separate assessment charge or hidden certification fee. Once you complete the mandatory lessons, you sit the final assessment and earn your certificate upon passing at no additional cost.",
   },
   {
-    q: "How does certificate verification work?",
-    a: "Every issued certificate carries a unique credential ID and scannable QR code linked to its public verification page, where employers and institutions can confirm authenticity anytime.",
+    q: "What happens if I do not pass the assessment on my first attempt?",
+    a: "Reassessment is included with your enrollment after the published cooldown period (30 minutes by default). You never need to repurchase the course to retake the assessment.",
   },
   {
-    q: "Do I need an account to browse courses?",
-    a: "No. You can explore the catalogue and read course outlines freely. Signing in with Google unlocks synced cross-device progress, personal notes, assessments, and your certificate wallet.",
+    q: "Can I preview or access lessons before purchasing?",
+    a: "Public visitors can explore full course descriptions, learning outcomes, skills, prerequisites, pricing, and the curriculum outline. Actual video lessons, audio recordings, PDF notes, slides, and resources unlock exclusively after enrollment.",
   },
   {
-    q: "What happens if I do not pass an assessment on the first attempt?",
-    a: "You may retake the assessment after a brief review cooldown period. Your course progress remains saved so you can revisit any lesson before trying again.",
+    q: "How do employers and institutions verify issued certificates?",
+    a: "Every issued certificate includes a unique credential ID and scannable QR code linked to its public verification page, where validity can be confirmed anytime without exposing private account or score details.",
   },
 ];
 
@@ -46,7 +46,8 @@ export function EditorialFaq() {
             Questions, answered.
           </h2>
           <p className="text-[15.5px] leading-[1.6] text-[var(--mw-ink-muted)] max-w-[320px]">
-            Clear details on free learning, optional assessments, and credential verification.
+            Clear details on all-inclusive course enrollment, assessments, and credential
+            verification.
           </p>
           <div className="pt-1">
             <Link

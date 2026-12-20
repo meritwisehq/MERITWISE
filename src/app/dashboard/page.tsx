@@ -38,7 +38,7 @@ export default async function DashboardPage() {
       subtitle={
         user
           ? "Pick up where you left off. Your lessons, notes, and credentials stay synced."
-          : "Explore free courses anytime. Sign in with Google to save cross-device progress and earn verifiable credentials."
+          : "Browse course overviews anytime. Sign in with Google to enroll, track cross-device progress, and earn verifiable credentials."
       }
     >
       {/* Single prominent focal action — no repetitive stat card row */}

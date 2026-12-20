@@ -24,7 +24,7 @@ function LoginForm() {
     const supabase = createClient();
     if (!supabase) {
       setError(
-        "Sign-in is temporarily unavailable right now. You can continue exploring all free courses immediately."
+        "Sign-in is temporarily unavailable right now. You can continue browsing course overviews and public verification."
       );
       return;
     }
@@ -81,7 +81,7 @@ function LoginForm() {
         <p>
           You never need an account to watch or read free lessons.{" "}
           <Link href="/courses" className="underline text-[var(--mw-ink)]">
-            Browse free courses
+            Explore courses
           </Link>
         </p>
         <p>

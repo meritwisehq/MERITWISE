@@ -33,6 +33,8 @@ export interface PriceBreakdown {
   isComplimentary: boolean;
 }
 
+export const MIN_PAID_PAYABLE_PAISE = 100; // ₹1.00 floor under Option B all-inclusive paid model
+
 export function calculatePrice(params: {
   baseAmountPaise: number;
   /** Optional GST/tax rate in basis points (e.g. 1800 = 18%). Defaults to 0 until tax treatment is approved. */
@@ -40,8 +42,16 @@ export function calculatePrice(params: {
   coupon?: CouponRule | null;
   courseId?: string;
   now?: Date;
+  /** Under Option B paid-only model, coupons may never reduce payable total to zero. */
+  allowZeroTotal?: boolean;
 }): { ok: true; data: PriceBreakdown } | { ok: false; error: string } {
   const base = Math.max(0, Math.round(params.baseAmountPaise));
+  if (!params.allowZeroTotal && base < MIN_PAID_PAYABLE_PAISE) {
+    return {
+      ok: false,
+      error: "A valid positive course price (minimum ₹1.00) is required for enrollment.",
+    };
+  }
   const taxRateBps = Math.max(0, Math.round(params.taxRateBps ?? 0));
   const now = params.now ?? new Date();
   let discount = 0;
@@ -85,6 +95,13 @@ export function calculatePrice(params: {
   const taxable = base - discount;
   const tax = taxRateBps > 0 ? Math.round((taxable * taxRateBps) / 10000) : 0;
   const payable = taxable + tax;
+
+  if (!params.allowZeroTotal && payable < MIN_PAID_PAYABLE_PAISE) {
+    return {
+      ok: false,
+      error: "Coupons cannot reduce the payable course total below ₹1.00.",
+    };
+  }
 
   return {
     ok: true,

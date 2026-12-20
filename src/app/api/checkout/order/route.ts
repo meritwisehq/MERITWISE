@@ -1,11 +1,11 @@
 import { z } from "zod";
 import { apiError, apiSuccess, AppError } from "@/lib/errors";
 import { getCourseBySlug } from "@/lib/data/catalogue-source";
-import { calculatePrice } from "@/lib/domain/pricing";
+import { verifyCourseAccess } from "@/lib/auth/course-access";
+import { calculatePrice, MIN_PAID_PAYABLE_PAISE, type CouponRule } from "@/lib/domain/pricing";
 import { createRazorpayClient } from "@/lib/razorpay";
 import { getCurrentUser } from "@/lib/supabase/server";
-
-const MIN_ORDER_PAISE = 100;
+import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 
 const orderSchema = z.object({
   courseSlug: z.string().min(2).max(160),
@@ -18,7 +18,7 @@ export async function POST(request: Request) {
   try {
     const user = await getCurrentUser();
     if (!user) {
-      throw new AppError("UNAUTHORIZED", "Please sign in before starting checkout.", 401);
+      throw new AppError("UNAUTHORIZED", "Please sign in with Google before enrolling.", 401);
     }
 
     const body = await request.json();
@@ -26,7 +26,7 @@ export async function POST(request: Request) {
     if (!parsed.success) {
       throw new AppError(
         "VALIDATION_ERROR",
-        "Please confirm your certificate name and accept the terms.",
+        "Please confirm your certificate name and accept the enrollment terms.",
         400
       );
     }
@@ -37,45 +37,74 @@ export async function POST(request: Request) {
     }
 
     if (course.status !== "published" || !course.enrollmentEnabled) {
+      throw new AppError("VALIDATION_ERROR", "Enrollment is not open for this course.", 400);
+    }
+
+    if (course.sellingPricePaise === null || course.sellingPricePaise < MIN_PAID_PAYABLE_PAISE) {
       throw new AppError(
         "VALIDATION_ERROR",
-        "Enrollment is not currently open for this course.",
+        "Pricing for this course has not been configured for paid enrollment.",
         400
       );
     }
 
-    if (course.certificationFeePaise === null) {
+    // Prevent duplicate purchases when student already holds active course access
+    const existingAccess = await verifyCourseAccess(course.id);
+    if (existingAccess.allowed && !existingAccess.isStaff) {
       throw new AppError(
-        "VALIDATION_ERROR",
-        "Pricing for this course has not been configured yet.",
-        400
+        "CONFLICT",
+        "You are already enrolled in this course. Continue learning from your dashboard.",
+        409
       );
+    }
+
+    // Server-side coupon validation (never allows payable total to drop to zero)
+    let couponRule: CouponRule | null = null;
+    const adminDb = createAdminSupabaseClient();
+    const cleanCode = parsed.data.couponCode?.trim().toUpperCase();
+    if (cleanCode && adminDb) {
+      const { data: couponRow } = await adminDb
+        .from("coupons")
+        .select("*")
+        .eq("code", cleanCode)
+        .maybeSingle();
+
+      if (!couponRow) {
+        throw new AppError("VALIDATION_ERROR", "Coupon code was not recognized.", 400);
+      }
+
+      const { count: userUses } = await adminDb
+        .from("orders")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user.id)
+        .eq("coupon_code", cleanCode)
+        .eq("status", "captured");
+
+      couponRule = {
+        code: String(couponRow.code),
+        discountType: couponRow.discount_type as "fixed" | "percent",
+        value: Number(couponRow.value),
+        maxDiscountPaise: couponRow.max_discount_paise !== null ? Number(couponRow.max_discount_paise) : null,
+        minOrderPaise: Number(couponRow.min_order_paise ?? 0),
+        courseIds: null,
+        startsAt: couponRow.starts_at ? String(couponRow.starts_at) : null,
+        expiresAt: couponRow.expires_at ? String(couponRow.expires_at) : null,
+        globalLimit: couponRow.global_limit !== null ? Number(couponRow.global_limit) : null,
+        globalUsed: Number(couponRow.global_used ?? 0),
+        perUserLimit: couponRow.per_user_limit !== null ? Number(couponRow.per_user_limit) : null,
+        userUsed: userUses ?? 0,
+        active: Boolean(couponRow.active),
+      };
     }
 
     const pricing = calculatePrice({
-      baseAmountPaise: course.certificationFeePaise,
+      baseAmountPaise: course.sellingPricePaise,
       courseId: course.id,
+      coupon: couponRule,
+      allowZeroTotal: false,
     });
     if (!pricing.ok) {
       throw new AppError("VALIDATION_ERROR", pricing.error, 400);
-    }
-
-    if (pricing.data.isComplimentary) {
-      return apiSuccess({
-        complimentary: true,
-        order_id: null,
-        amount: 0,
-        currency: "INR",
-        breakdown: pricing.data,
-      });
-    }
-
-    if (pricing.data.payableAmountPaise < MIN_ORDER_PAISE) {
-      throw new AppError(
-        "VALIDATION_ERROR",
-        `Minimum payable order amount is ${MIN_ORDER_PAISE} paise (₹1.00).`,
-        400
-      );
     }
 
     const rzp = createRazorpayClient();
@@ -87,14 +116,15 @@ export async function POST(request: Request) {
       );
     }
 
-    const receipt = `mw_${Date.now()}`;
+    const orderNumber = `MWO-${Date.now()}`;
     let order: { id: string; amount: string | number; currency: string };
     try {
       order = await rzp.client.orders.create({
         amount: pricing.data.payableAmountPaise,
         currency: "INR",
-        receipt,
+        receipt: orderNumber,
         notes: {
+          course_id: course.id,
           course_slug: course.slug,
           user_id: user.id,
           certificate_name: parsed.data.certificateName,
@@ -106,11 +136,7 @@ export async function POST(request: Request) {
           ? Number((err as { statusCode?: number }).statusCode)
           : 500;
       if (statusCode === 401) {
-        throw new AppError(
-          "UNAUTHORIZED",
-          "Payment gateway authentication failed.",
-          401
-        );
+        throw new AppError("UNAUTHORIZED", "Payment gateway authentication failed.", 401);
       }
       throw new AppError(
         "INTERNAL_ERROR",
@@ -119,9 +145,29 @@ export async function POST(request: Request) {
       );
     }
 
+    // Persist authoritative internal order record when server-role key is available
+    if (adminDb && course.publishedVersionId) {
+      await adminDb.from("orders").insert({
+        order_number: orderNumber,
+        idempotency_key: `order:${user.id}:${course.id}:${order.id}`,
+        user_id: user.id,
+        course_version_id: course.publishedVersionId,
+        status: "created",
+        base_amount_paise: pricing.data.baseAmountPaise,
+        discount_paise: pricing.data.discountPaise,
+        tax_paise: pricing.data.taxPaise,
+        payable_amount_paise: pricing.data.payableAmountPaise,
+        currency: "INR",
+        coupon_code: pricing.data.appliedCouponCode,
+        razorpay_order_id: order.id,
+        certificate_name_snapshot: parsed.data.certificateName,
+      });
+    }
+
     return apiSuccess({
       key_id: rzp.keyId,
       order_id: order.id,
+      order_number: orderNumber,
       amount: Number(order.amount),
       currency: order.currency,
       breakdown: pricing.data,

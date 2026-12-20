@@ -16,10 +16,10 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
     slug: "terms",
     title: "Terms of Use",
     category: "Core",
-    summary: "Rules governing free self-paced access, optional certification assessments, and acceptable conduct on meritwise.in.",
+    summary: "Rules governing all-inclusive paid course enrollment, included assessments, credential issuance, and acceptable conduct on meritwise.in.",
     sections: [
       { heading: "Scope & Independent Brand", body: "These draft Terms govern your use of MERITWISE (https://meritwise.in). Final legal operator entity name, registered address, and governing jurisdiction confirmation must be populated by the operator and reviewed by qualified Indian legal counsel prior to commercial launch." },
-      { heading: "Free Learning vs Optional Certification", body: "Published course lessons, videos, audio tracks, notes, and slides are provided free of charge without compulsory account creation or payment. Optional assessment fees apply exclusively to formal assessment access, grading, and credential issuance." },
+      { heading: "All-Inclusive Paid Enrollment", body: "Published MERITWISE courses require a single INR payment prior to accessing protected educational content, including video lessons, audio briefings, PDF notes, presentation slides, resources, final assessment, reassessment under course policy, and verifiable Certificate of Completion upon passing." },
       { heading: "Account Integrity", body: "Sign-in is provided via Google OAuth through Supabase Auth. You are responsible for maintaining control of your Google account and providing an accurate legal name before requesting credential issuance." },
     ],
   },

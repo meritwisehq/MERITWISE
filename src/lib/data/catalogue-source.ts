@@ -139,6 +139,7 @@ export interface CourseDTO {
   learningFormat: string;
   language: string;
   status: CourseStatus;
+  publishedVersionId: string | null;
   displayOrder: number;
   enrollmentEnabled: boolean;
   isFeatured: boolean;
@@ -278,6 +279,7 @@ function mapCourseRow(
     learningFormat: String(row.learning_format ?? "self_paced"),
     language: String(row.language ?? "English"),
     status: (String(row.status ?? "draft") as CourseStatus),
+    publishedVersionId: typeof row.published_version_id === "string" ? row.published_version_id : null,
     displayOrder: Number(row.display_order ?? 0),
     enrollmentEnabled: Boolean(row.enrollment_enabled),
     isFeatured: Boolean(row.is_featured),
@@ -608,6 +610,74 @@ export async function getCourseBySlug(slug: string): Promise<CourseDTO | null> {
 
     dto.stages = stages;
     dto.modules = modules;
+
+    // For anonymous/unpaid visitors, RLS blocks private submodules/resources tables.
+    // Load the safe public locked outline projection (titles & counts ONLY — ZERO URLs/transcripts).
+    if (modules.length === 0) {
+      const { data: outline } = await supabase.rpc("mw_get_public_course_outline", {
+        p_course_slug: slug,
+      });
+      if (outline && typeof outline === "object") {
+        const o = outline as {
+          stages?: Array<{ id: string; position: number; title: string }>;
+          modules?: Array<{
+            id: string;
+            stage_id: string | null;
+            position: number;
+            title: string;
+            submodules?: Array<{ id: string; position: number; title: string; duration_seconds: number }>;
+            quiz_count?: number;
+          }>;
+          stats?: {
+            stages_count?: number;
+            modules_count?: number;
+            submodules_count?: number;
+            video_lectures_count?: number;
+            learning_resources_count?: number;
+            quizzes_count?: number;
+            total_video_duration_seconds?: number;
+          };
+        };
+        dto.stages = (o.stages ?? []).map((s) => ({
+          id: String(s.id),
+          courseId,
+          position: Number(s.position),
+          title: String(s.title),
+          description: "",
+        }));
+        dto.modules = (o.modules ?? []).map((m) => ({
+          id: String(m.id),
+          stageId: m.stage_id ? String(m.stage_id) : null,
+          position: Number(m.position),
+          title: String(m.title),
+          description: "",
+          lessons: [],
+          submodules: (m.submodules ?? []).map((sm) => ({
+            id: String(sm.id),
+            courseId,
+            moduleId: String(m.id),
+            position: Number(sm.position),
+            title: String(sm.title),
+            description: "",
+            durationSeconds: Number(sm.duration_seconds ?? 0),
+            videoUrl: null,
+            pdfUrl: null,
+          })),
+          quizzes: [],
+        }));
+        if (o.stats) {
+          dto.stats = {
+            stagesCount: Number(o.stats.stages_count ?? 0),
+            modulesCount: Number(o.stats.modules_count ?? 0),
+            submodulesCount: Number(o.stats.submodules_count ?? 0),
+            videoLecturesCount: Number(o.stats.video_lectures_count ?? 0),
+            learningResourcesCount: Number(o.stats.learning_resources_count ?? 0),
+            quizzesCount: Number(o.stats.quizzes_count ?? 0),
+            totalVideoDurationSeconds: Number(o.stats.total_video_duration_seconds ?? 0),
+          };
+        }
+      }
+    }
     dto.resources = (resourcesRes.data ?? []).map((r) => ({
       id: String(r.id),
       courseId: String(r.course_id),

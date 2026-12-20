@@ -116,41 +116,41 @@ export function renderTransactionalMail(payload: MailEventPayload, baseUrl = PRO
     const amount = formatINR(payload.amountPaise);
     const dateStr = formatDateIST(payload.capturedAtIso, true);
     const purchaseUrl = `${safeBase}/purchases/${encodeURIComponent(payload.orderNumber)}`;
-    const assessmentUrl = `${safeBase}/assessments/${encodeURIComponent(payload.courseSlug)}/instructions`;
-    const subject = `MERITWISE payment confirmed — ${payload.orderNumber}`;
+    const courseUrl = `${safeBase}/course/${encodeURIComponent(payload.courseSlug)}`;
+    const subject = `MERITWISE course purchase confirmed — ${payload.orderNumber}`;
     const preheader = `Receipt ${payload.orderNumber} for ${payload.itemTitle} (${amount})`;
 
     const bodyHtml = `
-      <h1 style="margin:0 0 12px;font-size:22px;font-weight:600;color:#101011;">Payment confirmed</h1>
-      <p style="margin:0 0 18px;font-size:15px;line-height:1.6;color:#252527;">
-        Hello ${escapeHtml(payload.recipientName)}, your certification assessment payment has been received.
+      <h1 style="margin:0 0 12px;font-size:22px;font-weight:600;color:#111111;">Purchase confirmed</h1>
+      <p style="margin:0 0 18px;font-size:15px;line-height:1.6;color:#444444;">
+        Hello ${escapeHtml(payload.recipientName)}, your all-inclusive enrollment in <strong>${escapeHtml(payload.itemTitle)}</strong> is confirmed. Your purchase covers every module, resource, assessment, reassessment, and your verified certificate upon passing.
       </p>
       <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#FFFFFF;border:1px solid #E5DFD3;border-radius:12px;padding:16px;margin-bottom:22px;font-size:14px;">
-        <tr><td style="padding:6px 0;color:#5A5A5E;">Course / item</td><td align="right" style="padding:6px 0;font-weight:600;">${escapeHtml(payload.itemTitle)}</td></tr>
+        <tr><td style="padding:6px 0;color:#5A5A5E;">Purchased course</td><td align="right" style="padding:6px 0;font-weight:600;">${escapeHtml(payload.itemTitle)}</td></tr>
         <tr><td style="padding:6px 0;color:#5A5A5E;">Amount paid</td><td align="right" style="padding:6px 0;font-weight:600;">${escapeHtml(amount)}</td></tr>
-        <tr><td style="padding:6px 0;color:#5A5A5E;">Date</td><td align="right" style="padding:6px 0;">${escapeHtml(dateStr)}</td></tr>
-        <tr><td style="padding:6px 0;color:#5A5A5E;">Receipt reference</td><td align="right" style="padding:6px 0;">${escapeHtml(payload.orderNumber)}</td></tr>
-        <tr><td style="padding:6px 0;color:#5A5A5E;">Provider payment ID</td><td align="right" style="padding:6px 0;">${escapeHtml(payload.providerPaymentId)}</td></tr>
+        <tr><td style="padding:6px 0;color:#5A5A5E;">Purchase date</td><td align="right" style="padding:6px 0;">${escapeHtml(dateStr)}</td></tr>
+        <tr><td style="padding:6px 0;color:#5A5A5E;">Order reference</td><td align="right" style="padding:6px 0;">${escapeHtml(payload.orderNumber)}</td></tr>
+        <tr><td style="padding:6px 0;color:#5A5A5E;">Payment ID</td><td align="right" style="padding:6px 0;">${escapeHtml(payload.providerPaymentId)}</td></tr>
       </table>
       <p style="margin:0 0 18px;">
-        <a href="${escapeHtml(assessmentUrl)}" style="display:inline-block;background:#101011;color:#F8F5EF;text-decoration:none;padding:12px 22px;border-radius:999px;font-size:14px;font-weight:600;">Start assessment</a>
+        <a href="${escapeHtml(courseUrl)}" style="display:inline-block;background:#111111;color:#FAFAF9;text-decoration:none;padding:12px 24px;border-radius:999px;font-size:14px;font-weight:600;">Start Learning</a>
         &nbsp;&nbsp;
-        <a href="${escapeHtml(purchaseUrl)}" style="display:inline-block;color:#927139;text-decoration:underline;font-size:14px;">View receipt</a>
+        <a href="${escapeHtml(purchaseUrl)}" style="display:inline-block;color:#8A692F;text-decoration:underline;font-size:14px;">View receipt</a>
       </p>`;
 
     const text = [
-      `MERITWISE payment confirmed — ${payload.orderNumber}`,
+      `MERITWISE course purchase confirmed — ${payload.orderNumber}`,
       ``,
       `Hello ${payload.recipientName},`,
-      `Your certification assessment payment has been received.`,
+      `Your all-inclusive enrollment in ${payload.itemTitle} is confirmed.`,
       ``,
-      `Course / item: ${payload.itemTitle}`,
+      `Purchased course: ${payload.itemTitle}`,
       `Amount paid: ${amount}`,
-      `Date: ${dateStr}`,
-      `Receipt reference: ${payload.orderNumber}`,
-      `Provider payment ID: ${payload.providerPaymentId}`,
+      `Purchase date: ${dateStr}`,
+      `Order reference: ${payload.orderNumber}`,
+      `Payment ID: ${payload.providerPaymentId}`,
       ``,
-      `Start assessment: ${assessmentUrl}`,
+      `Start Learning: ${courseUrl}`,
       `View receipt: ${purchaseUrl}`,
     ].join("\n");
 

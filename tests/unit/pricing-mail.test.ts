@@ -13,7 +13,7 @@ import {
 } from "@/lib/domain/mail";
 
 describe("Pricing, coupons & Razorpay verification (§09)", () => {
-  it("computes complimentary ₹0 entitlement with 100% coupon", () => {
+  it("rejects 100% coupon reducing payable total to ₹0 under Option B paid-only model", () => {
     const res = calculatePrice({
       baseAmountPaise: 29900,
       coupon: {
@@ -32,11 +32,7 @@ describe("Pricing, coupons & Razorpay verification (§09)", () => {
         active: true,
       },
     });
-    expect(res.ok).toBe(true);
-    if (res.ok) {
-      expect(res.data.payableAmountPaise).toBe(0);
-      expect(res.data.isComplimentary).toBe(true);
-    }
+    expect(res.ok).toBe(false);
   });
 
   it("rejects expired or exhausted coupons", () => {

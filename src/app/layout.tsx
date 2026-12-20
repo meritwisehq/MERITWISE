@@ -49,7 +49,7 @@ export const metadata: Metadata = {
     siteName: "MERITWISE",
     title: "MERITWISE — Learn smarter. Achieve more.",
     description:
-      "Free self-paced learning with optional verified assessments and permanent QR-verifiable credentials.",
+      "All-inclusive professional certification courses with structured curriculum, assessments, and permanent QR-verifiable credentials.",
   },
 };
 

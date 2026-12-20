@@ -12,7 +12,7 @@ export default function Page() {
     <InfoPage
       eyebrow="Trust Centre"
       title="Built for trust and authenticity"
-      lead="Free learning, fair assessments, private learner records, and instant public verification."
+      lead="All-inclusive enrollment, protected learning materials, fair assessments, private learner records, and instant public verification."
       sections={[
         {
           heading: "Privacy-first verification",

@@ -28,7 +28,7 @@ export default async function SkillPassportPage({
           href="/courses"
           className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] font-semibold text-[14px]"
         >
-          Explore free courses
+          Explore courses
         </Link>
       </div>
     </div>

@@ -7,11 +7,12 @@ import {
   ArrowRight,
   CheckCircle2,
   Download,
-  FileText,
+  Lock,
   PlayCircle,
   ShieldCheck,
 } from "lucide-react";
 import { getCourseBySlug } from "@/lib/data/catalogue-source";
+import { verifyCourseAccess } from "@/lib/auth/course-access";
 import { formatDuration, formatINR } from "@/lib/format";
 import { PRODUCTION_ORIGIN } from "@/lib/constants";
 
@@ -48,7 +49,9 @@ export default async function CourseDetailPage({
   if (!course) notFound();
 
   const firstLesson = course.modules[0]?.lessons[0] ?? null;
-  const canEnroll = course.status === "published" && course.enrollmentEnabled;
+  const canEnroll = course.status === "published" && course.enrollmentEnabled && course.sellingPricePaise !== null;
+  const access = await verifyCourseAccess(course.id);
+  const isEnrolled = access.allowed && !access.isStaff;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -280,10 +283,10 @@ export default async function CourseDetailPage({
                           className="flex items-center justify-between gap-4 text-[14.5px] text-[var(--mw-ink-muted)]"
                         >
                           <span className="inline-flex items-center gap-2.5 min-w-0">
-                            {sm.videoUrl ? (
+                            {access.allowed ? (
                               <PlayCircle className="w-4 h-4 text-[var(--mw-gold)] shrink-0" />
                             ) : (
-                              <FileText className="w-4 h-4 text-[var(--mw-ink-subtle)] shrink-0" />
+                              <Lock className="w-3.5 h-3.5 text-[var(--mw-ink-subtle)] shrink-0" aria-label="Locked until enrolled" />
                             )}
                             <span className="truncate">{sm.title}</span>
                           </span>
@@ -343,12 +346,19 @@ export default async function CourseDetailPage({
             </div>
 
             <div className="space-y-3">
-              {canEnroll && firstLesson ? (
+              {isEnrolled && firstLesson ? (
                 <Link
                   href={`/learn/${course.slug}/${firstLesson.id}`}
                   className="w-full h-[48px] rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[14.5px] font-medium inline-flex items-center justify-center gap-2 hover:opacity-92 transition-opacity"
                 >
-                  Start learning <ArrowRight className="w-4 h-4" />
+                  Continue Learning <ArrowRight className="w-4 h-4" />
+                </Link>
+              ) : canEnroll ? (
+                <Link
+                  href={access.userId ? `/checkout/${course.slug}` : `/login?next=/checkout/${course.slug}`}
+                  className="w-full h-[48px] rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[14.5px] font-medium inline-flex items-center justify-center gap-2 hover:opacity-92 transition-opacity"
+                >
+                  Enroll Now <ArrowRight className="w-4 h-4" />
                 </Link>
               ) : (
                 <button
@@ -359,15 +369,9 @@ export default async function CourseDetailPage({
                   {course.status === "coming_soon" ? "Coming Soon" : "Enrollment not open yet"}
                 </button>
               )}
-
-              {canEnroll && course.sellingPricePaise !== null && course.sellingPricePaise > 0 && (
-                <Link
-                  href={`/checkout/${course.slug}`}
-                  className="w-full h-[46px] rounded-full border border-[var(--mw-border-strong)] text-[var(--mw-ink)] text-[14px] font-medium inline-flex items-center justify-center hover:bg-[var(--mw-bg-alt)] transition-colors"
-                >
-                  Proceed to enrollment
-                </Link>
-              )}
+              <p className="text-[12.5px] text-[var(--mw-ink-subtle)] text-center">
+                All modules, resources, assessment, reassessment &amp; certificate included.
+              </p>
             </div>
 
             <dl className="pt-5 border-t border-[var(--mw-border)] space-y-3 text-[13.5px]">

@@ -1594,7 +1594,38 @@ export function CatalogueStudio({
               )}
             </div>
 
-            <div className="px-6 py-4 border-t border-[var(--mw-border)] flex items-center justify-end gap-3 bg-[var(--mw-bg-alt)]/40">
+            <div className="px-6 py-4 border-t border-[var(--mw-border)] flex flex-wrap items-center justify-between gap-3 bg-[var(--mw-bg-alt)]/40">
+              <div>
+                {!isNewCourse && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={async () => {
+                      if (!editingCourse) return;
+                      setBusy(true);
+                      try {
+                        const res = await fetch(`/api/admin/courses/${editingCourse.id}/publish`, {
+                          method: "POST",
+                        });
+                        const json = await res.json();
+                        if (!res.ok || !json.ok) {
+                          showMsg("err", json.error?.message ?? "Could not publish version.");
+                          return;
+                        }
+                        showMsg("ok", "Published immutable course version & enabled enrollment.");
+                        setEditingCourse(null);
+                        await refreshCatalogue();
+                      } finally {
+                        setBusy(false);
+                      }
+                    }}
+                    className="min-h-[42px] px-5 rounded-full border border-[var(--mw-gold)] text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)] text-[13.5px] font-medium hover:bg-[var(--mw-gold-soft)] transition-colors disabled:opacity-50"
+                  >
+                    Publish Version Snapshot
+                  </button>
+                )}
+              </div>
+              <div className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={() => setEditingCourse(null)}
@@ -1611,6 +1642,7 @@ export function CatalogueStudio({
                 <Check className="w-4 h-4" />
                 {busy ? "Saving…" : isNewCourse ? "Create course" : "Save changes"}
               </button>
+              </div>
             </div>
           </div>
         </div>
