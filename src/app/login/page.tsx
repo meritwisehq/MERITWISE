@@ -11,8 +11,13 @@ import { createClient } from "@/lib/supabase/client";
 function LoginForm() {
   const params = useSearchParams();
   const nextPath = safeLocalPath(params.get("next"), "/dashboard");
+  const errorCode = params.get("error");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(
+    errorCode === "auth_callback_failed"
+      ? "Sign-in could not be completed. Please try again on the same address (keep localhost:3000 or 127.0.0.1:3000 consistent)."
+      : null
+  );
 
   const handleGoogleSignIn = async () => {
     setError(null);

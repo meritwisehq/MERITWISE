@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { AlertCircle, CheckCircle2, Lock } from "lucide-react";
 import { formatINR } from "@/lib/format";
 
@@ -29,6 +30,7 @@ export function RazorpayCheckoutButton({
   isSignedIn,
   publicKeyId,
 }: RazorpayCheckoutButtonProps) {
+  const router = useRouter();
   const [certificateName, setCertificateName] = useState("");
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [scriptReady, setScriptReady] = useState(false);
@@ -183,12 +185,16 @@ export function RazorpayCheckoutButton({
                   "We could not verify this payment signature. Please contact support before retrying.",
               });
             } else {
+              const verifiedOrderId = response.razorpay_order_id;
+              const verifiedPaymentId = response.razorpay_payment_id;
               setStatus({
                 tone: "success",
-                paymentId: response.razorpay_payment_id,
-                message:
-                  "Payment verified successfully. Your assessment entitlement unlocks once provider capture settles.",
+                paymentId: verifiedPaymentId,
+                message: "Payment verified! Redirecting to your confirmation receipt…",
               });
+              router.push(
+                `/payments/${encodeURIComponent(verifiedOrderId)}/status?payment_id=${encodeURIComponent(verifiedPaymentId)}&course=${encodeURIComponent(courseSlug)}&amount=${encodeURIComponent(String(amountPaise))}`
+              );
             }
           } catch {
             setStatus({
@@ -285,15 +291,24 @@ export function RazorpayCheckoutButton({
       )}
 
       <div className="flex flex-wrap gap-3 pt-1">
-        <button
-          type="button"
-          onClick={startPayment}
-          disabled={loading}
-          className="min-h-[48px] px-7 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] font-semibold text-[15px] inline-flex items-center justify-center gap-2 hover:opacity-90 disabled:opacity-60 mw-press"
-        >
-          <Lock className="w-4 h-4" />
-          {loading ? "Opening secure checkout…" : `Pay ${formatINR(amountPaise)}`}
-        </button>
+        {status.tone !== "success" ? (
+          <button
+            type="button"
+            onClick={startPayment}
+            disabled={loading}
+            className="min-h-[48px] px-7 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] font-semibold text-[15px] inline-flex items-center justify-center gap-2 hover:opacity-90 disabled:opacity-60 mw-press"
+          >
+            <Lock className="w-4 h-4" />
+            {loading ? "Opening secure checkout…" : `Pay ${formatINR(amountPaise)}`}
+          </button>
+        ) : (
+          <Link
+            href={`/assessments/${encodeURIComponent(courseSlug)}/instructions`}
+            className="min-h-[48px] px-7 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] font-semibold text-[15px] inline-flex items-center justify-center gap-2 mw-press"
+          >
+            Continue to assessment
+          </Link>
+        )}
         <Link
           href="/refund-policy"
           className="min-h-[48px] px-5 rounded-full border border-[var(--mw-border-strong)] text-[14px] font-medium inline-flex items-center justify-center"

@@ -3,8 +3,9 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Moon, Search, Sun, Monitor, Menu, X } from "lucide-react";
+import { Moon, Search, Sun, Monitor, Menu, X, LogOut } from "lucide-react";
 import { BrandMark } from "@/components/glass/BrandMark";
+import { createClient } from "@/lib/supabase/client";
 import { useTheme } from "./ThemeProvider";
 import { CommandPalette } from "./CommandPalette";
 import { cn } from "@/lib/utils";
@@ -21,6 +22,27 @@ export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isSignedIn, setIsSignedIn] = useState(false);
+
+  useEffect(() => {
+    const supabase = createClient();
+    if (!supabase) return;
+    supabase.auth.getUser().then(({ data }: { data: { user: unknown } }) => {
+      setIsSignedIn(Boolean(data.user));
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((_evt: unknown, session: unknown) => {
+      setIsSignedIn(Boolean(session));
+    });
+    return () => sub.subscription.unsubscribe();
+  }, []);
+
+  const handleSignOut = async () => {
+    const supabase = createClient();
+    if (!supabase) return;
+    await supabase.auth.signOut();
+    setIsSignedIn(false);
+    window.location.href = "/";
+  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -120,12 +142,32 @@ export function SiteHeader() {
               )}
             </button>
 
-            <Link
-              href="/login"
-              className="hidden sm:inline-flex items-center justify-center min-h-[40px] px-4 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[13.5px] font-semibold hover:opacity-90 transition-opacity whitespace-nowrap mw-press"
-            >
-              Sign in
-            </Link>
+            {isSignedIn ? (
+              <div className="hidden sm:inline-flex items-center gap-1.5">
+                <Link
+                  href="/dashboard"
+                  className="inline-flex items-center justify-center min-h-[40px] px-4 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[13.5px] font-semibold hover:opacity-90 transition-opacity whitespace-nowrap mw-press"
+                >
+                  Dashboard
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  aria-label="Sign out"
+                  title="Sign out"
+                  className="min-w-[40px] min-h-[40px] rounded-full flex items-center justify-center border border-[var(--mw-border)] text-[var(--mw-ink-muted)] hover:text-[var(--mw-ink)] transition-colors"
+                >
+                  <LogOut className="w-4 h-4" />
+                </button>
+              </div>
+            ) : (
+              <Link
+                href="/login"
+                className="hidden sm:inline-flex items-center justify-center min-h-[40px] px-4 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[13.5px] font-semibold hover:opacity-90 transition-opacity whitespace-nowrap mw-press"
+              >
+                Sign in
+              </Link>
+            )}
 
             <button
               type="button"
@@ -166,13 +208,27 @@ export function SiteHeader() {
             >
               Help Centre & FAQ
             </Link>
-            <Link
-              href="/login"
-              onClick={() => setMobileMenuOpen(false)}
-              className="min-h-[44px] mt-1 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] font-semibold flex items-center justify-center text-[14px]"
-            >
-              Sign in with Google
-            </Link>
+            {isSignedIn ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  handleSignOut();
+                }}
+                className="min-h-[44px] mt-1 rounded-full border border-[var(--mw-border-strong)] text-[var(--mw-ink)] font-semibold flex items-center justify-center gap-2 text-[14px]"
+              >
+                <LogOut className="w-4 h-4" />
+                Sign out
+              </button>
+            ) : (
+              <Link
+                href="/login"
+                onClick={() => setMobileMenuOpen(false)}
+                className="min-h-[44px] mt-1 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] font-semibold flex items-center justify-center text-[14px]"
+              >
+                Sign in with Google
+              </Link>
+            )}
           </div>
         )}
       </header>
