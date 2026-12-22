@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { ArrowRight, BookOpen, CheckCircle2, Compass, ShieldCheck } from "lucide-react";
 import { BrandMark } from "@/components/glass/BrandMark";
+import { GoldAccent } from "@/components/brand/GoldAccent";
 
 export const metadata = {
   title: "How MERITWISE works",
@@ -28,12 +29,12 @@ const CHAPTERS = [
     num: "02",
     label: "Learn",
     heading: "Learn on your schedule.",
-    body: "Access your purchased lessons and study materials, take personal notes and continue from where you left off across desktop and mobile devices.",
+    body: "Access your purchased lessons and study materials, and continue from where you left off across desktop and mobile devices.",
     icon: BookOpen,
     previewTitle: "Connected workspace",
     previewItems: [
       "Video lessons, audio briefings, PDF notes and slides",
-      "Private personal notebook tied to each lesson",
+      "Structured modules with clear completion tracking",
       "Server-verified progress tracking and learning streaks",
     ],
   },
@@ -136,9 +137,9 @@ export default function HowItWorksPage() {
                         key={item}
                         className="py-3.5 text-[14.5px] leading-[1.55] text-[var(--mw-ink-muted)] flex items-start gap-3"
                       >
-                        <span
-                          className="w-1.5 h-1.5 rounded-full bg-[var(--mw-gold)] mt-2 shrink-0"
-                          aria-hidden="true"
+                        <GoldAccent
+                          variant="bullet"
+                          className="text-[var(--mw-gold)] mt-[7px]"
                         />
                         <span>{item}</span>
                       </li>

@@ -2,13 +2,14 @@ import React from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { MeritHero } from "@/components/home/MeritHero";
-import { SubjectExplorer } from "@/components/home/SubjectExplorer";
+import { ExploreByDomain } from "@/components/home/ExploreByDomain";
 import { LearningPreview } from "@/components/home/LearningPreview";
 import { EditorialFaq } from "@/components/home/EditorialFaq";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { CourseCard } from "@/components/courses/CourseCard";
 import { CourseArtwork } from "@/components/courses/CourseArtwork";
 import { BrandMark } from "@/components/glass/BrandMark";
+import { GoldAccent } from "@/components/brand/GoldAccent";
 import { getCategories, getPublishedCourses, getSchools } from "@/lib/data/catalogue-source";
 import { formatDuration, formatINR } from "@/lib/format";
 
@@ -45,19 +46,19 @@ export default async function HomePage() {
   ]);
 
   const featuredCourses = courses.slice(0, 6);
-  const activeCategorySlugs = new Set(courses.map((c) => c.categorySlug));
   const activeSchoolIds = new Set(courses.map((c) => c.schoolId).filter(Boolean));
-  const visibleCategories = categories.filter((cat) => activeCategorySlugs.has(cat.slug));
   const visibleSchools = schools.filter((s) => activeSchoolIds.has(s.id));
 
   return (
     <>
-      {/* 01 — Existing hero — UNTOUCHED */}
+      {/* 01 — Brand-centric dimensional hero */}
       <MeritHero />
 
+      {/* Sliding porcelain sheet transition into the course catalogue & remaining sections */}
+      <div className="relative z-10 -mt-7 sm:-mt-10 rounded-t-[24px] sm:rounded-t-[36px] lg:rounded-t-[48px] bg-[var(--mw-bg)] border-t border-white/75 dark:border-white/10 shadow-[0_-18px_48px_-24px_rgba(17,16,14,0.12)] dark:shadow-[0_-18px_48px_-20px_rgba(0,0,0,0.65)]">
       {/* 02 — Explore courses (strictly database-driven with adaptive count layouts) */}
       <section
-        className="mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-12 py-16 sm:py-24 lg:py-28 border-t border-[var(--mw-border)]"
+        className="mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-12 py-16 sm:py-24 lg:py-28"
         aria-labelledby="discover-heading"
       >
         <ScrollReveal>
@@ -203,10 +204,8 @@ export default async function HomePage() {
         )}
       </section>
 
-      {/* 03 — Browse by discipline (hidden when fewer than 2 eligible disciplines exist) */}
-      {visibleCategories.length >= 2 && (
-        <SubjectExplorer categories={visibleCategories} courses={courses} />
-      )}
+      {/* 03 — Explore by domain (database-driven; hidden when no eligible domains exist) */}
+      <ExploreByDomain categories={categories} courses={courses} />
 
       {/* 04 — The MERITWISE learning experience */}
       <LearningPreview />
@@ -294,15 +293,15 @@ export default async function HomePage() {
 
             <ul className="flex flex-wrap gap-x-8 gap-y-3 pt-1 text-[14.5px] text-[#EACF98]">
               <li className="inline-flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#D2AF68]" aria-hidden="true" />
+                <GoldAccent variant="bullet" className="text-[#D2AF68]" />
                 Unique credential ID
               </li>
               <li className="inline-flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#D2AF68]" aria-hidden="true" />
+                <GoldAccent variant="bullet" className="text-[#D2AF68]" />
                 QR-enabled verification
               </li>
               <li className="inline-flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#D2AF68]" aria-hidden="true" />
+                <GoldAccent variant="bullet" className="text-[#D2AF68]" />
                 Downloadable digital certificate
               </li>
             </ul>
@@ -362,7 +361,8 @@ export default async function HomePage() {
               className="font-editorial font-normal tracking-[-0.025em] leading-[1.04] text-[var(--mw-ink)]"
               style={{ fontSize: "clamp(42px, 5.2vw, 76px)" }}
             >
-              What will you learn next<span className="text-[var(--mw-gold)]">.</span>
+              What will you learn next
+              <GoldAccent variant="punctuation" className="text-[var(--mw-gold)]" />
             </h2>
             <div>
               <Link
@@ -379,6 +379,7 @@ export default async function HomePage() {
           </div>
         </ScrollReveal>
       </section>
+      </div>
     </>
   );
 }

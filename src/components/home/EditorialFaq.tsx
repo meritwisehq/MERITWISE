@@ -8,7 +8,7 @@ import { Plus, Minus } from "lucide-react";
 const FAQ_ITEMS = [
   {
     q: "What is included in my course fee?",
-    a: "One all-inclusive payment unlocks complete access to the course: every module, video lesson, audio briefing, PDF note, presentation deck, resource, personal notes, progress tracking, final assessment, reassessment under course policy, and your verified Certificate of Completion upon passing.",
+    a: "One all-inclusive payment unlocks complete access to the course: every module, video lesson, audio briefing, PDF note, presentation deck, resource, progress tracking, final assessment, reassessment under course policy, and your verified Certificate of Completion upon passing.",
   },
   {
     q: "How long can I access my course?",

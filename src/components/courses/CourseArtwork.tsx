@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { GoldAccent } from "@/components/brand/GoldAccent";
 import { cn } from "@/lib/utils";
 
 interface CourseArtworkProps {
@@ -90,7 +91,7 @@ export function CourseArtwork({
               className="w-7 h-7 rounded-full border border-[var(--mw-gold)]/35 flex items-center justify-center"
               aria-hidden="true"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--mw-gold)]" />
+              <GoldAccent variant="bullet" className="h-[8px] text-[var(--mw-gold)]" />
             </span>
           </div>
           <div className="space-y-1">

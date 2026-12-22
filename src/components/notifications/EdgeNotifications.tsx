@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bell, BookOpen, Check, Megaphone, Tag, X } from "lucide-react";
+import { GoldAccent } from "@/components/brand/GoldAccent";
 import { useEdgeNotifications } from "@/hooks/useNotifications";
 import type { EdgeNotificationCategory, EdgeNotificationPublicItem } from "@/lib/notifications/types";
 import { cn } from "@/lib/utils";
@@ -352,7 +353,11 @@ export function EdgeNotifications() {
           ) : (
             <Bell className="w-[19px] h-[19px]" strokeWidth={1.65} aria-hidden="true" />
           )}
-          {!open && unreadCount > 0 && <span className={styles.unreadDot} aria-hidden="true" />}
+          {!open && unreadCount > 0 && (
+            <span className={styles.unreadDot} aria-hidden="true">
+              <GoldAccent variant="bullet" className="h-[6px] text-[var(--edge-gold)]" />
+            </span>
+          )}
         </button>
 
         <nav id="mw-edge-list" className={styles.list} aria-label="Update categories">

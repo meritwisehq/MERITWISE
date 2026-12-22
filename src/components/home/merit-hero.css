@@ -1,421 +1,720 @@
 /*
- * MERITWISE Final Editorial Hero — Spacious Composition (IMAGE 02 proportions)
- * Strictly scoped to .mwHeroSection. Exact approved photograph preserved.
+ * MERITWISE Brand-Centric Architectural Hero
+ * Sculptural antique-bronze serif wordmark + brushed champagne-gold disc period
+ * on warm ivory plaster porcelain (#F8F5F0) and obsidian (#0E0E0D) dark mode.
  */
 
-.mwHeroSection {
-  --mw-h-bg: #f3f1ed;
-  --mw-h-bg-edge: #f3f1ed;
-  --mw-h-ink: #111111;
-  --mw-h-sub: #454541;
+.mwBrandHero {
+  --mw-h-bg: #f9f6f2;
+  --mw-h-porcelain: #fdfcfa;
+  --mw-h-champagne: #f3eee7;
+  --mw-h-ambient: #f5f1eb;
+  --mw-h-ink: #171614;
+  --mw-h-sub: #373430;
   --mw-h-gold: #bd9953;
-  --mw-h-btn-bg: #111111;
-  --mw-h-btn-hover: #242422;
-  --mw-h-btn-ink: #ffffff;
-  --mw-h-btn-shadow: 0 10px 24px -10px rgba(17, 17, 17, 0.28);
-  --mw-h-focus: #8a692f;
+  --mw-h-gold-light: #d8b978;
+  --mw-h-gold-spec: #f2d59b;
+  --mw-h-lx: 0;
+  --mw-h-ly: 0;
+  --mw-scroll-p: 0;
 
   position: relative;
   box-sizing: border-box;
   width: 100%;
   min-height: 100vh;
   min-height: 100dvh;
-  height: 100vh;
-  height: 100dvh;
-  background: var(--mw-h-bg);
+  display: grid;
+  place-items: center;
+  background-color: var(--mw-h-bg);
   color: var(--mw-h-ink);
   overflow: hidden;
   isolation: isolate;
+  transition: background-color 420ms cubic-bezier(0.65, 0, 0.35, 1), color 420ms ease;
 }
 
-:is(.dark, [data-theme="dark"]) .mwHeroSection {
-  --mw-h-bg: #090909;
-  --mw-h-bg-edge: #141414;
-  --mw-h-ink: #faf9f6;
-  --mw-h-sub: #bdbdb8;
-  --mw-h-gold: #d2af68;
-  --mw-h-btn-bg: #faf9f6;
-  --mw-h-btn-hover: #e9e6de;
-  --mw-h-btn-ink: #111111;
-  --mw-h-btn-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.6);
-  --mw-h-focus: #eacf98;
+/* Pause ambient GPU work when offscreen or tab is hidden */
+.mwBrandHero[data-inview="false"] .mwHeroDaylight,
+.mwBrandHero[data-inview="false"] .mwGoldAccentGlint {
+  animation-play-state: paused !important;
 }
 
-/*
- * Spacious bottom-right photographic layer starting behind the floating nav (y = 0).
- * Photo scales to ~80–82% of hero height so the learner's head has generous
- * breathing room beneath the floating navigation, while hands, notebook,
- * laptop, and wooden desk remain grounded at the bottom edge of the viewport.
- */
-.mwHeroPhotoLayer {
+:is(.dark, [data-theme="dark"]) .mwBrandHero {
+  --mw-h-bg: #0e0e0d;
+  --mw-h-porcelain: #171715;
+  --mw-h-champagne: rgba(216, 185, 120, 0.14);
+  --mw-h-ambient: #111110;
+  --mw-h-ink: #f8f6f1;
+  --mw-h-sub: #d1cdc5;
+}
+
+/* Seamless full-bleed architectural surface extending behind the floating navbar (y = 0) */
+.mwHeroCanvas {
   position: absolute;
   inset: 0;
   z-index: 0;
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-end;
   pointer-events: none;
   overflow: hidden;
-  animation: mwHeroPhotoSettle 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  background:
+    radial-gradient(74% 66% at 50% 42%, var(--mw-h-porcelain) 0%, var(--mw-h-bg) 56%, var(--mw-h-ambient) 100%);
 }
 
-.mwHeroPhoto {
-  width: 100%;
-  height: 100%;
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: cover;
-  object-position: right bottom;
+/* Subtle diagonal architectural daylight wash with extremely slow ambient breath */
+.mwHeroDaylight {
+  position: absolute;
+  inset: -12%;
+  background:
+    radial-gradient(
+      52% 48% at calc(26% + var(--mw-lx, 0) * 6%) calc(18% + var(--mw-ly, 0) * 5%),
+      rgba(255, 252, 246, 0.72) 0%,
+      rgba(241, 232, 218, 0.24) 48%,
+      transparent 76%
+    ),
+    linear-gradient(
+      128deg,
+      rgba(255, 252, 246, 0.35) 0%,
+      transparent 34%,
+      rgba(218, 206, 190, 0.18) 64%,
+      transparent 100%
+    );
+  animation: mwHeroDaylightDrift 38s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+:is(.dark, [data-theme="dark"]) .mwHeroDaylight {
+  background:
+    radial-gradient(
+      50% 46% at calc(32% + var(--mw-lx, 0) * 6%) calc(24% + var(--mw-ly, 0) * 5%),
+      rgba(216, 185, 120, 0.08) 0%,
+      rgba(255, 255, 255, 0.025) 42%,
+      transparent 74%
+    );
+}
+
+/* Slightly richer fine porcelain grain (~2.8% opacity) */
+.mwHeroGrain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  mix-blend-mode: multiply;
+}
+
+:is(.dark, [data-theme="dark"]) .mwHeroGrain {
+  opacity: 0.032;
+  mix-blend-mode: screen;
+}
+
+@keyframes mwHeroDaylightDrift {
+  0% {
+    transform: translate3d(-1.2%, -0.8%, 0) scale(1);
+    opacity: 0.88;
+  }
+  100% {
+    transform: translate3d(1.2%, 0.8%, 0) scale(1.02);
+    opacity: 1;
+  }
+}
+
+/* Extremely subtle embossed official MERITWISE mark with depth parallax */
+.mwHeroEmbossedMark {
+  position: absolute;
+  right: clamp(-60px, -2vw, -18px);
+  bottom: clamp(-48px, -3vh, -16px);
+  width: clamp(260px, 34vw, 520px);
+  height: auto;
+  fill: rgba(53, 44, 36, 0.032);
+  pointer-events: none;
   user-select: none;
-  opacity: 1;
+  transform:
+    translate3d(
+      calc(var(--mw-lx, 0) * -5px),
+      calc(var(--mw-scroll-p, 0) * -48px + var(--mw-ly, 0) * -4px),
+      0
+    )
+    scale(calc(1 + var(--mw-scroll-p, 0) * 0.035));
+  transition: fill 420ms ease;
+  will-change: transform;
 }
 
-.mwHeroPhotoLight {
-  display: block;
+:is(.dark, [data-theme="dark"]) .mwHeroEmbossedMark {
+  fill: rgba(216, 185, 120, 0.038);
 }
 
-.mwHeroPhotoMobile {
-  display: none;
-}
-
-.mwHeroPhotoDark {
-  display: none;
-}
-
-:is(.dark, [data-theme="dark"]) .mwHeroPhotoLight {
-  display: none;
-}
-
-:is(.dark, [data-theme="dark"]) .mwHeroPhotoDark {
-  display: block;
-  height: clamp(72%, 82%, 85%);
-}
-
-/* Foreground typography & CTA — optically aligned to IMAGE 02 landmarks */
-.mwHeroInner {
+/* Central composition container with balanced full-viewport vertical rhythm */
+.mwBrandHeroInner {
   position: relative;
   z-index: 2;
   box-sizing: border-box;
   width: 100%;
-  max-width: 1480px;
-  height: 100%;
-  margin: 0 auto;
+  max-width: 1560px;
   padding:
-    clamp(108px, 14dvh, 148px)
-    clamp(24px, 7.5vw, 112px)
-    clamp(32px, 5dvh, 72px);
+    clamp(104px, 12dvh, 136px)
+    clamp(20px, 5vw, 72px)
+    clamp(40px, 6dvh, 72px);
   display: flex;
+  flex-direction: column;
   align-items: center;
+  justify-content: center;
+  text-align: center;
+  transform: translate3d(0, calc(var(--mw-scroll-p, 0) * -26px), 0);
+  opacity: calc(1 - var(--mw-scroll-p, 0) * 0.48);
+  will-change: transform, opacity;
 }
 
-.mwHeroCopy {
-  width: 100%;
-  max-width: min(44%, 580px);
-  min-width: 0;
-  transform: translateY(clamp(-48px, -4.5dvh, -28px));
-}
-
-.mwHeroTitle {
-  font-family: var(--font-hero-serif), var(--font-serif), Georgia, serif;
-  font-size: clamp(50px, min(5.4vw, 9.6dvh), 92px);
-  font-weight: 400;
-  line-height: 1.03;
-  letter-spacing: -0.025em;
-  color: var(--mw-h-ink);
+/* 02 — Uppercase Introductory Label */
+.mwHeroLabel {
   margin: 0;
-  animation: mwHeroFadeUp 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.mwHeroTitleLine {
-  display: block;
-  white-space: nowrap;
-}
-
-.mwHeroItalic {
-  font-family: var(--font-hero-serif), var(--font-serif), Georgia, serif;
-  font-style: italic;
-  font-weight: 400;
-  padding-right: 0.04em;
-}
-
-.mwHeroDot {
-  color: var(--mw-h-gold);
-  font-style: normal;
-  font-family: var(--font-hero-serif), var(--font-serif), Georgia, serif;
-}
-
-.mwHeroDesc {
   font-family: var(--font-sans);
-  font-size: clamp(16.5px, min(1.28vw, 2.3dvh), 19.5px);
-  font-weight: 400;
-  line-height: 1.56;
-  letter-spacing: -0.01em;
-  color: var(--mw-h-sub);
-  max-width: 470px;
-  margin: clamp(22px, 3.8dvh, 42px) 0 0;
-  animation: mwHeroFadeUp 650ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+  font-size: clamp(11px, 1.05vw, 15.5px);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: clamp(0.22em, 0.38vw, 0.44em);
+  text-transform: uppercase;
+  color: var(--mw-h-ink);
+  opacity: 0.88;
+  transition:
+    opacity 620ms cubic-bezier(0.22, 1, 0.36, 1) 120ms,
+    transform 620ms cubic-bezier(0.22, 1, 0.36, 1) 120ms;
 }
 
-.mwHeroActions {
-  margin-top: clamp(26px, 4dvh, 44px);
-  animation: mwHeroFadeUp 650ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
-}
-
-.mwHeroPrimaryCta {
+/* 03 — Dimensional Sculptural Bronze MERITWISE. Wordmark */
+.mwWordmarkStage {
+  position: relative;
+  margin: clamp(16px, 3dvh, 30px) 0 clamp(18px, 3.2dvh, 34px);
+  padding: 0.08em 0.06em;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 16px;
-  height: clamp(50px, 6.8dvh, 58px);
-  padding: 0 34px;
-  border-radius: 9999px;
-  background-color: var(--mw-h-btn-bg);
-  color: var(--mw-h-btn-ink);
-  font-family: var(--font-sans);
-  font-size: 16.5px;
+  transform: scale(calc(1 - var(--mw-scroll-p, 0) * 0.04));
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.mwWordmarkRow {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.012em;
+  font-family: var(--font-hero-wordmark), var(--font-serif), Georgia, serif;
+  font-size: clamp(42px, min(10.8vw, 18.2dvh), 172px);
   font-weight: 500;
-  letter-spacing: -0.01em;
-  text-decoration: none;
-  box-shadow: var(--mw-h-btn-shadow);
+  line-height: 0.94;
+  letter-spacing: 0.032em;
+  white-space: nowrap;
+  user-select: none;
+}
+
+/* Optical kerning tweaks around R, I, T, W */
+.mwBronzeLetter[data-char="R"] {
+  margin-right: 0.008em;
+}
+.mwBronzeLetter[data-char="I"] {
+  margin-inline: 0.006em;
+}
+.mwBronzeLetter[data-char="T"] {
+  margin-inline: -0.012em;
+}
+.mwBronzeLetter[data-char="W"] {
+  margin-left: -0.014em;
+  margin-right: -0.006em;
+}
+
+/*
+ * Genuine matte antique bronze material (#352C24 / #544739 / #756451 / #A18B70)
+ * with refined 35%-softer directional contact shadow (zero blurry dark halo).
+ */
+/* Brushed antique bronze with fine horizontal micro-grain & richer highlights */
+.mwBronzeLetter {
+  position: relative;
+  display: inline-block;
+  color: transparent;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 246, 224, 0.04) 0px,
+      rgba(255, 246, 224, 0.04) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    linear-gradient(
+      calc(148deg + var(--mw-lx, 0) * 20deg),
+      #b59e80 0%,
+      #847059 18%,
+      #544739 42%,
+      #352c24 64%,
+      #7c6954 84%,
+      #b8a184 100%
+    );
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(
+      calc(2px + var(--mw-lx, 0) * -1.8px)
+      calc(4px + var(--mw-ly, 0) * -1.4px)
+      3.5px
+      rgba(53, 44, 36, 0.14)
+    )
+    drop-shadow(
+      calc(1px + var(--mw-lx, 0) * -0.6px)
+      calc(1.5px + var(--mw-ly, 0) * -0.6px)
+      1px
+      rgba(53, 44, 36, 0.16)
+    );
   transition:
-    background-color 250ms ease,
-    transform 250ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 250ms cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 720ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 760ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 760ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--letter-idx, 0) * 52ms + 180ms);
 }
 
-.mwHeroPrimaryCta:hover {
-  background-color: var(--mw-h-btn-hover);
-  transform: translateY(-1px);
+/* Precision-cut thin metallic extrusion depth layer */
+.mwBronzeLetter::before {
+  content: attr(data-char);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  color: #352c24;
+  text-shadow:
+    0.75px 0.75px 0 #544739,
+    1.5px 1.5px 0 #3f352b,
+    2.25px 2.25px 0 #2d251e,
+    3px 4px 6px rgba(53, 44, 36, 0.14);
+  transform: translate(0.4px, 0.4px);
 }
 
-.mwHeroPrimaryCta:active {
-  transform: scale(0.985);
+:is(.dark, [data-theme="dark"]) .mwBronzeLetter {
+  background-image: linear-gradient(
+    calc(152deg + var(--mw-lx, 0) * 20deg),
+    #f2e5c9 0%,
+    #cfbc9a 28%,
+    #9f8d6e 60%,
+    #c6b28f 84%,
+    #f4e8cf 100%
+  );
+  filter: drop-shadow(
+      calc(4px + var(--mw-lx, 0) * -2.2px)
+      calc(8px + var(--mw-ly, 0) * -1.8px)
+      12px
+      rgba(0, 0, 0, 0.65)
+    );
 }
 
-.mwHeroPrimaryCta:focus-visible {
-  outline: 2px solid var(--mw-h-focus);
+:is(.dark, [data-theme="dark"]) .mwBronzeLetter::before {
+  color: #4f4433;
+  text-shadow:
+    1px 1px 0 #665842,
+    2px 2px 0 #473c2d,
+    3px 3px 0 #2e261c,
+    5px 8px 18px rgba(0, 0, 0, 0.72);
+}
+
+/* One-shot subtle left-to-right specular metallic reflection sweep */
+.mwWordmarkSheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    108deg,
+    transparent 35%,
+    rgba(255, 248, 232, 0.34) 49%,
+    rgba(242, 213, 155, 0.16) 54%,
+    transparent 68%
+  );
+  transform: translateX(-110%);
+  mix-blend-mode: soft-light;
+}
+
+.mwBrandHero[data-reveal="revealed"] .mwWordmarkSheen {
+  animation: mwWordmarkSweep 1000ms cubic-bezier(0.22, 1, 0.36, 1) 1150ms 1 both;
+}
+
+@keyframes mwWordmarkSweep {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(110%);
+  }
+}
+
+/* Official MERITWISE golden logo accent — optically flush with E baseline */
+.mwGoldPeriod {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-end;
+  height: 0.24em;
+  width: auto;
+  margin-left: 0.045em;
+  vertical-align: baseline;
+  transform: translateY(-0.008em);
+  filter: drop-shadow(
+    calc(2px + var(--mw-lx, 0) * -1.4px)
+    calc(4px + var(--mw-ly, 0) * -1.2px)
+    4px
+    rgba(53, 44, 36, 0.16)
+  );
+  transition:
+    opacity 620ms cubic-bezier(0.22, 1, 0.36, 1) 820ms,
+    transform 680ms cubic-bezier(0.22, 1, 0.36, 1) 820ms,
+    filter 320ms ease;
+}
+
+/* Signature brand-to-action link: hovering Explore courses gently lights the logo accent */
+.mwBrandHero:has(.mwHeroCta:hover) .mwGoldPeriod {
+  filter: drop-shadow(
+      calc(2px + var(--mw-lx, 0) * -1.4px)
+      calc(4px + var(--mw-ly, 0) * -1.2px)
+      6px
+      rgba(189, 153, 83, 0.34)
+    )
+    brightness(1.08);
+}
+
+.mwBrandHero:has(.mwHeroCta:hover) .mwGoldAccentGlint {
+  animation: mwGoldCtaLinkedSweep 720ms cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
+}
+
+@keyframes mwGoldCtaLinkedSweep {
+  0% {
+    transform: translateX(0px) skewX(-24deg);
+  }
+  100% {
+    transform: translateX(280px) skewX(-24deg);
+  }
+}
+
+.mwGoldAccentSvg {
+  display: block;
+  height: 100%;
+  width: auto;
+  overflow: visible;
+}
+
+.mwGoldAccentGlint {
+  animation: mwGoldAccentSweep 14s ease-in-out 2.6s infinite;
+}
+
+.mwGoldPeriod:hover {
+  filter: drop-shadow(
+      calc(2px + var(--mw-lx, 0) * -1.4px)
+      calc(4px + var(--mw-ly, 0) * -1.2px)
+      5px
+      rgba(53, 44, 36, 0.22)
+    )
+    brightness(1.06);
+}
+
+@keyframes mwGoldAccentSweep {
+  0%, 90% {
+    transform: translateX(0px) skewX(-24deg);
+  }
+  97% {
+    transform: translateX(280px) skewX(-24deg);
+  }
+  100% {
+    transform: translateX(280px) skewX(-24deg);
+  }
+}
+
+/* 04 — Supporting Description (single crisp line on wide desktop) */
+.mwHeroDesc {
+  margin: 0;
+  max-width: 1100px;
+  font-family: var(--font-sans);
+  font-size: clamp(15.5px, 1.38vw, 21px);
+  font-weight: 400;
+  line-height: 1.54;
+  letter-spacing: -0.01em;
+  color: var(--mw-h-sub);
+  text-wrap: balance;
+  transition:
+    opacity 600ms cubic-bezier(0.22, 1, 0.36, 1) 960ms,
+    transform 600ms cubic-bezier(0.22, 1, 0.36, 1) 960ms;
+}
+
+/* 05 — Precision Black-and-Gold Capsule CTA (~15% enlarged) */
+.mwHeroCtaWrap {
+  margin-top: clamp(32px, 4.6dvh, 52px);
+  transition:
+    opacity 600ms cubic-bezier(0.22, 1, 0.36, 1) 1120ms,
+    transform 600ms cubic-bezier(0.22, 1, 0.36, 1) 1120ms;
+}
+
+.mwHeroCta {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 26px;
+  min-width: clamp(252px, 20.5vw, 308px);
+  height: clamp(62px, 7.8dvh, 72px);
+  padding: 0 11px 0 36px;
+  border-radius: 9999px;
+  text-decoration: none;
+  background: linear-gradient(180deg, #272522 0%, #141312 52%, #0e0e0d 100%);
+  color: #ffffff;
+  border: 1.25px solid rgba(226, 198, 138, 0.82);
+  transform: translate3d(var(--mw-cta-mx, 0px), var(--mw-cta-my, 0px), 0);
+  box-shadow:
+    0 14px 28px -10px rgba(38, 30, 22, 0.28),
+    0 4px 10px -4px rgba(38, 30, 22, 0.16),
+    inset 0 1px 0 rgba(255, 248, 224, 0.24),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.55);
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 260ms ease,
+    background 260ms ease;
+}
+
+:is(.dark, [data-theme="dark"]) .mwHeroCta {
+  background: linear-gradient(180deg, #2b2925 0%, #161513 100%);
+  border-color: rgba(232, 206, 148, 0.8);
+  box-shadow:
+    0 18px 36px -10px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 248, 224, 0.26);
+}
+
+.mwHeroCta:hover {
+  transform: translate3d(var(--mw-cta-mx, 0px), calc(var(--mw-cta-my, 0px) - 2px), 0);
+  border-color: #f2d59b;
+  background: linear-gradient(180deg, #2d2a26 0%, #161513 100%);
+  box-shadow:
+    0 20px 38px -10px rgba(17, 16, 14, 0.42),
+    0 6px 14px -4px rgba(189, 153, 83, 0.22),
+    inset 0 1px 0 rgba(255, 248, 224, 0.32);
+}
+
+.mwHeroCta:active {
+  transform: translateY(0) scale(0.975);
+  box-shadow:
+    0 8px 18px -6px rgba(17, 16, 14, 0.3),
+    inset 0 1px 0 rgba(255, 248, 224, 0.16);
+}
+
+.mwHeroCta:focus-visible {
+  outline: 2px solid var(--mw-h-gold);
   outline-offset: 4px;
 }
 
-.mwHeroArrow {
+.mwHeroCtaLabel {
+  font-family: var(--font-sans);
+  font-size: clamp(16px, 1.2vw, 18.5px);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.mwHeroCtaDisc {
+  position: relative;
+  width: clamp(42px, 5.2dvh, 50px);
+  height: clamp(42px, 5.2dvh, 50px);
+  border-radius: 9999px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: linear-gradient(135deg, #f7e5b8 0%, #dfc07d 28%, #bd9953 56%, #ead298 82%, #a6803a 100%);
+  color: #171614;
+  border: 0.75px solid rgba(255, 242, 207, 0.75);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 250, 232, 0.88),
+    inset 0 -1px 2px rgba(96, 68, 22, 0.42),
+    0 2px 6px rgba(0, 0, 0, 0.28);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), filter 280ms ease, box-shadow 280ms ease;
+}
+
+.mwHeroCta:hover .mwHeroCtaDisc {
+  filter: brightness(1.08);
+  box-shadow:
+    inset 0 1px 1.5px rgba(255, 252, 240, 0.95),
+    0 0 12px rgba(242, 213, 155, 0.38),
+    0 2px 6px rgba(0, 0, 0, 0.28);
+}
+
+.mwHeroCta:active .mwHeroCtaDisc {
+  transform: scale(0.94);
+}
+
+.mwHeroCtaArrow {
   width: 18px;
   height: 18px;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mwHeroCta:hover .mwHeroCtaArrow {
+  transform: translateX(3px);
+}
+
+/* Minimal hairline-separated feature strip beneath CTA */
+.mwHeroFeatures {
+  list-style: none;
+  margin: clamp(38px, 6dvh, 68px) 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px clamp(18px, 2.4vw, 32px);
+  transition:
+    opacity 620ms cubic-bezier(0.22, 1, 0.36, 1) 1240ms,
+    transform 620ms cubic-bezier(0.22, 1, 0.36, 1) 1240ms;
+}
+
+.mwHeroFeatureItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--font-sans);
+  font-size: clamp(13.5px, 1.05vw, 15px);
+  font-weight: 400;
+  letter-spacing: 0.005em;
+  color: var(--mw-h-sub);
+  white-space: nowrap;
+}
+
+.mwHeroFeatureIcon {
+  width: 15px;
+  height: 15px;
+  color: var(--mw-h-gold);
   flex-shrink: 0;
-  transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.mwHeroPrimaryCta:hover .mwHeroArrow {
-  transform: translateX(4px);
+.mwHeroFeatureSep {
+  width: 1px;
+  height: 14px;
+  background-color: rgba(55, 52, 48, 0.22);
 }
 
-@keyframes mwHeroFadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+:is(.dark, [data-theme="dark"]) .mwHeroFeatureSep {
+  background-color: rgba(209, 205, 197, 0.22);
 }
 
-@keyframes mwHeroPhotoSettle {
-  from {
-    opacity: 0.94;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-/* Laptop / Medium Desktop (1024px–1279px) */
-@media (max-width: 1279px) {
-  .mwHeroInner {
-    padding:
-      clamp(96px, 12dvh, 120px)
-      clamp(24px, 5.5vw, 68px)
-      clamp(24px, 4.5dvh, 48px);
-  }
-
-  .mwHeroTitle {
-    font-size: clamp(46px, min(5.2vw, 9.2dvh), 72px);
-  }
-
-  .mwHeroPhoto {
-    height: clamp(66%, 78%, 82%);
-  }
-}
-
-/* Tablet Landscape (768px–1023px) */
-@media (max-width: 1023px) and (orientation: landscape) {
-  .mwHeroCopy {
-    max-width: 48%;
-  }
-
-  .mwHeroTitle {
-    font-size: clamp(38px, min(5.2vw, 10dvh), 58px);
-  }
-
-  .mwHeroDesc {
-    font-size: 15.5px;
-    max-width: 360px;
-  }
-
-  .mwHeroPhoto {
-    height: 76%;
-  }
-}
-
-/* Vertical Full-Viewport Composition — Mobile (<= 767px) & Tablet Portrait */
-@media (max-width: 767px), ((max-width: 1023px) and (orientation: portrait)) {
-  .mwHeroSection {
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
-    min-height: 100vh;
-    min-height: 100dvh;
-    height: 100vh;
-    height: 100dvh;
-    background: linear-gradient(
-      180deg,
-      var(--mw-h-bg) 0%,
-      var(--mw-h-bg) 56%,
-      var(--mw-h-bg-edge) 100%
-    );
-  }
-
-  .mwHeroInner {
-    grid-row: 1;
-    height: auto;
-    padding:
-      clamp(84px, 11.5dvh, 108px)
-      clamp(20px, 6vw, 48px)
-      clamp(8px, 1.8dvh, 20px);
-    align-items: flex-start;
-  }
-
-  .mwHeroCopy {
-    max-width: 100%;
-    transform: none;
-  }
-
-  .mwHeroTitle {
-    font-size: clamp(36px, min(9.8vw, 6.8dvh), 58px);
-    line-height: 1.04;
-    letter-spacing: -0.022em;
-  }
-
-  .mwHeroDesc {
-    font-size: clamp(15.5px, 2.1dvh, 18px);
-    line-height: 1.5;
-    max-width: 38ch;
-    margin-top: clamp(14px, 2.2dvh, 24px);
-  }
-
-  .mwHeroActions {
-    margin-top: clamp(18px, 2.6dvh, 28px);
-  }
-
-  .mwHeroPrimaryCta {
-    height: clamp(48px, 6dvh, 54px);
-    padding: 0 26px;
-    font-size: 15.5px;
-    gap: 14px;
-  }
-
-  .mwHeroPhotoLayer {
-    grid-row: 2;
-    position: relative;
-    inset: auto;
-    width: 100%;
-    height: 100%;
-    min-height: 0;
-    justify-content: center;
-    align-items: flex-end;
-  }
-
-  .mwHeroPhoto {
-    width: 100%;
-    height: 100%;
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
-    object-position: center bottom;
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-
-  .mwHeroPhotoDesktop {
-    display: none !important;
-  }
-
-  .mwHeroPhotoMobile {
-    display: block;
-  }
-
-  :is(.dark, [data-theme="dark"]) .mwHeroPhotoMobile {
+@media (max-width: 639px) {
+  .mwHeroFeatureSep {
     display: none;
   }
 
-  :is(.dark, [data-theme="dark"]) .mwHeroPhotoDark {
-    display: block;
-    height: 100%;
-    object-position: 78% bottom;
-    object-fit: cover;
+  .mwHeroFeatures {
+    gap: 10px 20px;
+  }
+}
+
+/* First-visit cinematic emergence initial state */
+.mwBrandHero[data-reveal="initial"] .mwHeroLabel {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+.mwBrandHero[data-reveal="initial"] .mwBronzeLetter {
+  opacity: 0.14;
+  transform: translateY(10px) scale(0.985);
+  filter: none;
+}
+
+.mwBrandHero[data-reveal="initial"] .mwGoldPeriod {
+  opacity: 0;
+  transform: translateY(4px) scale(0.86);
+}
+
+.mwBrandHero[data-reveal="initial"] .mwHeroDesc {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.mwBrandHero[data-reveal="initial"] .mwHeroCtaWrap {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.mwBrandHero[data-reveal="initial"] .mwHeroFeatures {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+/* Returning visits & reduced-motion: completed immediately without replay */
+.mwBrandHero[data-reveal="instant"] .mwHeroLabel,
+.mwBrandHero[data-reveal="instant"] .mwBronzeLetter,
+.mwBrandHero[data-reveal="instant"] .mwGoldPeriod,
+.mwBrandHero[data-reveal="instant"] .mwHeroDesc,
+.mwBrandHero[data-reveal="instant"] .mwHeroCtaWrap,
+.mwBrandHero[data-reveal="instant"] .mwHeroFeatures {
+  transition: none;
+}
+
+/* Mobile & Tablet Fine-Tuning */
+@media (max-width: 767px) {
+  .mwWordmarkRow {
+    font-size: clamp(38px, 12.6vw, 76px);
+    letter-spacing: 0.02em;
+  }
+
+  .mwHeroLabel {
+    font-size: clamp(10px, 2.8vw, 12px);
+    letter-spacing: 0.18em;
+  }
+
+  .mwHeroDesc {
+    max-width: 34ch;
+  }
+
+  .mwHeroCta {
+    min-width: 214px;
+    height: 54px;
+    padding: 0 8px 0 26px;
+    gap: 16px;
+  }
+
+  .mwHeroCtaDisc {
+    width: 38px;
+    height: 38px;
+  }
+}
+
+@media (max-width: 360px) {
+  .mwWordmarkRow {
+    font-size: 36px;
   }
 }
 
 /* Short-height landscape safeguard */
 @media (max-height: 520px) and (orientation: landscape) {
-  .mwHeroSection {
-    min-height: 100dvh;
-    height: auto;
+  .mwBrandHeroInner {
+    padding: 78px 32px 28px;
   }
 
-  .mwHeroInner {
-    padding: 78px clamp(20px, 5vw, 48px) 24px;
+  .mwWordmarkRow {
+    font-size: clamp(42px, 16dvh, 92px);
   }
 
-  .mwHeroTitle {
-    font-size: clamp(32px, 9dvh, 46px);
-  }
-
-  .mwHeroDesc {
-    font-size: 14.5px;
-    margin-top: 12px;
-  }
-
-  .mwHeroActions {
-    margin-top: 16px;
-  }
-
-  .mwHeroPrimaryCta {
-    height: 44px;
-    padding: 0 22px;
-    font-size: 14.5px;
+  .mwHeroCtaWrap {
+    margin-top: 20px;
   }
 }
 
-/* Very narrow mobile safeguard (320px) */
-@media (max-width: 350px) {
-  .mwHeroTitle {
-    font-size: 34px;
-  }
-
-  .mwHeroTitleLine {
-    white-space: normal;
-  }
-}
-
+/* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  .mwHeroTitle,
-  .mwHeroDesc,
-  .mwHeroActions,
-  .mwHeroPhotoLayer {
-    animation: none;
+  .mwHeroDaylight,
+  .mwGoldAccentGlint,
+  .mwWordmarkSheen {
+    animation: none !important;
   }
 
-  .mwHeroPrimaryCta,
-  .mwHeroArrow {
-    transition: none;
+  .mwHeroLabel,
+  .mwBronzeLetter,
+  .mwGoldPeriod,
+  .mwHeroDesc,
+  .mwHeroCtaWrap,
+  .mwHeroCta,
+  .mwHeroCtaDisc,
+  .mwHeroCtaArrow {
+    transition: none !important;
+  }
+
+  .mwBrandHeroInner,
+  .mwWordmarkStage {
+    transform: none !important;
+    opacity: 1 !important;
   }
 }

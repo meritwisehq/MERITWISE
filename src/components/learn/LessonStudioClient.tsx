@@ -49,8 +49,6 @@ export function LessonStudioClient({ course, currentLesson }: LessonStudioClient
   const [splitView, setSplitView] = useState(false);
   const [activeTab, setActiveTab] = useState("overview");
   const [saveState, setSaveState] = useState<"saved" | "saving" | "local">("local");
-  const [noteInput, setNoteInput] = useState("");
-  const [notes, setNotes] = useState<Array<{ id: string; text: string; at: string }>>([]);
   const [bookmarks, setBookmarks] = useState<Array<{ id: string; label: string }>>([]);
   const [courseCompleted, setCourseCompleted] = useState(false);
 
@@ -133,16 +131,6 @@ export function LessonStudioClient({ course, currentLesson }: LessonStudioClient
     }
   };
 
-  const addNote = () => {
-    const trimmed = noteInput.trim();
-    if (!trimmed) return;
-    setNotes((prev) => [
-      { id: `${Date.now()}`, text: trimmed, at: new Date().toLocaleTimeString("en-IN") },
-      ...prev,
-    ]);
-    setNoteInput("");
-  };
-
   const addBookmark = () => {
     const timeNote =
       currentLesson.kind === "audio" && audioTime > 0 ? ` at ${formatClock(audioTime)}` : "";
@@ -165,7 +153,7 @@ export function LessonStudioClient({ course, currentLesson }: LessonStudioClient
     if (audioRef.current) audioRef.current.playbackRate = rate;
   };
 
-  // Keyboard-first Lesson Studio shortcuts (Space, J/L ±15s, M split-view, N personal notes)
+  // Keyboard-first Lesson Studio shortcuts (Space, J/L ±15s, M split-view)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -175,8 +163,6 @@ export function LessonStudioClient({ course, currentLesson }: LessonStudioClient
       const k = e.key.toLowerCase();
       if (k === "m") {
         setSplitView((v) => !v);
-      } else if (k === "n") {
-        setActiveTab("personal");
       } else if (k === "j") {
         skipAudio(-15);
       } else if (k === "l") {
@@ -608,7 +594,7 @@ export function LessonStudioClient({ course, currentLesson }: LessonStudioClient
                 { id: "overview", label: "Overview" },
                 { id: "notes_pdf", label: "PDF notes" },
                 { id: "slides_pdf", label: "Slides (PDF)" },
-                { id: "personal", label: "Notes & bookmarks", count: notes.length + bookmarks.length },
+                { id: "bookmarks", label: "Bookmarks", count: bookmarks.length },
               ]}
             />
 
@@ -690,61 +676,24 @@ export function LessonStudioClient({ course, currentLesson }: LessonStudioClient
                 </div>
               )}
 
-              {activeTab === "personal" && (
-                <div className="space-y-5">
-                  <div className="flex flex-col sm:flex-row gap-2">
-                    <input
-                      type="text"
-                      value={noteInput}
-                      onChange={(e) => setNoteInput(e.target.value)}
-                      onKeyDown={(e) => e.key === "Enter" && addNote()}
-                      placeholder="Write a private study note for this lesson…"
-                      className="flex-1 min-h-[44px] px-4 rounded-[12px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[14px]"
-                    />
-                    <button
-                      type="button"
-                      onClick={addNote}
-                      className="min-h-[44px] px-5 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[14px] font-semibold"
-                    >
-                      Save note
-                    </button>
-                  </div>
-
-                  {notes.length > 0 && (
-                    <ul className="space-y-2">
-                      {notes.map((n) => (
+              {activeTab === "bookmarks" && (
+                <div className="space-y-4">
+                  {bookmarks.length > 0 ? (
+                    <ul className="space-y-2 text-[14px] text-[var(--mw-ink-muted)]">
+                      {bookmarks.map((b) => (
                         <li
-                          key={n.id}
-                          className="p-3.5 rounded-[12px] bg-[var(--mw-surface-muted)]/70 text-[14px] flex justify-between gap-4"
+                          key={b.id}
+                          className="p-3.5 rounded-[12px] bg-[var(--mw-surface-muted)]/70 flex items-center gap-2.5"
                         >
-                          <span>{n.text}</span>
-                          <span className="text-[11px] tabular text-[var(--mw-ink-subtle)] shrink-0">
-                            {n.at}
-                          </span>
+                          <Bookmark className="w-4 h-4 text-[var(--mw-deep-gold)] shrink-0" />
+                          <span className="text-[var(--mw-ink)]">{b.label}</span>
                         </li>
                       ))}
                     </ul>
-                  )}
-
-                  {bookmarks.length > 0 && (
-                    <div className="pt-3 border-t border-[var(--mw-border)] space-y-2">
-                      <p className="text-[12px] font-semibold uppercase tracking-wider text-[var(--mw-ink-subtle)]">
-                        Saved bookmarks
-                      </p>
-                      <ul className="space-y-1.5 text-[13.5px] text-[var(--mw-ink-muted)]">
-                        {bookmarks.map((b) => (
-                          <li key={b.id} className="flex items-center gap-2">
-                            <Bookmark className="w-3.5 h-3.5 text-[var(--mw-deep-gold)]" />
-                            <span>{b.label}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-
-                  {notes.length === 0 && bookmarks.length === 0 && (
-                    <p className="text-[13.5px] text-[var(--mw-ink-muted)]">
-                      No notes or bookmarks saved yet. Sign in to sync them across all your devices.
+                  ) : (
+                    <p className="text-[14px] text-[var(--mw-ink-muted)]">
+                      No bookmarks saved for this lesson yet. Use the bookmark button in the player
+                      to save timestamps or lessons for quick review.
                     </p>
                   )}
                 </div>
