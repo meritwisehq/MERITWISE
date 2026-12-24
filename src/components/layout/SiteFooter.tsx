@@ -82,6 +82,17 @@ export function SiteFooter() {
             <p className="text-[15px] leading-[1.6] text-[var(--mw-ink-muted)] max-w-[300px]">
               Curated self-paced courses and verifiable certifications for learners across India.
             </p>
+            <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[var(--mw-ink-subtle)]">
+              A Product of{" "}
+              <a
+                href="https://axiomis.in"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[var(--mw-ink)] hover:underline underline-offset-4 transition-colors"
+              >
+                Axiomis Technologies
+              </a>
+            </p>
             <div
               className="inline-flex items-center gap-0.5 p-1 rounded-full border border-[var(--mw-border)] bg-[var(--mw-surface)]"
               role="group"
@@ -129,7 +140,18 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-14 pt-6 border-t border-[var(--mw-border)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-[13px] text-[var(--mw-ink-subtle)]">
-          <p>© {new Date().getFullYear()} MERITWISE · meritwise.in · India (INR)</p>
+          <p>
+            © {new Date().getFullYear()} MERITWISE · A Product of{" "}
+            <a
+              href="https://axiomis.in"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-[var(--mw-ink)] transition-colors"
+            >
+              AXIOMIS TECHNOLOGIES
+            </a>{" "}
+            · meritwise.in · India (INR)
+          </p>
           <div className="flex flex-wrap items-center gap-5">
             <Link href="/cookie-policy" className="hover:text-[var(--mw-ink)] transition-colors">
               Cookies

@@ -109,8 +109,27 @@ export function SignatureHero({ skipIntro = false }: SignatureHeroProps) {
               </motion.span>
             ))}
           </div>
-          <span className="sr-only">MERITWISE</span>
+          <span className="sr-only">MERITWISE — A Product of AXIOMIS TECHNOLOGIES</span>
         </motion.div>
+
+        {/* Subtle editorial attribution sitting cleanly above the hairline rule */}
+        <motion.p
+          style={{ opacity: ruleOpacity }}
+          initial={playIntro ? { opacity: 0 } : false}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.6, delay: playIntro ? 0.3 : 0, ease: EASE }}
+          className="text-center text-[10px] sm:text-[10.5px] font-medium uppercase tracking-[0.26em] text-[#524F49] dark:text-[#B9B5AC] pb-2 shrink-0"
+        >
+          A Product of{" "}
+          <a
+            href="https://axiomis.in"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[#111110] dark:text-[#F5F3ED] hover:underline underline-offset-4 transition-colors"
+          >
+            AXIOMIS TECHNOLOGIES
+          </a>
+        </motion.p>
 
         {/* Hairline divider drawing cleanly beneath masthead */}
         <motion.div

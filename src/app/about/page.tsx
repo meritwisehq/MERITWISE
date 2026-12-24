@@ -3,24 +3,29 @@ import { InfoPage } from "@/components/layout/InfoPage";
 
 export const metadata = {
   title: "About MERITWISE",
-  description: "An independent online learning and optional certification platform built for learners in India.",
+  description:
+    "MERITWISE is a digital learning and professional certification platform — a product of AXIOMIS TECHNOLOGIES.",
   alternates: { canonical: "/about" },
 };
 
 export default function Page() {
   return (
     <InfoPage
-      eyebrow="About"
+      eyebrow="A Product of AXIOMIS TECHNOLOGIES"
       title="About MERITWISE"
-      lead="An independent online learning and optional certification platform built for learners in India."
+      lead="A premium digital learning and professional certification platform, owned and operated by AXIOMIS TECHNOLOGIES (axiomis.in). Learn smarter. Achieve more."
       sections={[
         {
-          heading: "Our belief",
-          body: "High-quality education should be open to everyone without paywalls or pressure. Formal assessment and long-term verification remain optional and transparently priced.",
+          heading: "Bridging academia and industry",
+          body: "MERITWISE is designed to bridge the gap between academic knowledge and industry-relevant competencies through structured, self-paced learning for students, graduates, and working professionals.",
         },
         {
-          heading: "Calm, learner-first experience",
-          body: "No distracting pop-ups, no spam, and no artificial urgency — just thoughtfully structured courses, clear standards, and credentials you can stand behind.",
+          heading: "Three core domains",
+          body: "Technology (Artificial Intelligence, Generative AI, Data Science, Full-Stack Development, Cloud Computing and more), Core Engineering (VLSI, Semiconductor Engineering, Embedded Systems, IoT and Electronics), and Business (Financial Modelling, Business Communication, Entrepreneurship and Startup Management).",
+        },
+        {
+          heading: "Outcome-driven learning",
+          body: "Curated video lectures, comprehensive digital textbooks, module-wise assessments, learning analytics, and verifiable professional certifications upon successful course completion.",
         },
       ]}
       cta={{ label: "Explore courses", href: "/courses" }}
