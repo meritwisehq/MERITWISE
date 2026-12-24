@@ -11,13 +11,11 @@ interface DisciplineSlide {
   headline: string;
   description: string;
   href: string;
-  /** Primary deep gradient canvas */
   baseGradient: string;
-  /** Morphing ambient liquid color blobs */
   orbA: string;
   orbB: string;
-  /** Subtle champagne-gold tint matching each palette */
-  goldTint: string;
+  orbC: string;
+  emblemGlow: string;
 }
 
 const SLIDE_DURATION_MS = 6500;
@@ -31,10 +29,11 @@ const SLIDES: DisciplineSlide[] = [
     description: "Software engineering, artificial intelligence and data science.",
     href: "/courses?q=Technology",
     baseGradient:
-      "linear-gradient(128deg, #101720 0%, #1B2836 52%, #13161B 100%)",
-    orbA: "radial-gradient(circle, rgba(96, 128, 158, 0.42) 0%, rgba(96, 128, 158, 0) 70%)",
-    orbB: "radial-gradient(circle, rgba(204, 174, 112, 0.22) 0%, rgba(204, 174, 112, 0) 70%)",
-    goldTint: "#DFC589",
+      "linear-gradient(125deg, #1E242B 0%, #2B3B4B 48%, #202831 100%)",
+    orbA: "radial-gradient(circle, rgba(96, 134, 168, 0.52) 0%, rgba(96, 134, 168, 0) 68%)",
+    orbB: "radial-gradient(circle, rgba(220, 192, 128, 0.28) 0%, rgba(220, 192, 128, 0) 70%)",
+    orbC: "radial-gradient(circle, rgba(132, 158, 184, 0.26) 0%, rgba(132, 158, 184, 0) 66%)",
+    emblemGlow: "rgba(182, 204, 224, 0.2)",
   },
   {
     id: "business",
@@ -43,10 +42,11 @@ const SLIDES: DisciplineSlide[] = [
     description: "Finance, strategy and entrepreneurship.",
     href: "/courses?q=Business",
     baseGradient:
-      "linear-gradient(128deg, #1A1410 0%, #312319 52%, #141210 100%)",
-    orbA: "radial-gradient(circle, rgba(168, 126, 86, 0.38) 0%, rgba(168, 126, 86, 0) 70%)",
-    orbB: "radial-gradient(circle, rgba(214, 181, 114, 0.24) 0%, rgba(214, 181, 114, 0) 70%)",
-    goldTint: "#E6CB8E",
+      "linear-gradient(125deg, #271E17 0%, #463223 48%, #2A211A 100%)",
+    orbA: "radial-gradient(circle, rgba(182, 134, 86, 0.5) 0%, rgba(182, 134, 86, 0) 68%)",
+    orbB: "radial-gradient(circle, rgba(230, 199, 134, 0.3) 0%, rgba(230, 199, 134, 0) 70%)",
+    orbC: "radial-gradient(circle, rgba(148, 108, 72, 0.28) 0%, rgba(148, 108, 72, 0) 66%)",
+    emblemGlow: "rgba(232, 202, 144, 0.22)",
   },
   {
     id: "electronics",
@@ -55,10 +55,11 @@ const SLIDES: DisciplineSlide[] = [
     description: "Semiconductors, VLSI and embedded systems.",
     href: "/courses?q=Electronics",
     baseGradient:
-      "linear-gradient(128deg, #0D1916 0%, #1A332D 52%, #101514 100%)",
-    orbA: "radial-gradient(circle, rgba(64, 128, 114, 0.4) 0%, rgba(64, 128, 114, 0) 70%)",
-    orbB: "radial-gradient(circle, rgba(201, 173, 112, 0.22) 0%, rgba(201, 173, 112, 0) 70%)",
-    goldTint: "#DEC486",
+      "linear-gradient(125deg, #162925 0%, #234941 48%, #182C28 100%)",
+    orbA: "radial-gradient(circle, rgba(72, 152, 134, 0.48) 0%, rgba(72, 152, 134, 0) 68%)",
+    orbB: "radial-gradient(circle, rgba(220, 194, 130, 0.28) 0%, rgba(220, 194, 130, 0) 70%)",
+    orbC: "radial-gradient(circle, rgba(110, 172, 156, 0.24) 0%, rgba(110, 172, 156, 0) 66%)",
+    emblemGlow: "rgba(182, 218, 204, 0.2)",
   },
   {
     id: "communication",
@@ -67,22 +68,22 @@ const SLIDES: DisciplineSlide[] = [
     description: "Articulation, influence and professional excellence.",
     href: "/courses?q=Communication",
     baseGradient:
-      "linear-gradient(128deg, #1C1014 0%, #351C24 52%, #151314 100%)",
-    orbA: "radial-gradient(circle, rgba(146, 84, 102, 0.38) 0%, rgba(146, 84, 102, 0) 70%)",
-    orbB: "radial-gradient(circle, rgba(208, 178, 118, 0.22) 0%, rgba(208, 178, 118, 0) 70%)",
-    goldTint: "#E2C88C",
+      "linear-gradient(125deg, #2B1E25 0%, #4A303E 48%, #2E2429 100%)",
+    orbA: "radial-gradient(circle, rgba(164, 102, 124, 0.46) 0%, rgba(164, 102, 124, 0) 68%)",
+    orbB: "radial-gradient(circle, rgba(224, 196, 136, 0.28) 0%, rgba(224, 196, 136, 0) 70%)",
+    orbC: "radial-gradient(circle, rgba(138, 104, 118, 0.28) 0%, rgba(138, 104, 118, 0) 66%)",
+    emblemGlow: "rgba(222, 192, 198, 0.2)",
   },
 ];
 
 /**
- * Brand-centric animated hero carousel replacing only the hero video frame.
+ * Refined MERITWISE multidisciplinary hero carousel.
  *
- * - Exact 16:9 sharp-edged editorial footprint matching `EditorialFilm`
- * - Persistent oversized sculptural MERITWISE emblem (`/brand/logo-gold.webp` & `/brand/logo-light.webp`)
- * - Fluidly morphing atmospheric palettes across 4 disciplines
- * - Pointer-responsive lighting & restrained dimensional parallax
- * - Auto-advance (6.5s) with ivory active tab, champagne-gold progress bar,
- *   touch swipe, keyboard arrows, viewport pause, and reduced-motion support
+ * - Exact 16:9 sharp-edged container matching `EditorialFilm`
+ * - Recognisable transparent MERITWISE emblem (75–85% visible, vertically centered right)
+ * - Zero rectangular logo bounding box or muddy dark gradients
+ * - Luminous multilayered fluid atmosphere with champagne-gold light
+ * - Integrated liquid-glass floating tab rail with animated ivory active capsule
  */
 export function HeroDisciplineCarousel() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -91,27 +92,23 @@ export function HeroDisciplineCarousel() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [userPaused, setUserPaused] = useState(false);
   const [inView, setInView] = useState(true);
-  const [pointer, setPointer] = useState({ x: 0.68, y: 0.48, inside: false });
+  const [pointer, setPointer] = useState({ x: 0.72, y: 0.48, inside: false });
   const touchStartXRef = useRef<number | null>(null);
 
   const isRunning = inView && !userPaused && !prefersReducedMotion;
   const activeSlide = SLIDES[activeIndex]!;
 
-  // Pause outside viewport
   useEffect(() => {
     const node = containerRef.current;
     if (!node) return;
     const io = new IntersectionObserver(
-      (entries) => {
-        setInView(entries[0]?.isIntersecting ?? true);
-      },
+      (entries) => setInView(entries[0]?.isIntersecting ?? true),
       { threshold: 0.15 }
     );
     io.observe(node);
     return () => io.disconnect();
   }, []);
 
-  // Auto-advance every 6.5s while visible and unpaused
   useEffect(() => {
     if (!isRunning) return;
     const timer = window.setTimeout(() => {
@@ -127,13 +124,15 @@ export function HeroDisciplineCarousel() {
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== "mouse" || !containerRef.current) return;
     const rect = containerRef.current.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / Math.max(1, rect.width);
-    const y = (e.clientY - rect.top) / Math.max(1, rect.height);
-    setPointer({ x, y, inside: true });
+    setPointer({
+      x: (e.clientX - rect.left) / Math.max(1, rect.width),
+      y: (e.clientY - rect.top) / Math.max(1, rect.height),
+      inside: true,
+    });
   };
 
   const handlePointerLeave = () => {
-    setPointer({ x: 0.68, y: 0.48, inside: false });
+    setPointer({ x: 0.72, y: 0.48, inside: false });
   };
 
   const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
@@ -161,9 +160,9 @@ export function HeroDisciplineCarousel() {
     }
   };
 
-  // Subtle restrained dimensional parallax (zero rotation/distortion)
-  const parallaxX = prefersReducedMotion ? 0 : (pointer.x - 0.5) * -14;
-  const parallaxY = prefersReducedMotion ? 0 : (pointer.y - 0.5) * -10;
+  // Restrained dimensional parallax (zero rotation/distortion)
+  const parallaxX = prefersReducedMotion ? 0 : (pointer.x - 0.5) * -12;
+  const parallaxY = prefersReducedMotion ? 0 : (pointer.y - 0.5) * -8;
 
   return (
     <div
@@ -177,132 +176,144 @@ export function HeroDisciplineCarousel() {
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
       onKeyDown={handleKeyDown}
-      className="relative w-full aspect-[16/9] overflow-hidden bg-[#12161B] text-[#F8F6F0] select-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#CBB076]"
+      className="relative w-full aspect-[16/9] overflow-hidden bg-[#1E242B] text-[#F8F6F0] select-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#DFC589]"
     >
-      {/* Fluidly morphing atmospheric base gradients (all mounted for seamless crossfade) */}
+      {/* Luminous multilayered fluid gradient atmospheres (all mounted for seamless crossfade) */}
       {SLIDES.map((slide, idx) => {
         const active = idx === activeIndex;
         return (
           <div
             key={slide.id}
             aria-hidden="true"
-            className="absolute inset-0 transition-opacity duration-[1200ms] ease-out"
+            className="absolute inset-0 transition-opacity duration-[1300ms] ease-out"
             style={{
               opacity: active ? 1 : 0,
               background: slide.baseGradient,
             }}
           >
-            {/* Slow breathing liquid atmospheric orb A */}
+            {/* Primary atmospheric pool */}
             <motion.div
-              className="absolute -left-[12%] -top-[18%] w-[78%] h-[110%] rounded-full will-change-transform"
-              style={{ background: slide.orbA, filter: "blur(52px)" }}
+              className="absolute -left-[10%] -top-[22%] w-[82%] h-[118%] rounded-full will-change-transform"
+              style={{ background: slide.orbA, filter: "blur(56px)" }}
               animate={
                 prefersReducedMotion || !active || !inView
                   ? undefined
-                  : { x: ["0%", "8%", "0%"], y: ["0%", "6%", "0%"], scale: [1, 1.08, 1] }
+                  : { x: ["0%", "7%", "0%"], y: ["0%", "5%", "0%"], scale: [1, 1.07, 1] }
               }
-              transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
+              transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
             />
-            {/* Slow breathing liquid atmospheric orb B (champagne-gold undertone) */}
+            {/* Secondary champagne-gold atmospheric bloom */}
             <motion.div
-              className="absolute -right-[8%] -bottom-[24%] w-[68%] h-[96%] rounded-full will-change-transform"
-              style={{ background: slide.orbB, filter: "blur(60px)" }}
+              className="absolute -right-[6%] -bottom-[20%] w-[72%] h-[106%] rounded-full will-change-transform"
+              style={{ background: slide.orbB, filter: "blur(64px)" }}
               animate={
                 prefersReducedMotion || !active || !inView
                   ? undefined
-                  : { x: ["0%", "-6%", "0%"], y: ["0%", "-7%", "0%"], scale: [1.04, 0.96, 1.04] }
+                  : { x: ["0%", "-6%", "0%"], y: ["0%", "-6%", "0%"], scale: [1.03, 0.96, 1.03] }
               }
-              transition={{ duration: 16, repeat: Infinity, ease: "easeInOut" }}
+              transition={{ duration: 17, repeat: Infinity, ease: "easeInOut" }}
+            />
+            {/* Soft upper-right luminous wash framing the emblem */}
+            <motion.div
+              className="absolute right-[6%] -top-[16%] w-[52%] h-[88%] rounded-full will-change-transform"
+              style={{ background: slide.orbC, filter: "blur(52px)" }}
+              animate={
+                prefersReducedMotion || !active || !inView
+                  ? undefined
+                  : { x: ["0%", "4%", "0%"], y: ["0%", "8%", "0%"] }
+              }
+              transition={{ duration: 13, repeat: Infinity, ease: "easeInOut" }}
             />
           </div>
         );
       })}
 
-      {/* Ultra-fine matte film grain lending physical editorial texture */}
+      {/* Ultra-fine matte film texture */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.14] mix-blend-overlay"
+        className="pointer-events-none absolute inset-0 opacity-[0.1] mix-blend-overlay"
         style={{
           backgroundImage:
-            "radial-gradient(rgba(255,255,255,0.4) 0.55px, transparent 0.55px)",
-          backgroundSize: "10px 10px",
+            "radial-gradient(rgba(255,255,255,0.45) 0.5px, transparent 0.5px)",
+          backgroundSize: "11px 11px",
         }}
       />
 
-      {/* Pointer-responsive optical lighting sheen */}
+      {/* Pointer-responsive optical ambient lighting */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 transition-opacity duration-500"
         style={{
-          opacity: pointer.inside ? 0.9 : 0.45,
-          background: `radial-gradient(520px circle at ${(pointer.x * 100).toFixed(1)}% ${(pointer.y * 100).toFixed(1)}%, rgba(235, 214, 165, 0.16), transparent 64%)`,
+          opacity: pointer.inside ? 0.95 : 0.42,
+          background: `radial-gradient(540px circle at ${(pointer.x * 100).toFixed(1)}% ${(pointer.y * 100).toFixed(1)}%, rgba(242, 222, 174, 0.18), transparent 62%)`,
         }}
       />
 
-      {/* Persistent oversized sculptural MERITWISE emblem (85–110% height, cropped right & bottom) */}
+      {/* Soft optical halo behind the emblem so it floats seamlessly within the atmosphere */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-0 w-[72%] flex items-end justify-end overflow-hidden"
+        className="pointer-events-none absolute right-[4%] top-1/2 -translate-y-1/2 w-[52%] h-[78%] rounded-full transition-colors duration-[1300ms] ease-out"
+        style={{
+          background: `radial-gradient(circle, ${activeSlide.emblemGlow} 0%, rgba(255,255,255,0) 68%)`,
+          filter: "blur(36px)",
+        }}
+      />
+
+      {/* Persistent transparent MERITWISE emblem (75–85% visible, vertically centered right, zero bounding box) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 right-0 w-[62%] flex items-center justify-end overflow-hidden pb-6"
       >
         <div
-          className="relative h-[98%] sm:h-[104%] aspect-[1.65/1] translate-x-[22%] translate-y-[14%] transition-transform duration-500 ease-out will-change-transform"
+          className="relative h-[62%] sm:h-[68%] aspect-[1.65/1] transition-transform duration-500 ease-out will-change-transform"
           style={{
-            transform: `translate3d(${parallaxX.toFixed(1)}px, ${parallaxY.toFixed(1)}px, 0) translateX(22%) translateY(14%)`,
+            transform: `translate3d(${parallaxX.toFixed(1)}px, ${parallaxY.toFixed(1)}px, 0) translateX(12%)`,
           }}
         >
-          {/* Diffused frosted-glass optical refraction backing */}
+          {/* Diffused frosted-glass optical backing (transparent asset only) */}
           <img
             src="/brand/logo-light.webp"
             alt=""
-            className="absolute inset-0 w-full h-full object-contain opacity-[0.14] blur-[14px] scale-[1.03]"
+            className="absolute inset-0 w-full h-full object-contain opacity-[0.16] blur-[10px] scale-[1.02]"
           />
 
-          {/* Subtle satin-metallic structural body */}
+          {/* Subtle satin-metallic light structure */}
           <img
             src="/brand/logo-light.webp"
             alt=""
-            className="absolute inset-0 w-full h-full object-contain opacity-[0.16] mix-blend-screen"
+            className="absolute inset-0 w-full h-full object-contain opacity-[0.22]"
           />
 
-          {/* Authentic gold sculptural layer preserving exact geometry & detached gold dot */}
+          {/* Authentic transparent gold emblem preserving exact geometry & detached golden dot */}
           <img
             src="/brand/logo-gold.webp"
             alt=""
-            className="absolute inset-0 w-full h-full object-contain opacity-[0.38] drop-shadow-[0_18px_42px_rgba(0,0,0,0.42)]"
+            className="absolute inset-0 w-full h-full object-contain opacity-[0.62] drop-shadow-[0_14px_30px_rgba(0,0,0,0.28)] transition-[filter] duration-500"
             style={{
-              filter: `brightness(${pointer.inside ? 1.12 : 1.04}) saturate(0.92)`,
-            }}
-          />
-
-          {/* Soft directional specular highlight sweeping softly with pointer */}
-          <div
-            className="absolute inset-0 mix-blend-soft-light transition-opacity duration-500"
-            style={{
-              opacity: pointer.inside ? 0.55 : 0.28,
-              background: `linear-gradient(125deg, transparent 22%, ${activeSlide.goldTint} 50%, transparent 78%)`,
+              filter: `brightness(${pointer.inside ? 1.1 : 1.02}) contrast(1.02) saturate(0.95)`,
             }}
           />
         </div>
       </div>
 
-      {/* Left-edge protective gradient scrim ensuring crisp editorial typography contrast */}
+      {/* Gentle left-side scrim protecting foreground editorial typography */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "linear-gradient(90deg, rgba(10, 10, 10, 0.52) 0%, rgba(10, 10, 10, 0.22) 46%, rgba(10, 10, 10, 0) 76%), linear-gradient(180deg, rgba(10, 10, 10, 0.14) 0%, rgba(10, 10, 10, 0) 32%, rgba(10, 10, 10, 0.36) 100%)",
+            "linear-gradient(90deg, rgba(16, 18, 22, 0.36) 0%, rgba(16, 18, 22, 0.14) 44%, rgba(16, 18, 22, 0) 74%)",
         }}
       />
 
-      {/* Minimal pause / play control positioned top-right (well clear of the bottom-right page curl) */}
+      {/* Minimal pause / play control positioned top-right */}
       {!prefersReducedMotion && (
         <button
           type="button"
           onClick={() => setUserPaused((p) => !p)}
           aria-label={userPaused ? "Play discipline carousel" : "Pause discipline carousel"}
           aria-pressed={userPaused}
-          className="absolute top-3.5 right-3.5 z-30 w-8 h-8 flex items-center justify-center rounded-full bg-black/35 hover:bg-black/55 text-[#F8F6F0] backdrop-blur-md border border-white/15 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#DFC589]"
+          className="absolute top-3.5 right-3.5 z-30 w-8 h-8 flex items-center justify-center rounded-full bg-white/[0.1] hover:bg-white/[0.18] text-[#F8F6F0] backdrop-blur-md transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#DFC589]"
         >
           {userPaused ? (
             <Play className="w-3.5 h-3.5 ml-[1px]" strokeWidth={1.85} />
@@ -312,75 +323,86 @@ export function HeroDisciplineCarousel() {
         </button>
       )}
 
-      {/* Left-aligned editorial slide typography */}
+      {/* Left-aligned refined editorial typography (complements hero headline without competing) */}
       <Link
         href={activeSlide.href}
-        className="group relative z-20 flex flex-col justify-center h-[calc(100%-52px)] sm:h-[calc(100%-56px)] px-6 sm:px-9 md:px-11 max-w-[66%] sm:max-w-[58%] focus-visible:outline-none"
+        className="relative z-20 flex flex-col justify-center h-[calc(100%-56px)] sm:h-[calc(100%-62px)] px-7 sm:px-10 md:px-12 max-w-[60%] sm:max-w-[54%] focus-visible:outline-none"
         aria-label={`${activeSlide.label}: ${activeSlide.headline}`}
       >
         <AnimatePresence mode="wait">
           <motion.div
             key={activeSlide.id}
-            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
+            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -10 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
             transition={{ duration: prefersReducedMotion ? 0.15 : 0.55, ease: EASE_OUT }}
-            className="space-y-2.5 sm:space-y-3.5"
+            className="space-y-3"
           >
             <h2
-              className="font-wordmark font-medium tracking-[-0.025em] leading-[1.03] text-[#FCFBF8] drop-shadow-[0_2px_18px_rgba(0,0,0,0.28)]"
-              style={{ fontSize: "clamp(1.55rem, 3.1vw, 2.85rem)" }}
+              className="font-wordmark font-medium tracking-[-0.02em] leading-[1.08] text-[#FCFBF8]"
+              style={{ fontSize: "clamp(1.38rem, 2.5vw, 2.28rem)" }}
             >
               {activeSlide.headline}
             </h2>
-            <p className="text-[12px] sm:text-[13.5px] md:text-[14.5px] leading-[1.52] text-[#E6E2D8]/90 max-w-[34ch]">
+            <p className="text-[12px] sm:text-[13.2px] md:text-[14px] leading-[1.58] tracking-[0.005em] text-[#F1EDE4]/88 max-w-[32ch]">
               {activeSlide.description}
             </p>
           </motion.div>
         </AnimatePresence>
       </Link>
 
-      {/* Bottom evenly distributed 4-tab navigation strip */}
-      <div
-        role="tablist"
-        aria-label="Choose a learning discipline"
-        className="relative z-30 grid grid-cols-4 h-[44px] sm:h-[48px] mx-3 sm:mx-4 mb-2 sm:mb-2.5 rounded-[2px] overflow-hidden bg-black/28 backdrop-blur-md border border-white/12"
-      >
-        {SLIDES.map((slide, idx) => {
-          const active = idx === activeIndex;
-          return (
-            <button
-              key={slide.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => goTo(idx)}
-              className={`relative flex items-center justify-center text-[10.5px] sm:text-[12px] font-medium tracking-[0.02em] transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#DFC589] ${
-                active
-                  ? "bg-[#F8F6F0] text-[#111110]"
-                  : "text-[#F8F6F0]/75 hover:text-[#F8F6F0] hover:bg-white/[0.06]"
-              }`}
-            >
-              <span className="truncate px-2">{slide.label}</span>
-
-              {/* Subtle champagne-gold progress indicator along active tab bottom */}
-              {active && (
-                <motion.span
-                  key={`${slide.id}-${userPaused ? "paused" : "run"}`}
-                  aria-hidden="true"
-                  initial={{ scaleX: isRunning ? 0 : 1 }}
-                  animate={{ scaleX: 1 }}
-                  transition={{
-                    duration: isRunning ? SLIDE_DURATION_MS / 1000 : 0.2,
-                    ease: "linear",
-                  }}
-                  style={{ transformOrigin: "left center" }}
-                  className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#C5A259]"
-                />
-              )}
-            </button>
-          );
-        })}
+      {/* Integrated floating liquid-glass tab navigation with sliding ivory capsule */}
+      <div className="relative z-30 flex items-center justify-center px-4 sm:px-6 pb-3 sm:pb-3.5">
+        <div
+          role="tablist"
+          aria-label="Choose a learning discipline"
+          className="grid grid-cols-4 w-full max-w-[540px] p-1 rounded-full bg-white/[0.09] backdrop-blur-xl shadow-[0_8px_28px_-12px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.16)]"
+        >
+          {SLIDES.map((slide, idx) => {
+            const active = idx === activeIndex;
+            return (
+              <button
+                key={slide.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => goTo(idx)}
+                className={`relative h-[30px] sm:h-[34px] flex items-center justify-center rounded-full text-[10.5px] sm:text-[11.5px] font-medium tracking-[0.015em] transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#DFC589] ${
+                  active
+                    ? "text-[#111110]"
+                    : "text-[#F8F6F0]/78 hover:text-[#F8F6F0]"
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="mw-carousel-active-capsule"
+                    aria-hidden="true"
+                    transition={
+                      prefersReducedMotion
+                        ? { duration: 0.12 }
+                        : { type: "spring", stiffness: 360, damping: 32 }
+                    }
+                    className="absolute inset-0 rounded-full bg-[#F8F6F0]/[0.95] shadow-[0_2px_10px_-2px_rgba(0,0,0,0.22)] overflow-hidden"
+                  >
+                    {/* Thin champagne-gold progress hairline inside active capsule */}
+                    <motion.span
+                      key={`${slide.id}-${userPaused ? "paused" : "run"}`}
+                      initial={{ scaleX: isRunning ? 0 : 1 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{
+                        duration: isRunning ? SLIDE_DURATION_MS / 1000 : 0.2,
+                        ease: "linear",
+                      }}
+                      style={{ transformOrigin: "left center" }}
+                      className="absolute bottom-0 left-3 right-3 h-[1.5px] bg-[#C5A259] rounded-full"
+                    />
+                  </motion.span>
+                )}
+                <span className="relative z-10 truncate px-2">{slide.label}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
