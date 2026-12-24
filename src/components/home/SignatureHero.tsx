@@ -89,48 +89,48 @@ export function SignatureHero({ skipIntro = false }: SignatureHeroProps) {
           style={{ y: mastheadY, opacity: mastheadOpacity }}
           className="w-full py-3 sm:py-4 lg:py-2.5 text-center select-none shrink-0"
         >
-          <div className="overflow-hidden inline-flex items-baseline justify-center w-full">
-            {MASTHEAD_LETTERS.map((letter, idx) => (
-              <motion.span
-                key={`${letter}-${idx}`}
-                aria-hidden="true"
-                initial={playIntro ? { y: "106%", opacity: 0 } : false}
-                animate={{ y: "0%", opacity: 1 }}
-                transition={{
-                  duration: 0.78,
-                  delay: playIntro ? 0.08 + idx * 0.028 : 0,
-                  ease: EASE,
-                }}
-                className="font-masthead mw-masthead-ink font-medium uppercase leading-[0.83] tracking-[-0.03em] inline-block"
-                style={{
-                  fontSize: "clamp(3.2rem, 13.8vw, 13.6rem)",
-                }}
+          <div className="inline-flex flex-col items-end max-w-full">
+            <div className="overflow-hidden inline-flex items-baseline justify-center">
+              {MASTHEAD_LETTERS.map((letter, idx) => (
+                <motion.span
+                  key={`${letter}-${idx}`}
+                  aria-hidden="true"
+                  initial={playIntro ? { y: "106%", opacity: 0 } : false}
+                  animate={{ y: "0%", opacity: 1 }}
+                  transition={{
+                    duration: 0.78,
+                    delay: playIntro ? 0.08 + idx * 0.028 : 0,
+                    ease: EASE,
+                  }}
+                  className="font-masthead mw-masthead-ink font-medium uppercase leading-[0.83] tracking-[-0.03em] inline-block"
+                  style={{
+                    fontSize: "clamp(3.2rem, 13.8vw, 13.6rem)",
+                  }}
+                >
+                  {letter}
+                </motion.span>
+              ))}
+            </div>
+            <motion.p
+              style={{ opacity: ruleOpacity }}
+              initial={playIntro ? { opacity: 0 } : false}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.6, delay: playIntro ? 0.3 : 0, ease: EASE }}
+              className="mt-2.5 text-right text-[10px] sm:text-[10.5px] font-medium uppercase tracking-[0.22em] text-[#524F49] dark:text-[#B9B5AC] select-text"
+            >
+              A Product of{" "}
+              <a
+                href="https://axiomis.in"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#111110] dark:text-[#F5F3ED] hover:underline underline-offset-4 transition-colors"
               >
-                {letter}
-              </motion.span>
-            ))}
+                AXIOMIS TECHNOLOGIES
+              </a>
+            </motion.p>
           </div>
           <span className="sr-only">MERITWISE — A Product of AXIOMIS TECHNOLOGIES</span>
         </motion.div>
-
-        {/* Subtle editorial attribution aligned cleanly to the side above the hairline rule */}
-        <motion.p
-          style={{ opacity: ruleOpacity }}
-          initial={playIntro ? { opacity: 0 } : false}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.6, delay: playIntro ? 0.3 : 0, ease: EASE }}
-          className="text-right text-[10px] sm:text-[10.5px] font-medium uppercase tracking-[0.24em] text-[#524F49] dark:text-[#B9B5AC] pb-2 shrink-0"
-        >
-          A Product of{" "}
-          <a
-            href="https://axiomis.in"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[#111110] dark:text-[#F5F3ED] hover:underline underline-offset-4 transition-colors"
-          >
-            AXIOMIS TECHNOLOGIES
-          </a>
-        </motion.p>
 
         {/* Hairline divider drawing cleanly beneath masthead */}
         <motion.div
