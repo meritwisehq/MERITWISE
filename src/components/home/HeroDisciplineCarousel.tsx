@@ -29,11 +29,11 @@ const SLIDES: DisciplineSlide[] = [
     description: "Software engineering, artificial intelligence and data science.",
     href: "/courses?q=Technology",
     baseGradient:
-      "linear-gradient(125deg, #1E242B 0%, #2B3B4B 48%, #202831 100%)",
-    orbA: "radial-gradient(circle, rgba(96, 134, 168, 0.52) 0%, rgba(96, 134, 168, 0) 68%)",
-    orbB: "radial-gradient(circle, rgba(220, 192, 128, 0.28) 0%, rgba(220, 192, 128, 0) 70%)",
-    orbC: "radial-gradient(circle, rgba(132, 158, 184, 0.26) 0%, rgba(132, 158, 184, 0) 66%)",
-    emblemGlow: "rgba(182, 204, 224, 0.2)",
+      "linear-gradient(125deg, #151A20 0%, #22303F 50%, #161B21 100%)",
+    orbA: "radial-gradient(circle, rgba(84, 118, 152, 0.44) 0%, rgba(84, 118, 152, 0) 68%)",
+    orbB: "radial-gradient(circle, rgba(218, 192, 134, 0.2) 0%, rgba(218, 192, 134, 0) 70%)",
+    orbC: "radial-gradient(circle, rgba(120, 144, 170, 0.2) 0%, rgba(120, 144, 170, 0) 66%)",
+    emblemGlow: "rgba(182, 200, 218, 0.16)",
   },
   {
     id: "business",
@@ -42,11 +42,11 @@ const SLIDES: DisciplineSlide[] = [
     description: "Finance, strategy and entrepreneurship.",
     href: "/courses?q=Business",
     baseGradient:
-      "linear-gradient(125deg, #271E17 0%, #463223 48%, #2A211A 100%)",
-    orbA: "radial-gradient(circle, rgba(182, 134, 86, 0.5) 0%, rgba(182, 134, 86, 0) 68%)",
-    orbB: "radial-gradient(circle, rgba(230, 199, 134, 0.3) 0%, rgba(230, 199, 134, 0) 70%)",
-    orbC: "radial-gradient(circle, rgba(148, 108, 72, 0.28) 0%, rgba(148, 108, 72, 0) 66%)",
-    emblemGlow: "rgba(232, 202, 144, 0.22)",
+      "linear-gradient(125deg, #1A1715 0%, #2C241E 50%, #181615 100%)",
+    orbA: "radial-gradient(circle, rgba(154, 120, 82, 0.38) 0%, rgba(154, 120, 82, 0) 68%)",
+    orbB: "radial-gradient(circle, rgba(226, 198, 140, 0.22) 0%, rgba(226, 198, 140, 0) 70%)",
+    orbC: "radial-gradient(circle, rgba(132, 112, 92, 0.2) 0%, rgba(132, 112, 92, 0) 66%)",
+    emblemGlow: "rgba(224, 198, 148, 0.18)",
   },
   {
     id: "electronics",
@@ -55,11 +55,11 @@ const SLIDES: DisciplineSlide[] = [
     description: "Semiconductors, VLSI and embedded systems.",
     href: "/courses?q=Electronics",
     baseGradient:
-      "linear-gradient(125deg, #162925 0%, #234941 48%, #182C28 100%)",
-    orbA: "radial-gradient(circle, rgba(72, 152, 134, 0.48) 0%, rgba(72, 152, 134, 0) 68%)",
-    orbB: "radial-gradient(circle, rgba(220, 194, 130, 0.28) 0%, rgba(220, 194, 130, 0) 70%)",
-    orbC: "radial-gradient(circle, rgba(110, 172, 156, 0.24) 0%, rgba(110, 172, 156, 0) 66%)",
-    emblemGlow: "rgba(182, 218, 204, 0.2)",
+      "linear-gradient(125deg, #111C1A 0%, #1B3530 50%, #121B19 100%)",
+    orbA: "radial-gradient(circle, rgba(64, 134, 120, 0.42) 0%, rgba(64, 134, 120, 0) 68%)",
+    orbB: "radial-gradient(circle, rgba(218, 194, 136, 0.2) 0%, rgba(218, 194, 136, 0) 70%)",
+    orbC: "radial-gradient(circle, rgba(98, 152, 140, 0.2) 0%, rgba(98, 152, 140, 0) 66%)",
+    emblemGlow: "rgba(176, 208, 198, 0.16)",
   },
   {
     id: "communication",
@@ -68,22 +68,22 @@ const SLIDES: DisciplineSlide[] = [
     description: "Articulation, influence and professional excellence.",
     href: "/courses?q=Communication",
     baseGradient:
-      "linear-gradient(125deg, #2B1E25 0%, #4A303E 48%, #2E2429 100%)",
-    orbA: "radial-gradient(circle, rgba(164, 102, 124, 0.46) 0%, rgba(164, 102, 124, 0) 68%)",
-    orbB: "radial-gradient(circle, rgba(224, 196, 136, 0.28) 0%, rgba(224, 196, 136, 0) 70%)",
-    orbC: "radial-gradient(circle, rgba(138, 104, 118, 0.28) 0%, rgba(138, 104, 118, 0) 66%)",
-    emblemGlow: "rgba(222, 192, 198, 0.2)",
+      "linear-gradient(125deg, #1B1519 0%, #2E2028 50%, #191618 100%)",
+    orbA: "radial-gradient(circle, rgba(136, 86, 108, 0.38) 0%, rgba(136, 86, 108, 0) 68%)",
+    orbB: "radial-gradient(circle, rgba(220, 194, 140, 0.2) 0%, rgba(220, 194, 140, 0) 70%)",
+    orbC: "radial-gradient(circle, rgba(124, 98, 112, 0.22) 0%, rgba(124, 98, 112, 0) 66%)",
+    emblemGlow: "rgba(212, 188, 194, 0.16)",
   },
 ];
 
 /**
- * Refined MERITWISE multidisciplinary hero carousel.
+ * Final polish: MERITWISE multidisciplinary hero carousel.
  *
- * - Exact 16:9 sharp-edged container matching `EditorialFilm`
- * - Recognisable transparent MERITWISE emblem (75–85% visible, vertically centered right)
- * - Zero rectangular logo bounding box or muddy dark gradients
- * - Luminous multilayered fluid atmosphere with champagne-gold light
- * - Integrated liquid-glass floating tab rail with animated ivory active capsule
+ * - Fully visible transparent MERITWISE emblem including detached golden element
+ * - Satin-forged champagne-gold surface using alpha-masked metallic reflections
+ * - Deeper graphite neutrals with restrained luminous champagne-gold accents
+ * - Smooth inertia pointer-responsive lighting across both atmosphere and emblem
+ * - Zero idle rAF loops when settled; seamless cross-slide colour interpolation
  */
 export function HeroDisciplineCarousel() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -92,11 +92,56 @@ export function HeroDisciplineCarousel() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [userPaused, setUserPaused] = useState(false);
   const [inView, setInView] = useState(true);
-  const [pointer, setPointer] = useState({ x: 0.72, y: 0.48, inside: false });
+  const [light, setLight] = useState({ x: 0.72, y: 0.46, intensity: 0.45 });
+
+  const targetLightRef = useRef({ x: 0.72, y: 0.46, intensity: 0.45 });
+  const currentLightRef = useRef({ x: 0.72, y: 0.46, intensity: 0.45 });
+  const lightRafRef = useRef<number | null>(null);
   const touchStartXRef = useRef<number | null>(null);
 
   const isRunning = inView && !userPaused && !prefersReducedMotion;
   const activeSlide = SLIDES[activeIndex]!;
+
+  // Smooth inertia lerp for pointer-responsive lighting (sleeps when settled)
+  const kickLightLerp = useCallback(() => {
+    if (prefersReducedMotion) {
+      currentLightRef.current = { ...targetLightRef.current };
+      setLight({ ...targetLightRef.current });
+      return;
+    }
+    if (lightRafRef.current !== null) return;
+
+    const tick = () => {
+      const c = currentLightRef.current;
+      const t = targetLightRef.current;
+      c.x += (t.x - c.x) * 0.085;
+      c.y += (t.y - c.y) * 0.085;
+      c.intensity += (t.intensity - c.intensity) * 0.08;
+
+      setLight({ x: c.x, y: c.y, intensity: c.intensity });
+
+      const settled =
+        Math.abs(t.x - c.x) < 0.002 &&
+        Math.abs(t.y - c.y) < 0.002 &&
+        Math.abs(t.intensity - c.intensity) < 0.005;
+
+      if (settled) {
+        currentLightRef.current = { ...t };
+        setLight({ ...t });
+        lightRafRef.current = null;
+      } else {
+        lightRafRef.current = requestAnimationFrame(tick);
+      }
+    };
+
+    lightRafRef.current = requestAnimationFrame(tick);
+  }, [prefersReducedMotion]);
+
+  useEffect(() => {
+    return () => {
+      if (lightRafRef.current !== null) cancelAnimationFrame(lightRafRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     const node = containerRef.current;
@@ -124,15 +169,17 @@ export function HeroDisciplineCarousel() {
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== "mouse" || !containerRef.current) return;
     const rect = containerRef.current.getBoundingClientRect();
-    setPointer({
+    targetLightRef.current = {
       x: (e.clientX - rect.left) / Math.max(1, rect.width),
       y: (e.clientY - rect.top) / Math.max(1, rect.height),
-      inside: true,
-    });
+      intensity: 0.92,
+    };
+    kickLightLerp();
   };
 
   const handlePointerLeave = () => {
-    setPointer({ x: 0.72, y: 0.48, inside: false });
+    targetLightRef.current = { x: 0.72, y: 0.46, intensity: 0.45 };
+    kickLightLerp();
   };
 
   const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
@@ -160,9 +207,11 @@ export function HeroDisciplineCarousel() {
     }
   };
 
-  // Restrained dimensional parallax (zero rotation/distortion)
-  const parallaxX = prefersReducedMotion ? 0 : (pointer.x - 0.5) * -12;
-  const parallaxY = prefersReducedMotion ? 0 : (pointer.y - 0.5) * -8;
+  // Very subtle emblem shift keeping it firmly anchored & stationary
+  const emblemShiftX = prefersReducedMotion ? 0 : (light.x - 0.5) * -5;
+  const emblemShiftY = prefersReducedMotion ? 0 : (light.y - 0.5) * -3.5;
+  const sheenPercent = (light.x * 100).toFixed(1);
+  const sheenYPercent = (light.y * 100).toFixed(1);
 
   return (
     <div
@@ -176,51 +225,48 @@ export function HeroDisciplineCarousel() {
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
       onKeyDown={handleKeyDown}
-      className="relative w-full aspect-[16/9] overflow-hidden bg-[#1E242B] text-[#F8F6F0] select-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#DFC589]"
+      className="relative w-full aspect-[16/9] overflow-hidden bg-[#151A20] text-[#F8F6F0] select-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#DFC589]"
     >
-      {/* Luminous multilayered fluid gradient atmospheres (all mounted for seamless crossfade) */}
+      {/* Layered deep graphite fluid atmospheres (seamless 1.3s cross-interpolation) */}
       {SLIDES.map((slide, idx) => {
         const active = idx === activeIndex;
         return (
           <div
             key={slide.id}
             aria-hidden="true"
-            className="absolute inset-0 transition-opacity duration-[1300ms] ease-out"
+            className="absolute inset-0 transition-opacity duration-[1350ms] ease-out"
             style={{
               opacity: active ? 1 : 0,
               background: slide.baseGradient,
             }}
           >
-            {/* Primary atmospheric pool */}
             <motion.div
               className="absolute -left-[10%] -top-[22%] w-[82%] h-[118%] rounded-full will-change-transform"
-              style={{ background: slide.orbA, filter: "blur(56px)" }}
+              style={{ background: slide.orbA, filter: "blur(58px)" }}
               animate={
                 prefersReducedMotion || !active || !inView
                   ? undefined
-                  : { x: ["0%", "7%", "0%"], y: ["0%", "5%", "0%"], scale: [1, 1.07, 1] }
+                  : { x: ["0%", "6%", "0%"], y: ["0%", "5%", "0%"], scale: [1, 1.06, 1] }
               }
               transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
             />
-            {/* Secondary champagne-gold atmospheric bloom */}
             <motion.div
               className="absolute -right-[6%] -bottom-[20%] w-[72%] h-[106%] rounded-full will-change-transform"
-              style={{ background: slide.orbB, filter: "blur(64px)" }}
+              style={{ background: slide.orbB, filter: "blur(66px)" }}
               animate={
                 prefersReducedMotion || !active || !inView
                   ? undefined
-                  : { x: ["0%", "-6%", "0%"], y: ["0%", "-6%", "0%"], scale: [1.03, 0.96, 1.03] }
+                  : { x: ["0%", "-5%", "0%"], y: ["0%", "-6%", "0%"], scale: [1.03, 0.97, 1.03] }
               }
               transition={{ duration: 17, repeat: Infinity, ease: "easeInOut" }}
             />
-            {/* Soft upper-right luminous wash framing the emblem */}
             <motion.div
-              className="absolute right-[6%] -top-[16%] w-[52%] h-[88%] rounded-full will-change-transform"
-              style={{ background: slide.orbC, filter: "blur(52px)" }}
+              className="absolute right-[8%] -top-[16%] w-[52%] h-[88%] rounded-full will-change-transform"
+              style={{ background: slide.orbC, filter: "blur(54px)" }}
               animate={
                 prefersReducedMotion || !active || !inView
                   ? undefined
-                  : { x: ["0%", "4%", "0%"], y: ["0%", "8%", "0%"] }
+                  : { x: ["0%", "4%", "0%"], y: ["0%", "7%", "0%"] }
               }
               transition={{ duration: 13, repeat: Infinity, ease: "easeInOut" }}
             />
@@ -228,7 +274,7 @@ export function HeroDisciplineCarousel() {
         );
       })}
 
-      {/* Ultra-fine matte film texture */}
+      {/* Fine matte editorial texture */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-[0.1] mix-blend-overlay"
@@ -239,70 +285,81 @@ export function HeroDisciplineCarousel() {
         }}
       />
 
-      {/* Pointer-responsive optical ambient lighting */}
+      {/* Smooth inertia pointer-responsive atmospheric lighting */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 transition-opacity duration-500"
+        className="pointer-events-none absolute inset-0"
         style={{
-          opacity: pointer.inside ? 0.95 : 0.42,
-          background: `radial-gradient(540px circle at ${(pointer.x * 100).toFixed(1)}% ${(pointer.y * 100).toFixed(1)}%, rgba(242, 222, 174, 0.18), transparent 62%)`,
+          opacity: light.intensity,
+          background: `radial-gradient(560px circle at ${sheenPercent}% ${sheenYPercent}%, rgba(238, 218, 170, 0.14), transparent 62%)`,
         }}
       />
 
-      {/* Soft optical halo behind the emblem so it floats seamlessly within the atmosphere */}
+      {/* Subtle ambient depth halo anchored softly behind the emblem */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute right-[4%] top-1/2 -translate-y-1/2 w-[52%] h-[78%] rounded-full transition-colors duration-[1300ms] ease-out"
+        className="pointer-events-none absolute right-[8%] top-1/2 -translate-y-1/2 w-[48%] h-[72%] rounded-full transition-colors duration-[1350ms] ease-out"
         style={{
-          background: `radial-gradient(circle, ${activeSlide.emblemGlow} 0%, rgba(255,255,255,0) 68%)`,
-          filter: "blur(36px)",
+          background: `radial-gradient(circle, ${activeSlide.emblemGlow} 0%, rgba(255,255,255,0) 70%)`,
+          filter: "blur(38px)",
         }}
       />
 
-      {/* Persistent transparent MERITWISE emblem (75–85% visible, vertically centered right, zero bounding box) */}
+      {/* Persistent satin-forged champagne-gold MERITWISE emblem (10–15% smaller, shifted left, fully recognisable) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-0 w-[62%] flex items-center justify-end overflow-hidden pb-6"
+        className="pointer-events-none absolute inset-y-0 right-0 w-[60%] flex items-center justify-end pr-4 sm:pr-7 pb-6"
       >
         <div
-          className="relative h-[62%] sm:h-[68%] aspect-[1.65/1] transition-transform duration-500 ease-out will-change-transform"
+          className="relative h-[53%] sm:h-[58%] aspect-[1.65/1] will-change-transform"
           style={{
-            transform: `translate3d(${parallaxX.toFixed(1)}px, ${parallaxY.toFixed(1)}px, 0) translateX(12%)`,
+            transform: `translate3d(${emblemShiftX.toFixed(1)}px, ${emblemShiftY.toFixed(1)}px, 0)`,
           }}
         >
-          {/* Diffused frosted-glass optical backing (transparent asset only) */}
+          {/* Soft optical glass glow beneath the metal silhouette */}
           <img
             src="/brand/logo-light.webp"
             alt=""
-            className="absolute inset-0 w-full h-full object-contain opacity-[0.16] blur-[10px] scale-[1.02]"
+            className="absolute inset-0 w-full h-full object-contain opacity-[0.12] blur-[9px]"
           />
 
-          {/* Subtle satin-metallic light structure */}
-          <img
-            src="/brand/logo-light.webp"
-            alt=""
-            className="absolute inset-0 w-full h-full object-contain opacity-[0.22]"
-          />
-
-          {/* Authentic transparent gold emblem preserving exact geometry & detached golden dot */}
+          {/* Base satin-forged champagne-gold body preserving exact geometry & detached golden dot */}
           <img
             src="/brand/logo-gold.webp"
             alt=""
-            className="absolute inset-0 w-full h-full object-contain opacity-[0.62] drop-shadow-[0_14px_30px_rgba(0,0,0,0.28)] transition-[filter] duration-500"
+            className="absolute inset-0 w-full h-full object-contain opacity-[0.72] drop-shadow-[0_12px_26px_rgba(0,0,0,0.34)]"
             style={{
-              filter: `brightness(${pointer.inside ? 1.1 : 1.02}) contrast(1.02) saturate(0.95)`,
+              filter: "contrast(1.06) brightness(1.04) saturate(0.82)",
+            }}
+          />
+
+          {/* Alpha-masked directional satin metallic reflection (strictly follows logo silhouette — zero bounding box) */}
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              WebkitMaskImage: "url(/brand/logo-gold.webp)",
+              maskImage: "url(/brand/logo-gold.webp)",
+              WebkitMaskSize: "contain",
+              maskSize: "contain",
+              WebkitMaskRepeat: "no-repeat",
+              maskRepeat: "no-repeat",
+              WebkitMaskPosition: "center",
+              maskPosition: "center",
+              background: `linear-gradient(${(115 + (light.x - 0.5) * 32).toFixed(1)}deg, rgba(162,130,68,0.18) 0%, rgba(235,212,158,0.48) ${Math.max(18, Math.min(82, light.x * 100)).toFixed(1)}%, rgba(252,243,218,0.72) ${Math.max(24, Math.min(88, light.x * 100 + 8)).toFixed(1)}%, rgba(168,136,72,0.22) 100%)`,
+              mixBlendMode: "screen",
+              opacity: 0.42 + light.intensity * 0.25,
             }}
           />
         </div>
       </div>
 
-      {/* Gentle left-side scrim protecting foreground editorial typography */}
+      {/* Subtle left-side scrim ensuring effortless typography legibility */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "linear-gradient(90deg, rgba(16, 18, 22, 0.36) 0%, rgba(16, 18, 22, 0.14) 44%, rgba(16, 18, 22, 0) 74%)",
+            "linear-gradient(90deg, rgba(14, 16, 19, 0.34) 0%, rgba(14, 16, 19, 0.12) 44%, rgba(14, 16, 19, 0) 72%)",
         }}
       />
 
@@ -323,7 +380,7 @@ export function HeroDisciplineCarousel() {
         </button>
       )}
 
-      {/* Left-aligned refined editorial typography (complements hero headline without competing) */}
+      {/* Left-aligned refined editorial typography */}
       <Link
         href={activeSlide.href}
         className="relative z-20 flex flex-col justify-center h-[calc(100%-56px)] sm:h-[calc(100%-62px)] px-7 sm:px-10 md:px-12 max-w-[60%] sm:max-w-[54%] focus-visible:outline-none"
@@ -351,7 +408,7 @@ export function HeroDisciplineCarousel() {
         </AnimatePresence>
       </Link>
 
-      {/* Integrated floating liquid-glass tab navigation with sliding ivory capsule */}
+      {/* Preserved pill-shaped liquid-glass navigation */}
       <div className="relative z-30 flex items-center justify-center px-4 sm:px-6 pb-3 sm:pb-3.5">
         <div
           role="tablist"
@@ -384,7 +441,6 @@ export function HeroDisciplineCarousel() {
                     }
                     className="absolute inset-0 rounded-full bg-[#F8F6F0]/[0.95] shadow-[0_2px_10px_-2px_rgba(0,0,0,0.22)] overflow-hidden"
                   >
-                    {/* Thin champagne-gold progress hairline inside active capsule */}
                     <motion.span
                       key={`${slide.id}-${userPaused ? "paused" : "run"}`}
                       initial={{ scaleX: isRunning ? 0 : 1 }}
