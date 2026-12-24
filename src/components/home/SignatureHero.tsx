@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion, useScroll, useTransform } from "motion/react";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
-import { EditorialFilm } from "./EditorialFilm";
+import { HeroDisciplineCarousel } from "./HeroDisciplineCarousel";
 import { HeroUpdatesRail } from "./HeroUpdatesRail";
 import { HeroCertificatePeel } from "./HeroCertificatePeel";
 
@@ -232,10 +232,7 @@ export function SignatureHero({ skipIntro = false }: SignatureHeroProps) {
             transition={{ duration: 0.9, delay: playIntro ? 0.56 : 0, ease: EASE }}
             className="lg:col-span-7 order-2"
           >
-            <EditorialFilm
-              mp4Src="/hero/hero-video.mp4"
-              posterSrc="/hero/hero-poster.jpg"
-            />
+            <HeroDisciplineCarousel />
           </motion.div>
         </div>
 
