@@ -259,7 +259,7 @@ export function SignatureHero({ skipIntro = false }: SignatureHeroProps) {
         </motion.div>
       </div>
 
-      {/* Subtle bottom-left magazine-cover page curl revealing a sample MERITWISE certificate */}
+      {/* Subtle bottom-right magazine-cover page curl revealing a sample MERITWISE certificate */}
       <HeroCertificatePeel />
 
       {/* Subtle right-edge updates rail */}

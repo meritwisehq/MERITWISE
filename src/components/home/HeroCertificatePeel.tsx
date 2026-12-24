@@ -51,14 +51,14 @@ function getRestingSize(width: number) {
  */
 function MeritwiseCertificateSheet({ mode }: { mode: "corner" | "modal" }) {
   if (mode === "corner") {
-    // Cropped strictly to the bottom-left gold corner detailing so the first
+    // Cropped strictly to the bottom-right gold corner detailing so the first
     // glimpse underneath is refined antique-gold craftsmanship & brand authenticity.
     return (
       <div
         className="w-full h-full relative overflow-hidden"
         style={{
           background:
-            "radial-gradient(circle at 12% 88%, #FDFBF5 0%, #F4EFE4 56%, #E8DFCE 100%)",
+            "radial-gradient(circle at 88% 88%, #FDFBF5 0%, #F4EFE4 56%, #E8DFCE 100%)",
         }}
       >
         {/* Subtle heavyweight archival paper fiber grain */}
@@ -73,21 +73,21 @@ function MeritwiseCertificateSheet({ mode }: { mode: "corner" | "modal" }) {
           }}
         />
 
-        {/* Delicate double champagne-gold archival border anchored at bottom-left */}
+        {/* Delicate double champagne-gold archival border anchored at bottom-right */}
         <div
           aria-hidden="true"
-          className="absolute left-[14px] bottom-[14px] right-[-100%] top-[-100%] pointer-events-none"
+          className="absolute right-[14px] bottom-[14px] left-[-100%] top-[-100%] pointer-events-none"
           style={{
-            borderLeft: "1.4px solid rgba(189, 153, 83, 0.88)",
+            borderRight: "1.4px solid rgba(189, 153, 83, 0.88)",
             borderBottom: "1.4px solid rgba(189, 153, 83, 0.88)",
-            boxShadow: "inset 4px -4px 0 0 rgba(189,153,83,0.12)",
+            boxShadow: "inset -4px -4px 0 0 rgba(189,153,83,0.12)",
           }}
         />
         <div
           aria-hidden="true"
-          className="absolute left-[19px] bottom-[19px] right-[-100%] top-[-100%] pointer-events-none"
+          className="absolute right-[19px] bottom-[19px] left-[-100%] top-[-100%] pointer-events-none"
           style={{
-            borderLeft: "0.7px solid rgba(138, 105, 47, 0.55)",
+            borderRight: "0.7px solid rgba(138, 105, 47, 0.55)",
             borderBottom: "0.7px solid rgba(138, 105, 47, 0.55)",
           }}
         />
@@ -95,15 +95,15 @@ function MeritwiseCertificateSheet({ mode }: { mode: "corner" | "modal" }) {
         {/* Fine gold corner accent bar echoing the official A4 PDF rule */}
         <div
           aria-hidden="true"
-          className="absolute left-[14px] bottom-[14px] w-[74px] h-[2.5px]"
+          className="absolute right-[14px] bottom-[14px] w-[74px] h-[2.5px]"
           style={{
             background:
-              "linear-gradient(90deg, #C7A35B 0%, #E7CE92 58%, rgba(189,153,83,0.2) 100%)",
+              "linear-gradient(270deg, #C7A35B 0%, #E7CE92 58%, rgba(189,153,83,0.2) 100%)",
           }}
         />
         <div
           aria-hidden="true"
-          className="absolute left-[14px] bottom-[14px] w-[2.5px] h-[64px]"
+          className="absolute right-[14px] bottom-[14px] w-[2.5px] h-[64px]"
           style={{
             background:
               "linear-gradient(0deg, #C7A35B 0%, #E7CE92 58%, rgba(189,153,83,0.2) 100%)",
@@ -111,7 +111,7 @@ function MeritwiseCertificateSheet({ mode }: { mode: "corner" | "modal" }) {
         />
 
         {/* Authentic MERITWISE all-gold monogram nestled into the revealed corner */}
-        <div className="absolute left-[28px] bottom-[44px] flex flex-col items-start gap-1.5 select-none">
+        <div className="absolute right-[28px] bottom-[44px] flex flex-col items-end text-right gap-1.5 select-none">
           <img
             src="/brand/logo-gold.webp"
             alt=""
@@ -131,7 +131,7 @@ function MeritwiseCertificateSheet({ mode }: { mode: "corner" | "modal" }) {
           src="/brand/logo-gold.webp"
           alt=""
           aria-hidden="true"
-          className="absolute left-[128px] bottom-[112px] w-[150px] h-auto object-contain opacity-[0.08] pointer-events-none select-none"
+          className="absolute right-[128px] bottom-[112px] w-[150px] h-auto object-contain opacity-[0.08] pointer-events-none select-none"
         />
 
         {/* Subtle golden foil shimmer near the corner */}
@@ -140,7 +140,7 @@ function MeritwiseCertificateSheet({ mode }: { mode: "corner" | "modal" }) {
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              "linear-gradient(135deg, rgba(232,208,148,0.18) 0%, rgba(232,208,148,0) 42%, rgba(189,153,83,0.11) 100%)",
+              "linear-gradient(225deg, rgba(232,208,148,0.18) 0%, rgba(232,208,148,0) 42%, rgba(189,153,83,0.11) 100%)",
           }}
         />
       </div>
@@ -424,8 +424,8 @@ export function HeroCertificatePeel() {
     const el = containerRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
-    // Local coords from extreme bottom-left corner (0, 0)
-    const lx = Math.max(0, e.clientX - rect.left);
+    // Local coords from extreme bottom-right corner (0, 0)
+    const lx = Math.max(0, rect.right - e.clientX);
     const ly = Math.max(0, rect.bottom - e.clientY);
 
     if (draggingRef.current) {
@@ -494,63 +494,63 @@ export function HeroCertificatePeel() {
     startSpring();
   };
 
-  // --- Exact SVG Bezier page-curl geometry in an anchored W×H box at bottom-left ---
+  // --- Exact SVG Bezier page-curl geometry in an anchored W×H box at bottom-right ---
   const W = 440;
   const H = 440;
   const { d, tilt } = geom;
 
-  // Anchors where the curved crease meets the extreme left edge & bottom edge
-  const leftAnchorY = clamp(d * (1 + tilt * 0.85), 54, H - 36);
+  // Anchors where the curved crease meets the extreme right edge & bottom edge
+  const rightAnchorY = clamp(d * (1 + tilt * 0.85), 54, H - 36);
   const bottomAnchorX = clamp(d * (1 - tilt * 0.85), 54, W - 36);
 
-  // SVG y goes downward (bottom edge is y = H)
-  const Lx = 0;
-  const Ly = H - leftAnchorY;
-  const Bx = bottomAnchorX;
+  // SVG coordinates (bottom-right corner is x = W, y = H)
+  const Rx = W;
+  const Ry = H - rightAnchorY;
+  const Bx = W - bottomAnchorX;
   const By = H;
 
   // Subtle inward bow along the crease line (real rolled paper spine curvature)
-  const midCreaseX = (Lx + Bx) * 0.5;
-  const midCreaseY = (Ly + By) * 0.5;
+  const midCreaseX = (Rx + Bx) * 0.5;
+  const midCreaseY = (Ry + By) * 0.5;
   const bow = clamp(d * 0.075, 4, 22);
-  const creaseCtrlX = midCreaseX + bow * 0.55;
+  const creaseCtrlX = midCreaseX - bow * 0.55;
   const creaseCtrlY = midCreaseY - bow * 0.55;
 
   // Reflected curled tip (softened inward & lifted by cylindrical curl tension)
   const liftScale = 0.88;
-  const tipX = clamp(bottomAnchorX * liftScale + bow * 0.35, 36, W - 18);
-  const tipY = clamp(H - leftAnchorY * liftScale - bow * 0.35, 18, H - 36);
+  const tipX = clamp(W - bottomAnchorX * liftScale - bow * 0.35, 18, W - 36);
+  const tipY = clamp(H - rightAnchorY * liftScale - bow * 0.35, 18, H - 36);
 
   // Smooth cubic control points shaping the rolled outer paper edges
-  const leftEdgeC1X = Lx + bottomAnchorX * 0.24;
-  const leftEdgeC1Y = Ly + leftAnchorY * 0.02 - bow * 0.2;
-  const leftEdgeC2X = tipX - bottomAnchorX * 0.32;
-  const leftEdgeC2Y = tipY - leftAnchorY * 0.06;
+  const rightEdgeC1X = Rx - bottomAnchorX * 0.24;
+  const rightEdgeC1Y = Ry + rightAnchorY * 0.02 - bow * 0.2;
+  const rightEdgeC2X = tipX + bottomAnchorX * 0.32;
+  const rightEdgeC2Y = tipY - rightAnchorY * 0.06;
 
-  const bottomEdgeC1X = Bx + bottomAnchorX * 0.02 + bow * 0.15;
-  const bottomEdgeC1Y = By - leftAnchorY * 0.24;
-  const bottomEdgeC2X = tipX + bottomAnchorX * 0.06;
-  const bottomEdgeC2Y = tipY + leftAnchorY * 0.32;
+  const bottomEdgeC1X = Bx - bottomAnchorX * 0.02 - bow * 0.15;
+  const bottomEdgeC1Y = By - rightAnchorY * 0.24;
+  const bottomEdgeC2X = tipX - bottomAnchorX * 0.06;
+  const bottomEdgeC2Y = tipY + rightAnchorY * 0.32;
 
   // Path 1: Revealed certificate cutout behind the lifted corner
-  const cutoutPath = `M 0 ${H} L 0 ${Ly.toFixed(1)} Q ${creaseCtrlX.toFixed(1)} ${creaseCtrlY.toFixed(1)} ${Bx.toFixed(1)} ${H} Z`;
+  const cutoutPath = `M ${W} ${H} L ${W} ${Ry.toFixed(1)} Q ${creaseCtrlX.toFixed(1)} ${creaseCtrlY.toFixed(1)} ${Bx.toFixed(1)} ${H} Z`;
 
   // Path 2: Curled reverse paper flap with smooth continuous curves
   const flapPath = [
-    `M ${Lx.toFixed(1)} ${Ly.toFixed(1)}`,
+    `M ${Rx.toFixed(1)} ${Ry.toFixed(1)}`,
     `Q ${creaseCtrlX.toFixed(1)} ${creaseCtrlY.toFixed(1)} ${Bx.toFixed(1)} ${By.toFixed(1)}`,
     `C ${bottomEdgeC1X.toFixed(1)} ${bottomEdgeC1Y.toFixed(1)} ${bottomEdgeC2X.toFixed(1)} ${bottomEdgeC2Y.toFixed(1)} ${tipX.toFixed(1)} ${tipY.toFixed(1)}`,
-    `C ${leftEdgeC2X.toFixed(1)} ${leftEdgeC2Y.toFixed(1)} ${leftEdgeC1X.toFixed(1)} ${leftEdgeC1Y.toFixed(1)} ${Lx.toFixed(1)} ${Ly.toFixed(1)}`,
+    `C ${rightEdgeC2X.toFixed(1)} ${rightEdgeC2Y.toFixed(1)} ${rightEdgeC1X.toFixed(1)} ${rightEdgeC1Y.toFixed(1)} ${Rx.toFixed(1)} ${Ry.toFixed(1)}`,
     "Z",
   ].join(" ");
 
   // Subtle shadow polygon extending diagonally past the lifted flap onto the hero cover
   const shadowOffset = clamp(d * 0.12, 8, 34);
   const flapShadowPath = [
-    `M ${Lx.toFixed(1)} ${Ly.toFixed(1)}`,
-    `Q ${(creaseCtrlX + shadowOffset * 0.35).toFixed(1)} ${(creaseCtrlY - shadowOffset * 0.35).toFixed(1)} ${Bx.toFixed(1)} ${By.toFixed(1)}`,
-    `C ${(bottomEdgeC1X + shadowOffset * 0.9).toFixed(1)} ${(bottomEdgeC1Y - shadowOffset * 0.5).toFixed(1)} ${(bottomEdgeC2X + shadowOffset * 1.15).toFixed(1)} ${(bottomEdgeC2Y - shadowOffset * 0.6).toFixed(1)} ${(tipX + shadowOffset * 1.05).toFixed(1)} ${(tipY - shadowOffset * 0.72).toFixed(1)}`,
-    `C ${(leftEdgeC2X + shadowOffset * 0.65).toFixed(1)} ${(leftEdgeC2Y - shadowOffset * 1.05).toFixed(1)} ${(leftEdgeC1X + shadowOffset * 0.35).toFixed(1)} ${(leftEdgeC1Y - shadowOffset * 0.85).toFixed(1)} ${Lx.toFixed(1)} ${Ly.toFixed(1)}`,
+    `M ${Rx.toFixed(1)} ${Ry.toFixed(1)}`,
+    `Q ${(creaseCtrlX - shadowOffset * 0.35).toFixed(1)} ${(creaseCtrlY - shadowOffset * 0.35).toFixed(1)} ${Bx.toFixed(1)} ${By.toFixed(1)}`,
+    `C ${(bottomEdgeC1X - shadowOffset * 0.9).toFixed(1)} ${(bottomEdgeC1Y - shadowOffset * 0.5).toFixed(1)} ${(bottomEdgeC2X - shadowOffset * 1.15).toFixed(1)} ${(bottomEdgeC2Y - shadowOffset * 0.6).toFixed(1)} ${(tipX - shadowOffset * 1.05).toFixed(1)} ${(tipY - shadowOffset * 0.72).toFixed(1)}`,
+    `C ${(rightEdgeC2X - shadowOffset * 0.65).toFixed(1)} ${(rightEdgeC2Y - shadowOffset * 1.05).toFixed(1)} ${(rightEdgeC1X - shadowOffset * 0.35).toFixed(1)} ${(rightEdgeC1Y - shadowOffset * 0.85).toFixed(1)} ${Rx.toFixed(1)} ${Ry.toFixed(1)}`,
     "Z",
   ].join(" ");
 
@@ -565,10 +565,10 @@ export function HeroCertificatePeel() {
 
   return (
     <>
-      {/* Anchored strictly to the extreme bottom-left corner of the hero cover */}
+      {/* Anchored strictly to the extreme bottom-right corner of the hero cover */}
       <div
         ref={containerRef}
-        className="pointer-events-none absolute bottom-0 left-0 z-20 w-[440px] h-[440px] max-w-full max-h-full overflow-hidden select-none"
+        className="pointer-events-none absolute bottom-0 right-0 z-20 w-[440px] h-[440px] max-w-full max-h-full overflow-hidden select-none"
       >
         {/* Layer 1: Authentic MERITWISE archival certificate revealed strictly inside the curved cutout */}
         <div
@@ -683,7 +683,7 @@ export function HeroCertificatePeel() {
 
           {/* Crisp crease contact hairline anchoring the roll to the hero surface */}
           <path
-            d={`M ${Lx.toFixed(1)} ${Ly.toFixed(1)} Q ${creaseCtrlX.toFixed(1)} ${creaseCtrlY.toFixed(1)} ${Bx.toFixed(1)} ${By.toFixed(1)}`}
+            d={`M ${Rx.toFixed(1)} ${Ry.toFixed(1)} Q ${creaseCtrlX.toFixed(1)} ${creaseCtrlY.toFixed(1)} ${Bx.toFixed(1)} ${By.toFixed(1)}`}
             fill="none"
             stroke="rgba(24, 20, 14, 0.18)"
             strokeWidth="1"
@@ -691,14 +691,14 @@ export function HeroCertificatePeel() {
 
           {/* Delicate heavyweight paper-thickness rim highlight along outer curled edge */}
           <path
-            d={`M ${Bx.toFixed(1)} ${By.toFixed(1)} C ${bottomEdgeC1X.toFixed(1)} ${bottomEdgeC1Y.toFixed(1)} ${bottomEdgeC2X.toFixed(1)} ${bottomEdgeC2Y.toFixed(1)} ${tipX.toFixed(1)} ${tipY.toFixed(1)} C ${leftEdgeC2X.toFixed(1)} ${leftEdgeC2Y.toFixed(1)} ${leftEdgeC1X.toFixed(1)} ${leftEdgeC1Y.toFixed(1)} ${Lx.toFixed(1)} ${Ly.toFixed(1)}`}
+            d={`M ${Bx.toFixed(1)} ${By.toFixed(1)} C ${bottomEdgeC1X.toFixed(1)} ${bottomEdgeC1Y.toFixed(1)} ${bottomEdgeC2X.toFixed(1)} ${bottomEdgeC2Y.toFixed(1)} ${tipX.toFixed(1)} ${tipY.toFixed(1)} C ${rightEdgeC2X.toFixed(1)} ${rightEdgeC2Y.toFixed(1)} ${rightEdgeC1X.toFixed(1)} ${rightEdgeC1Y.toFixed(1)} ${Rx.toFixed(1)} ${Ry.toFixed(1)}`}
             fill="none"
             stroke="rgba(255, 253, 248, 0.85)"
             strokeWidth="1.05"
             className="dark-hidden"
           />
           <path
-            d={`M ${Bx.toFixed(1)} ${By.toFixed(1)} C ${bottomEdgeC1X.toFixed(1)} ${bottomEdgeC1Y.toFixed(1)} ${bottomEdgeC2X.toFixed(1)} ${bottomEdgeC2Y.toFixed(1)} ${tipX.toFixed(1)} ${tipY.toFixed(1)} C ${leftEdgeC2X.toFixed(1)} ${leftEdgeC2Y.toFixed(1)} ${leftEdgeC1X.toFixed(1)} ${leftEdgeC1Y.toFixed(1)} ${Lx.toFixed(1)} ${Ly.toFixed(1)}`}
+            d={`M ${Bx.toFixed(1)} ${By.toFixed(1)} C ${bottomEdgeC1X.toFixed(1)} ${bottomEdgeC1Y.toFixed(1)} ${bottomEdgeC2X.toFixed(1)} ${bottomEdgeC2Y.toFixed(1)} ${tipX.toFixed(1)} ${tipY.toFixed(1)} C ${rightEdgeC2X.toFixed(1)} ${rightEdgeC2Y.toFixed(1)} ${rightEdgeC1X.toFixed(1)} ${rightEdgeC1Y.toFixed(1)} ${Rx.toFixed(1)} ${Ry.toFixed(1)}`}
             fill="none"
             stroke="rgba(229, 200, 134, 0.35)"
             strokeWidth="1"
@@ -728,7 +728,7 @@ export function HeroCertificatePeel() {
           }}
           aria-label="Reveal sample MERITWISE certificate"
           style={{ width: hitSize, height: hitSize }}
-          className={`pointer-events-auto absolute bottom-0 left-0 bg-transparent border-0 p-0 m-0 outline-none focus-visible:ring-1 focus-visible:ring-[#BD9953]/70 focus-visible:ring-offset-0 touch-none ${
+          className={`pointer-events-auto absolute bottom-0 right-0 bg-transparent border-0 p-0 m-0 outline-none focus-visible:ring-1 focus-visible:ring-[#BD9953]/70 focus-visible:ring-offset-0 touch-none ${
             isDragging ? "cursor-grabbing" : "cursor-grab"
           }`}
         />
@@ -754,7 +754,7 @@ export function HeroCertificatePeel() {
               initial={
                 prefersReducedMotion
                   ? { opacity: 0 }
-                  : { opacity: 0, scale: 0.9, y: 26, rotate: -1.2 }
+                  : { opacity: 0, scale: 0.9, y: 26, rotate: 1.2 }
               }
               animate={{ opacity: 1, scale: 1, y: 0, rotate: 0 }}
               exit={
