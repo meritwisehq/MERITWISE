@@ -17,6 +17,8 @@ import {
   Building2,
   Layers,
   BookOpen,
+  Image as ImageIcon,
+  Pencil,
 } from "lucide-react";
 import type {
   CategoryDTO,
@@ -108,7 +110,10 @@ export function CatalogueStudio({
 
   // School & Category forms
   const [schoolForm, setSchoolForm] = useState({ code: "", slug: "", name: "", display_category: "", description: "" });
-  const [catForm, setCatForm] = useState({ slug: "", name: "", description: "", school_id: "" });
+  const [catForm, setCatForm] = useState({ slug: "", name: "", description: "", school_id: "", image_url: "" });
+  const [editingCatId, setEditingCatId] = useState<string | null>(null);
+  const [editCatDraft, setEditCatDraft] = useState({ slug: "", name: "", description: "", school_id: "", image_url: "" });
+  const [catUploading, setCatUploading] = useState<"create" | "edit" | null>(null);
 
   const showMsg = (kind: "ok" | "err", text: string) => {
     setFeedback({ kind, text });
@@ -527,6 +532,88 @@ export function CatalogueStudio({
     }
   };
 
+  const handleCategoryImageUpload = async (file: File, target: "create" | "edit") => {
+    if (!["image/webp", "image/png", "image/jpeg"].includes(file.type)) {
+      showMsg("err", "Please upload a WebP, PNG, or JPEG image.");
+      return;
+    }
+    setCatUploading(target);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("folder", "domains");
+      const res = await fetch("/api/admin/assets/upload", { method: "POST", body: fd });
+      const json = await res.json();
+      if (!res.ok || !json.ok) {
+        showMsg("err", json.error?.message ?? "Image upload failed.");
+        return;
+      }
+      const url = String(json.data.publicUrl);
+      if (target === "create") {
+        setCatForm((f) => ({ ...f, image_url: url }));
+      } else {
+        setEditCatDraft((f) => ({ ...f, image_url: url }));
+      }
+      showMsg("ok", "Domain image uploaded.");
+    } finally {
+      setCatUploading(null);
+    }
+  };
+
+  const startEditCategory = (cat: CategoryDTO) => {
+    setEditingCatId(cat.id);
+    setEditCatDraft({
+      slug: cat.slug,
+      name: cat.name,
+      description: cat.description,
+      school_id: cat.schoolId ?? "",
+      image_url: cat.imageUrl ?? "",
+    });
+  };
+
+  const saveCategoryEdit = async (catId: string) => {
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/admin/categories/${catId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          slug: editCatDraft.slug,
+          name: editCatDraft.name,
+          description: editCatDraft.description,
+          school_id: editCatDraft.school_id || null,
+          image_url: editCatDraft.image_url.trim() || null,
+        }),
+      });
+      const json = await res.json();
+      if (res.ok && json.ok) {
+        const linkedSchool = schools.find((s) => s.id === json.data.school_id);
+        setCategories((prev) =>
+          prev.map((c) =>
+            c.id === catId
+              ? {
+                  ...c,
+                  slug: json.data.slug,
+                  name: json.data.name,
+                  description: json.data.description ?? "",
+                  imageUrl: json.data.image_url ?? null,
+                  schoolId: json.data.school_id ?? null,
+                  schoolName: linkedSchool?.name ?? null,
+                  active: json.data.active ?? c.active,
+                }
+              : c
+          )
+        );
+        setEditingCatId(null);
+        showMsg("ok", "Category updated.");
+      } else {
+        showMsg("err", json.error?.message ?? "Failed to update category.");
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const createCategory = async (e: React.FormEvent) => {
     e.preventDefault();
     const res = await fetch("/api/admin/categories", {
@@ -537,6 +624,7 @@ export function CatalogueStudio({
         name: catForm.name,
         description: catForm.description,
         school_id: catForm.school_id || null,
+        image_url: catForm.image_url.trim() || null,
         sort_order: categories.length + 1,
       }),
     });
@@ -550,13 +638,14 @@ export function CatalogueStudio({
           slug: json.data.slug,
           name: json.data.name,
           description: json.data.description,
+          imageUrl: json.data.image_url ?? null,
           sortOrder: json.data.sort_order,
           schoolId: json.data.school_id,
           schoolName: linkedSchool?.name ?? null,
           active: json.data.active,
         },
       ]);
-      setCatForm({ slug: "", name: "", description: "", school_id: "" });
+      setCatForm({ slug: "", name: "", description: "", school_id: "", image_url: "" });
       showMsg("ok", "Category created.");
     } else {
       showMsg("err", json.error?.message ?? "Failed to create category.");
@@ -896,25 +985,197 @@ export function CatalogueStudio({
       {tab === "categories" && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-7 space-y-3">
-            {categories.map((cat) => (
-              <div
-                key={cat.id}
-                className="p-5 rounded-[14px] border border-[var(--mw-border)] bg-[var(--mw-surface)] flex items-start justify-between gap-4"
-              >
-                <div className="space-y-1">
-                  <h3 className="text-[16px] font-medium text-[var(--mw-ink)]">{cat.name}</h3>
-                  <p className="text-[12.5px] text-[var(--mw-ink-subtle)]">
-                    Slug: <code>{cat.slug}</code> · School: {cat.schoolName ?? "Unassigned"}
-                  </p>
-                  {cat.description && (
-                    <p className="text-[13.5px] text-[var(--mw-ink-muted)]">{cat.description}</p>
+            {categories.map((cat) => {
+              const isEditing = editingCatId === cat.id;
+              const courseCount = courses.filter((c) => c.categoryId === cat.id).length;
+
+              return (
+                <div
+                  key={cat.id}
+                  className="p-5 rounded-[14px] border border-[var(--mw-border)] bg-[var(--mw-surface)] space-y-4"
+                >
+                  {isEditing ? (
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="text-[15px] font-medium text-[var(--mw-ink)]">
+                          Edit category
+                        </h3>
+                        <button
+                          type="button"
+                          onClick={() => setEditingCatId(null)}
+                          className="p-1.5 rounded-full hover:bg-[var(--mw-bg-alt)] text-[var(--mw-ink-muted)]"
+                          aria-label="Cancel edit"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label className="block space-y-1">
+                          <span className="text-[12px] text-[var(--mw-ink-muted)]">Category name</span>
+                          <input
+                            required
+                            value={editCatDraft.name}
+                            onChange={(e) => setEditCatDraft((d) => ({ ...d, name: e.target.value }))}
+                            className="w-full h-[38px] px-3 rounded-[10px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[13.5px]"
+                          />
+                        </label>
+                        <label className="block space-y-1">
+                          <span className="text-[12px] text-[var(--mw-ink-muted)]">Slug</span>
+                          <input
+                            required
+                            value={editCatDraft.slug}
+                            onChange={(e) => setEditCatDraft((d) => ({ ...d, slug: e.target.value }))}
+                            className="w-full h-[38px] px-3 rounded-[10px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[13.5px]"
+                          />
+                        </label>
+                      </div>
+
+                      <label className="block space-y-1">
+                        <span className="text-[12px] text-[var(--mw-ink-muted)]">Parent school</span>
+                        <select
+                          value={editCatDraft.school_id}
+                          onChange={(e) => setEditCatDraft((d) => ({ ...d, school_id: e.target.value }))}
+                          className="w-full h-[38px] px-3 rounded-[10px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[13.5px]"
+                        >
+                          <option value="">None</option>
+                          {schools.map((s) => (
+                            <option key={s.id} value={s.id}>
+                              {s.name}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+
+                      <label className="block space-y-1">
+                        <span className="text-[12px] text-[var(--mw-ink-muted)]">Description</span>
+                        <textarea
+                          rows={2}
+                          value={editCatDraft.description}
+                          onChange={(e) => setEditCatDraft((d) => ({ ...d, description: e.target.value }))}
+                          className="w-full p-3 rounded-[10px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[13.5px]"
+                        />
+                      </label>
+
+                      {/* Domain showcase image */}
+                      <div className="space-y-2">
+                        <span className="block text-[12px] text-[var(--mw-ink-muted)]">
+                          Domain showcase image
+                        </span>
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                          <div className="relative w-24 h-16 rounded-[10px] overflow-hidden border border-[var(--mw-border)] bg-[var(--mw-bg-alt)] shrink-0 flex items-center justify-center">
+                            {editCatDraft.image_url ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={editCatDraft.image_url}
+                                alt=""
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <ImageIcon className="w-5 h-5 text-[var(--mw-ink-subtle)]" />
+                            )}
+                          </div>
+                          <div className="flex-1 space-y-2">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <label className="inline-flex items-center gap-1.5 h-[34px] px-3.5 rounded-full border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[12.5px] font-medium text-[var(--mw-ink)] cursor-pointer hover:bg-[var(--mw-bg-alt)]">
+                                <Upload className="w-3.5 h-3.5" />
+                                <span>{catUploading === "edit" ? "Uploading…" : "Upload image"}</span>
+                                <input
+                                  type="file"
+                                  accept="image/webp,image/png,image/jpeg"
+                                  className="hidden"
+                                  disabled={catUploading !== null}
+                                  onChange={(e) => {
+                                    const file = e.target.files?.[0];
+                                    if (file) void handleCategoryImageUpload(file, "edit");
+                                    e.target.value = "";
+                                  }}
+                                />
+                              </label>
+                              {editCatDraft.image_url && (
+                                <button
+                                  type="button"
+                                  onClick={() => setEditCatDraft((d) => ({ ...d, image_url: "" }))}
+                                  className="inline-flex items-center gap-1 h-[34px] px-3 rounded-full text-[12.5px] text-[var(--mw-danger)] hover:bg-[var(--mw-danger-bg)]"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                  <span>Remove</span>
+                                </button>
+                              )}
+                            </div>
+                            <input
+                              type="text"
+                              placeholder="Or paste https:// image URL"
+                              value={editCatDraft.image_url}
+                              onChange={(e) => setEditCatDraft((d) => ({ ...d, image_url: e.target.value }))}
+                              className="w-full h-[34px] px-3 rounded-[8px] border border-[var(--mw-border)] bg-[var(--mw-bg)] text-[12.5px]"
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--mw-border)]">
+                        <button
+                          type="button"
+                          onClick={() => setEditingCatId(null)}
+                          className="h-[36px] px-4 rounded-full border border-[var(--mw-border-strong)] text-[13px] font-medium text-[var(--mw-ink)]"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busy || catUploading !== null}
+                          onClick={() => void saveCategoryEdit(cat.id)}
+                          className="h-[36px] px-5 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[13px] font-medium inline-flex items-center gap-1.5 disabled:opacity-50"
+                        >
+                          <Check className="w-3.5 h-3.5" />
+                          <span>Save changes</span>
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex items-start gap-4 min-w-0">
+                        <div className="relative w-20 h-14 rounded-[10px] overflow-hidden border border-[var(--mw-border)] bg-[var(--mw-bg-alt)] shrink-0 flex items-center justify-center">
+                          {cat.imageUrl ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={cat.imageUrl}
+                              alt=""
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <ImageIcon className="w-4 h-4 text-[var(--mw-ink-subtle)]" aria-hidden="true" />
+                          )}
+                        </div>
+                        <div className="space-y-1 min-w-0">
+                          <h3 className="text-[16px] font-medium text-[var(--mw-ink)]">{cat.name}</h3>
+                          <p className="text-[12.5px] text-[var(--mw-ink-subtle)]">
+                            Slug: <code>{cat.slug}</code> · School: {cat.schoolName ?? "Unassigned"}
+                          </p>
+                          {cat.description && (
+                            <p className="text-[13.5px] text-[var(--mw-ink-muted)]">{cat.description}</p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex flex-col items-end gap-2 shrink-0">
+                        <span className="text-[12px] text-[var(--mw-ink-subtle)] tabular">
+                          {courseCount} {courseCount === 1 ? "course" : "courses"}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => startEditCategory(cat)}
+                          className="inline-flex items-center gap-1.5 h-[30px] px-3 rounded-full border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[12px] font-medium text-[var(--mw-ink)] hover:bg-[var(--mw-bg-alt)]"
+                        >
+                          <Pencil className="w-3 h-3" />
+                          <span>Edit</span>
+                        </button>
+                      </div>
+                    </div>
                   )}
                 </div>
-                <span className="text-[12px] text-[var(--mw-ink-subtle)] tabular shrink-0">
-                  {courses.filter((c) => c.categoryId === cat.id).length} courses
-                </span>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           <form
@@ -964,9 +1225,69 @@ export function CatalogueStudio({
                 className="w-full p-3 rounded-[10px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[14px]"
               />
             </label>
+
+            {/* Domain showcase image */}
+            <div className="space-y-2">
+              <span className="block text-[12.5px] text-[var(--mw-ink-muted)]">
+                Domain image (homepage showcase)
+              </span>
+              <div className="flex items-center gap-3">
+                <div className="relative w-20 h-14 rounded-[10px] overflow-hidden border border-[var(--mw-border)] bg-[var(--mw-bg-alt)] shrink-0 flex items-center justify-center">
+                  {catForm.image_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={catForm.image_url}
+                      alt=""
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <ImageIcon className="w-4 h-4 text-[var(--mw-ink-subtle)]" />
+                  )}
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <label className="inline-flex items-center gap-1.5 h-[36px] px-3.5 rounded-full border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[12.5px] font-medium text-[var(--mw-ink)] cursor-pointer hover:bg-[var(--mw-bg-alt)]">
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>{catUploading === "create" ? "Uploading…" : "Upload image"}</span>
+                    <input
+                      type="file"
+                      accept="image/webp,image/png,image/jpeg"
+                      className="hidden"
+                      disabled={catUploading !== null}
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) void handleCategoryImageUpload(file, "create");
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
+                  {catForm.image_url && (
+                    <button
+                      type="button"
+                      onClick={() => setCatForm((f) => ({ ...f, image_url: "" }))}
+                      className="inline-flex items-center gap-1 h-[36px] px-2.5 rounded-full text-[12.5px] text-[var(--mw-danger)] hover:bg-[var(--mw-danger-bg)]"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Clear</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+              <input
+                type="text"
+                placeholder="Or paste https:// image URL"
+                value={catForm.image_url}
+                onChange={(e) => setCatForm((f) => ({ ...f, image_url: e.target.value }))}
+                className="w-full h-[38px] px-3 rounded-[10px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[13px]"
+              />
+              <p className="text-[11.5px] text-[var(--mw-ink-subtle)]">
+                WebP, PNG, or JPEG (recommended 16:10 or square). Displayed on the homepage Explore by domain section.
+              </p>
+            </div>
+
             <button
               type="submit"
-              className="w-full h-[42px] rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[14px] font-medium"
+              disabled={catUploading !== null}
+              className="w-full h-[42px] rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[14px] font-medium disabled:opacity-50"
             >
               Add category
             </button>

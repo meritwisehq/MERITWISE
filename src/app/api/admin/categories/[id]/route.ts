@@ -3,10 +3,23 @@ import { apiError, apiSuccess, AppError } from "@/lib/errors";
 import { requireStaffSession, SCHOOL_ADMIN_ROLES, logStaffAudit } from "@/lib/auth/admin-guard";
 import { revalidateCataloguePaths } from "@/lib/catalogue-revalidate";
 
+const imageUrlSchema = z
+  .string()
+  .trim()
+  .max(2000)
+  .refine(
+    (val) => val === "" || /^(\/[^\s]*|https:\/\/[^\s]+)$/.test(val),
+    "Image URL must be an https:// URL or a relative path starting with /."
+  )
+  .transform((val) => (val === "" ? null : val))
+  .nullable()
+  .optional();
+
 const patchSchema = z.object({
   slug: z.string().trim().min(2).max(120).regex(/^[a-z0-9-]+$/).optional(),
   name: z.string().trim().min(2).max(120).optional(),
   description: z.string().trim().max(1000).optional(),
+  image_url: imageUrlSchema,
   sort_order: z.number().int().min(0).max(9999).optional(),
   school_id: z.string().uuid().nullable().optional(),
   active: z.boolean().optional(),

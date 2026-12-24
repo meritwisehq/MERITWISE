@@ -21,6 +21,7 @@ export interface CategoryDTO {
   slug: string;
   name: string;
   description: string;
+  imageUrl: string | null;
   sortOrder: number;
   schoolId: string | null;
   schoolName: string | null;
@@ -403,6 +404,7 @@ export async function getCategories(opts?: { includeInactive?: boolean }): Promi
       slug: String(row.slug),
       name: String(row.name),
       description: String(row.description ?? ""),
+      imageUrl: typeof row.image_url === "string" && row.image_url.trim() ? row.image_url.trim() : null,
       sortOrder: Number(row.sort_order ?? 0),
       schoolId: school?.id ?? null,
       schoolName: school?.name ?? null,
