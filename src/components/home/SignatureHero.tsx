@@ -6,6 +6,7 @@ import { motion, useScroll, useTransform } from "motion/react";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { EditorialFilm } from "./EditorialFilm";
 import { HeroUpdatesRail } from "./HeroUpdatesRail";
+import { HeroCertificatePeel } from "./HeroCertificatePeel";
 
 interface SignatureHeroProps {
   variant?: "crystal" | "architectural" | "cropped";
@@ -257,6 +258,9 @@ export function SignatureHero({ skipIntro = false }: SignatureHeroProps) {
           </a>
         </motion.div>
       </div>
+
+      {/* Subtle bottom-left magazine-cover page curl revealing a sample MERITWISE certificate */}
+      <HeroCertificatePeel />
 
       {/* Subtle right-edge updates rail */}
       <HeroUpdatesRail />
