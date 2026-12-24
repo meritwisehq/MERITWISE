@@ -18,6 +18,8 @@
   --color-deep-gold: #8a692f;
   --font-sans: var(--font-inter-tight), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-serif: var(--font-instrument-serif), "Georgia", "Times New Roman", serif;
+  --font-masthead: var(--font-bodoni-moda), "Didot", "Bodoni MT", "Georgia", serif;
+  --font-wordmark: var(--font-playfair), var(--font-instrument-serif), "Georgia", serif;
 }
 
 :root {
@@ -30,8 +32,9 @@
   --mw-ink: #111111;
   --mw-ink-muted: #5f5f5f;
   --mw-ink-subtle: #747474;
-  --mw-border: #e8e8e5;
-  --mw-border-strong: #d4d4cf;
+  --mw-border: rgba(17, 17, 17, 0.08);
+  --mw-border-strong: rgba(17, 17, 17, 0.16);
+  --mw-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Restrained brand gold tokens */
   --mw-gold: #bd9953;
@@ -105,8 +108,8 @@
   --mw-ink: #f7f7f5;
   --mw-ink-muted: #b5b5b5;
   --mw-ink-subtle: #8c8c89;
-  --mw-border: #292929;
-  --mw-border-strong: #3a3a38;
+  --mw-border: rgba(255, 255, 255, 0.09);
+  --mw-border-strong: rgba(255, 255, 255, 0.18);
 
   --mw-gold-soft: rgba(189, 153, 83, 0.14);
 
@@ -224,7 +227,142 @@ body {
   .mw-surface {
     background: var(--mw-surface);
     border: 1px solid var(--mw-border);
+    box-shadow: 0 1px 2px rgba(17, 17, 17, 0.025);
   }
+
+  /* Refined button primitives */
+  .mw-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    border-radius: 9999px;
+    background: var(--mw-ink);
+    color: var(--mw-bg);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    box-shadow: 0 4px 14px -6px rgba(17, 17, 17, 0.25);
+    transition:
+      opacity 180ms ease,
+      transform 160ms var(--mw-ease-out),
+      box-shadow 220ms ease;
+  }
+  .mw-btn-primary:hover {
+    opacity: 0.92;
+    box-shadow: 0 8px 22px -8px rgba(17, 17, 17, 0.34);
+  }
+  .mw-btn-primary:active {
+    transform: scale(0.985);
+  }
+
+  .mw-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    border: 1px solid var(--mw-border-strong);
+    background: var(--mw-surface);
+    color: var(--mw-ink);
+    font-weight: 500;
+    transition:
+      background 180ms ease,
+      border-color 180ms ease,
+      transform 160ms var(--mw-ease-out);
+  }
+  .mw-btn-secondary:hover {
+    background: var(--mw-bg-alt);
+  }
+  .mw-btn-secondary:active {
+    transform: scale(0.985);
+  }
+
+  /* Subtle keyboard shortcut cap */
+  .mw-kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.35rem;
+    height: 1.35rem;
+    padding: 0 0.35rem;
+    border-radius: 6px;
+    border: 1px solid var(--mw-border-strong);
+    background: var(--mw-surface);
+    color: var(--mw-ink-subtle);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.02em;
+  }
+}
+
+/* Refined selection color */
+::selection {
+  background: rgba(189, 153, 83, 0.24);
+  color: var(--mw-ink);
+}
+
+/* Archival fine paper grain overlay for hero & closing editorial bands */
+.mw-paper-grain {
+  position: relative;
+}
+.mw-paper-grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+:root[data-theme="dark"] .mw-paper-grain::before {
+  opacity: 0.04;
+}
+
+/* Warm bronze-tinted top rim highlight on dark cards */
+:root[data-theme="dark"] .mw-surface {
+  border-top-color: rgba(232, 213, 163, 0.12);
+}
+
+/* Smooth cross-fade when switching themes */
+html,
+body,
+.mw-surface {
+  transition: background-color 240ms ease, border-color 240ms ease, color 200ms ease;
+}
+
+/* Signature brushed-gold pill button specular hover sheen */
+.mw-pill-cta {
+  position: relative;
+  overflow: hidden;
+}
+.mw-pill-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(242, 226, 180, 0.14) 50%,
+    transparent 80%
+  );
+  transform: translateX(-120%);
+  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mw-pill-cta:hover::after {
+  transform: translateX(120%);
+}
+
+/* Audio preview gentle pulse */
+@keyframes mw-wave-pulse {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.62); }
+}
+.mw-wave-playing {
+  transform-origin: center;
+  animation: mw-wave-pulse 1.1s ease-in-out infinite;
 }
 
 /* Thin optical bevel rim */
@@ -434,4 +572,119 @@ body {
 .font-editorial {
   font-family: var(--font-serif);
   letter-spacing: -0.015em;
+}
+
+/* Editorial magazine masthead (Bodoni Moda) */
+.font-masthead {
+  font-family: var(--font-masthead);
+  font-optical-sizing: auto;
+}
+
+/* High-contrast editorial headline serif (Playfair Display) */
+.font-wordmark {
+  font-family: var(--font-wordmark);
+  font-optical-sizing: auto;
+}
+
+/* Subtle embossed-ink directional illumination driven by CSS vars */
+.mw-masthead-ink {
+  color: #111110;
+  background-image: radial-gradient(
+    420px circle at var(--mw-ink-x, 50%) var(--mw-ink-y, 45%),
+    #3a352c 0%,
+    #111110 58%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+:root[data-theme="dark"] .mw-masthead-ink {
+  color: #fcfbf8;
+  background-image: radial-gradient(
+    420px circle at var(--mw-ink-x, 50%) var(--mw-ink-y, 45%),
+    #fff6de 0%,
+    #fcfbf8 58%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Refined editorial cover CTA with delicate champagne-gold edge highlight */
+.mw-cover-cta {
+  position: relative;
+  overflow: hidden;
+  background-color: #111110;
+  color: #fcfbf8;
+  border: 1px solid rgba(180, 154, 98, 0.36);
+  box-shadow:
+    0 8px 20px -12px rgba(17, 17, 16, 0.32),
+    inset 0 1px 0 rgba(255, 246, 218, 0.14);
+  transition:
+    border-color 240ms ease,
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms ease;
+}
+.mw-cover-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    112deg,
+    transparent 26%,
+    rgba(227, 201, 135, 0.14) 50%,
+    transparent 74%
+  );
+  transform: translateX(-115%);
+  transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mw-cover-cta:hover {
+  border-color: rgba(180, 154, 98, 0.72);
+  box-shadow:
+    0 12px 26px -12px rgba(17, 17, 16, 0.38),
+    inset 0 1px 0 rgba(255, 246, 218, 0.24);
+}
+.mw-cover-cta:hover::after {
+  transform: translateX(115%);
+}
+.mw-cover-cta:active {
+  transform: scale(0.985);
+}
+:root[data-theme="dark"] .mw-cover-cta {
+  background-color: #fcfbf8;
+  color: #111110;
+  border-color: rgba(180, 154, 98, 0.48);
+  box-shadow:
+    0 8px 22px -12px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+/* Sculpted 3D lifted display wordmark — layered extrusion + directional studio light */
+.mw-wordmark-3d {
+  color: #1A1714;
+  text-shadow:
+    0 1px 0 #3B352D,
+    0 2px 0 #2F2A24,
+    0 3px 0 #24201B,
+    0 4px 0 #1A1713,
+    0 5px 0 #12100D,
+    0 6px 2px rgba(15, 13, 10, 0.22),
+    0 12px 14px rgba(15, 13, 10, 0.16),
+    0 24px 36px rgba(15, 13, 10, 0.12),
+    0 42px 64px rgba(138, 105, 47, 0.12);
+}
+
+:root[data-theme="dark"] .mw-wordmark-3d {
+  color: #F7F4EC;
+  text-shadow:
+    0 1px 0 #D8D1C2,
+    0 2px 0 #B8AFA0,
+    0 3px 0 #8F8678,
+    0 4px 0 #665E53,
+    0 5px 0 #3E3932,
+    0 6px 2px rgba(0, 0, 0, 0.55),
+    0 14px 20px rgba(0, 0, 0, 0.52),
+    0 28px 46px rgba(0, 0, 0, 0.45),
+    0 0 60px rgba(232, 213, 163, 0.08);
 }

@@ -197,88 +197,64 @@ export function BrandSculpture3D({
     bodyGeo.boundingBox?.getCenter(bodyCenterWorld);
     bodyGeo.center();
 
-    // Optical crystal / smoked glass / architectural matte — true alpha, never opaque grey transmission box
+    // Satin-forged graphite metal body + brushed champagne-gold finish
     const bodyMat =
       variant === "architectural"
         ? new THREE.MeshPhysicalMaterial({
-            color: isDark ? 0x26272a : 0xeaeae6,
-            metalness: isDark ? 0.24 : 0.04,
-            roughness: isDark ? 0.28 : 0.24,
-            clearcoat: 0.55,
+            color: isDark ? 0x2a2a28 : 0x22211f,
+            metalness: isDark ? 0.36 : 0.34,
+            roughness: isDark ? 0.28 : 0.3,
+            clearcoat: 0.62,
             clearcoatRoughness: 0.18,
-            reflectivity: 0.85,
-            envMapIntensity: isDark ? 1.1 : 0.85,
+            reflectivity: 0.88,
+            envMapIntensity: isDark ? 1.3 : 1.15,
           })
         : isDark
           ? new THREE.MeshPhysicalMaterial({
-              color: 0x2c2f36,
-              metalness: 0.16,
-              roughness: 0.09,
-              transparent: true,
-              opacity: 0.92,
-              clearcoat: 1.0,
-              clearcoatRoughness: 0.05,
-              reflectivity: 1.0,
-              ior: 1.52,
-              sheen: 0.35,
-              sheenColor: new THREE.Color(0xd7dce6),
-              sheenRoughness: 0.45,
-              envMapIntensity: 1.4,
+              color: 0x30302e,
+              metalness: 0.48,
+              roughness: 0.22,
+              clearcoat: 0.88,
+              clearcoatRoughness: 0.09,
+              reflectivity: 0.96,
+              envMapIntensity: 1.55,
             })
           : new THREE.MeshPhysicalMaterial({
-              // Tinted optical crystal that reads unmistakably against warm porcelain #F8F8F6
-              color: 0xd9dce2,
-              metalness: 0.1,
-              roughness: 0.08,
-              transparent: true,
-              opacity: 0.88,
-              clearcoat: 1.0,
-              clearcoatRoughness: 0.04,
-              reflectivity: 1.0,
-              ior: 1.52,
-              sheen: 0.4,
-              sheenColor: new THREE.Color(0xffffff),
-              sheenRoughness: 0.35,
-              envMapIntensity: 1.05,
+              // Satin-forged deep graphite metal
+              color: 0x201f1d,
+              metalness: 0.42,
+              roughness: 0.29,
+              clearcoat: 0.72,
+              clearcoatRoughness: 0.16,
+              reflectivity: 0.92,
+              sheen: 0.14,
+              sheenColor: new THREE.Color(0xdbd4c5),
+              sheenRoughness: 0.58,
+              envMapIntensity: 1.25,
             });
 
     const bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
     group.add(bodyMesh);
 
-    // Subtle crisp glass-edge rim line tracing front bevel contour for unmistakable refraction feel
-    const bodyEdgeMat = new THREE.MeshPhysicalMaterial({
-      color: isDark ? 0x6b707a : 0xffffff,
-      metalness: 0.25,
-      roughness: 0.12,
-      transparent: true,
-      opacity: isDark ? 0.14 : 0.28,
-      depthWrite: false,
-      side: THREE.BackSide,
-    });
-    const bodyRimShell = new THREE.Mesh(bodyGeo, bodyEdgeMat);
-    bodyRimShell.scale.setScalar(1.012);
-    bodyRimShell.position.z = -0.015;
-    group.add(bodyRimShell);
-
-    // Detached golden dot — brushed satin antique gold (#BD9953)
+    // Detached golden mark — brushed champagne gold (#B49A62)
     const dotShape = buildSmoothShapeFromPoints(markGeometry.dotPoints);
     const dotGeo = new THREE.ExtrudeGeometry(dotShape, {
       depth: 0.44,
       bevelEnabled: true,
       bevelThickness: 0.075,
       bevelSize: 0.052,
-      bevelSegments: 12,
-      curveSegments: 28,
+      bevelSegments: 14,
+      curveSegments: 32,
     });
     dotGeo.center();
 
     const dotMat = new THREE.MeshPhysicalMaterial({
-      color: 0xc29c52,
-      metalness: 0.9,
-      roughness: 0.25,
-      clearcoat: 0.42,
-      clearcoatRoughness: 0.2,
-      envMapIntensity: isDark ? 1.45 : 1.15,
+      color: 0xb49a62,
+      metalness: 0.96,
+      roughness: 0.24,
+      clearcoat: 0.35,
+      clearcoatRoughness: 0.22,
+      envMapIntensity: isDark ? 1.7 : 1.55,
     });
 
     const dotRestX = markGeometry.dotCenter[0]! - bodyCenterWorld.x;
@@ -288,28 +264,6 @@ export function BrandSculpture3D({
     const dotMesh = new THREE.Mesh(dotGeo, dotMat);
     dotMesh.position.set(dotRestX, dotRestY, dotRestZ);
     group.add(dotMesh);
-
-    // Soft feathered studio contact shadow (pure alpha radial gradient, zero rectangular edge)
-    const shadowCanvas = document.createElement("canvas");
-    shadowCanvas.width = 512;
-    shadowCanvas.height = 128;
-    const sctx = shadowCanvas.getContext("2d");
-    if (sctx) {
-      const sg = sctx.createRadialGradient(256, 64, 8, 256, 64, 210);
-      sg.addColorStop(0, isDark ? "rgba(0,0,0,0.58)" : "rgba(17,17,17,0.12)");
-      sg.addColorStop(0.55, isDark ? "rgba(0,0,0,0.16)" : "rgba(17,17,17,0.035)");
-      sg.addColorStop(1, "rgba(0,0,0,0)");
-      sctx.fillStyle = sg;
-      sctx.fillRect(0, 0, 512, 128);
-    }
-    const shadowTex = new THREE.CanvasTexture(shadowCanvas);
-    const shadowPlane = new THREE.Mesh(
-      new THREE.PlaneGeometry(5.6, 1.5),
-      new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false })
-    );
-    shadowPlane.rotation.x = -Math.PI / 2;
-    shadowPlane.position.set(0.15, -2.02, 0);
-    scene.add(shadowPlane);
 
     // Compute exact bounding sphere/box in group space so framing is ALWAYS clean and unclipped
     group.updateMatrixWorld(true);
@@ -326,7 +280,7 @@ export function BrandSculpture3D({
       const vFov = THREE.MathUtils.degToRad(camera.fov);
       const hFov = 2 * Math.atan(Math.tan(vFov / 2) * aspect);
 
-      const padFactor = variant === "cropped" ? 0.92 : w < 640 ? 1.24 : 1.38;
+      const padFactor = variant === "cropped" ? 0.92 : w < 640 ? 1.18 : 1.24;
       const distV = (size.y * padFactor) / (2 * Math.tan(vFov / 2));
       const distH = (size.x * padFactor) / (2 * Math.tan(hFov / 2));
       const dist = Math.max(distV, distH) + size.z * 0.55;
@@ -341,21 +295,21 @@ export function BrandSculpture3D({
 
     fitCamera(width, height);
 
-    // Soft upper-left studio lighting with crisp cool silver key & gentle warm gold rim
-    const keyLight = new THREE.DirectionalLight(isDark ? 0xf6f7fa : 0xffffff, isDark ? 3.2 : 2.3);
-    keyLight.position.set(-5.2, 6.0, 5.5);
+    // Studio lighting: crisp silver key + warm champagne rim carving the obsidian bevels
+    const keyLight = new THREE.DirectionalLight(isDark ? 0xf6f7fa : 0xfffdf8, isDark ? 3.4 : 2.8);
+    keyLight.position.set(-5.2, 6.2, 5.8);
     scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight(isDark ? 0x9aa0aa : 0xdde1e8, isDark ? 1.15 : 1.1);
-    fillLight.position.set(4.5, -2.5, 4.0);
+    const fillLight = new THREE.DirectionalLight(isDark ? 0x9aa0aa : 0xdde1e8, isDark ? 1.2 : 1.0);
+    fillLight.position.set(4.5, -2.0, 4.2);
     scene.add(fillLight);
 
-    const rimLight = new THREE.DirectionalLight(isDark ? 0xe5e8ee : 0x5c6068, isDark ? 2.4 : 0.75);
-    rimLight.position.set(5.0, 3.0, -4.5);
+    const rimLight = new THREE.DirectionalLight(isDark ? 0xf2e6c8 : 0xf4e8cb, isDark ? 2.6 : 1.85);
+    rimLight.position.set(5.2, 3.4, -3.8);
     scene.add(rimLight);
 
-    const goldAccentLight = new THREE.PointLight(0xead6a1, isDark ? 2.8 : 2.0, 14);
-    goldAccentLight.position.set(3.2, 2.8, 3.6);
+    const goldAccentLight = new THREE.PointLight(0xf3dfa6, isDark ? 3.2 : 2.6, 16);
+    goldAccentLight.position.set(3.2, 2.9, 3.8);
     scene.add(goldAccentLight);
 
     const ambient = new THREE.AmbientLight(isDark ? 0x16171a : 0xf4f4f2, isDark ? 0.5 : 0.55);
@@ -393,8 +347,8 @@ export function BrandSculpture3D({
     let rafId = 0;
     const curRot = { x: baseRotX, y: baseRotY };
     const curDot = { x: dotRestX, y: dotRestY };
-    const maxYaw = THREE.MathUtils.degToRad(5);
-    const maxPitch = THREE.MathUtils.degToRad(3);
+    const maxYaw = THREE.MathUtils.degToRad(3);
+    const maxPitch = THREE.MathUtils.degToRad(2);
 
     const animate = (now: number) => {
       rafId = requestAnimationFrame(animate);
@@ -413,20 +367,22 @@ export function BrandSculpture3D({
 
       group.rotation.y = curRot.y;
       group.rotation.x = curRot.x;
-      group.position.y = (1 - smoothBody) * -0.22 + (reducedMotion ? 0 : Math.sin(t * 0.65) * 0.032);
+      group.position.y = (1 - smoothBody) * -0.18;
 
-      const targetDotX = dotRestX + pointerTarget.current.x * 0.055;
-      const targetDotY = dotRestY - pointerTarget.current.y * 0.04;
-      curDot.x += (targetDotX - curDot.x) * 0.075;
-      curDot.y += (targetDotY - curDot.y) * 0.075;
+      const targetDotX = dotRestX + pointerTarget.current.x * 0.032;
+      const targetDotY = dotRestY - pointerTarget.current.y * 0.024;
+      curDot.x += (targetDotX - curDot.x) * 0.065;
+      curDot.y += (targetDotY - curDot.y) * 0.065;
       dotMesh.position.set(
         curDot.x,
-        curDot.y + (1 - smoothDot) * 0.22 + (reducedMotion ? 0 : Math.sin(t * 0.9 + 0.6) * 0.035),
+        curDot.y + (1 - smoothDot) * 0.16,
         dotRestZ
       );
 
       if (!reducedMotion) {
-        keyLight.position.x = -5.2 + Math.sin(t * 0.42) * 1.15;
+        // Pointer-coupled subtle directional metallic highlight response
+        keyLight.position.x = -5.2 + pointerTarget.current.x * 1.6;
+        keyLight.position.y = 6.2 - pointerTarget.current.y * 1.1;
       }
 
       renderer.render(scene, camera);
@@ -443,10 +399,8 @@ export function BrandSculpture3D({
       window.removeEventListener("pointerleave", onPointerLeave);
       bodyGeo.dispose();
       bodyMat.dispose();
-      bodyEdgeMat.dispose();
       dotGeo.dispose();
       dotMat.dispose();
-      shadowTex.dispose();
       envTex.dispose();
       pmrem.dispose();
       renderer.dispose();

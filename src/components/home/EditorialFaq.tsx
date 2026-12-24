@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
-import { Plus, Minus } from "lucide-react";
+import { Plus } from "lucide-react";
 
 const FAQ_ITEMS = [
   {
@@ -74,10 +74,14 @@ export function EditorialFaq() {
                     {item.q}
                   </span>
                   <span
-                    className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--mw-ink-muted)] group-hover:text-[var(--mw-ink)] shrink-0 transition-colors"
+                    className={`w-8 h-8 rounded-full border flex items-center justify-center shrink-0 transition-all duration-300 ${
+                      isOpen
+                        ? "border-[var(--mw-gold)] bg-[var(--mw-gold-soft)] text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)] rotate-45"
+                        : "border-[var(--mw-border)] text-[var(--mw-ink-muted)] group-hover:text-[var(--mw-ink)] group-hover:border-[var(--mw-border-strong)]"
+                    }`}
                     aria-hidden="true"
                   >
-                    {isOpen ? <Minus className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+                    <Plus className="w-4 h-4" strokeWidth={1.75} />
                   </span>
                 </button>
                 <AnimatePresence initial={false}>

@@ -97,7 +97,12 @@ export default async function CertificatesWalletPage() {
               </div>
               <div className="space-y-1">
                 <h2 className="text-[19px] font-medium text-[var(--mw-ink)]">
-                  {cred.course_title}
+                  <Link
+                    href={`/certificates/${encodeURIComponent(cred.public_code)}`}
+                    className="hover:opacity-75 transition-opacity"
+                  >
+                    {cred.course_title}
+                  </Link>
                 </h2>
                 <p className="text-[13.5px] text-[var(--mw-ink-muted)]">
                   Awarded to <strong className="text-[var(--mw-ink)]">{cred.recipient_name}</strong>
@@ -113,17 +118,23 @@ export default async function CertificatesWalletPage() {
                 </p>
               </div>
               <div className="flex flex-wrap gap-2.5 pt-2 border-t border-[var(--mw-border)]">
-                <a
-                  href={`/api/credentials/${cred.id}/download`}
+                <Link
+                  href={`/certificates/${encodeURIComponent(cred.public_code)}`}
                   className="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[13px] font-medium"
                 >
-                  <Download className="w-3.5 h-3.5" /> Download PDF
+                  View details
+                </Link>
+                <a
+                  href={`/api/credentials/${cred.id}/download`}
+                  className="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-full border border-[var(--mw-border-strong)] text-[13px] font-medium"
+                >
+                  <Download className="w-3.5 h-3.5" /> PDF
                 </a>
                 <Link
                   href={`/verify/${cred.public_code}`}
                   className="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-full border border-[var(--mw-border-strong)] text-[13px] font-medium"
                 >
-                  <ShieldCheck className="w-3.5 h-3.5" /> Verify link
+                  <ShieldCheck className="w-3.5 h-3.5" /> Verify
                 </Link>
               </div>
             </article>

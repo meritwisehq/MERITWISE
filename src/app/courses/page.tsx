@@ -1,6 +1,7 @@
 import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import { getCategories, getPublishedCourses, getSchools } from "@/lib/data/catalogue-source";
+import { createServerSupabaseClient, getCurrentUser } from "@/lib/supabase/server";
 import { CourseCatalogClient } from "@/components/courses/CourseCatalogClient";
 
 export const dynamic = "force-dynamic";
@@ -13,11 +14,24 @@ export const metadata: Metadata = {
 };
 
 export default async function CoursesPage() {
-  const [{ courses, isLiveDatabase }, categories, schools] = await Promise.all([
+  const [{ courses, isLiveDatabase }, categories, schools, user] = await Promise.all([
     getPublishedCourses(),
     getCategories(),
     getSchools(),
+    getCurrentUser(),
   ]);
+
+  let initialSavedIds: string[] = [];
+  if (user) {
+    const supabase = await createServerSupabaseClient();
+    if (supabase) {
+      const { data } = await supabase
+        .from("wishlists")
+        .select("course_id")
+        .eq("user_id", user.id);
+      initialSavedIds = (data ?? []).map((row) => String(row.course_id));
+    }
+  }
 
   return (
     <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 py-12 sm:py-16">
@@ -44,6 +58,8 @@ export default async function CoursesPage() {
           categories={categories}
           schools={schools}
           isLiveDatabase={isLiveDatabase}
+          initialSavedIds={initialSavedIds}
+          isSignedIn={Boolean(user)}
         />
       </Suspense>
     </div>

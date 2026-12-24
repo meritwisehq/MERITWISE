@@ -77,7 +77,7 @@ export function LearningPreview() {
       </div>
 
       {/* Interactive surface preview */}
-      <div className="rounded-[24px] border border-[var(--mw-border)] bg-[var(--mw-surface)] overflow-hidden">
+      <div className="rounded-[24px] border border-[var(--mw-border)] bg-[var(--mw-surface)] overflow-hidden shadow-[0_24px_60px_-32px_rgba(17,17,17,0.12)] dark:shadow-[0_24px_60px_-32px_rgba(0,0,0,0.65)]">
         {/* Top Liquid Glass-inspired mode switcher strip */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-5 sm:px-7 py-4 border-b border-[var(--mw-border)] bg-[var(--mw-bg-alt)]/60">
           <div
@@ -221,9 +221,13 @@ export function LearningPreview() {
                         return (
                           <span
                             key={i}
-                            className="flex-1 rounded-full transition-colors duration-300"
+                            className={cn(
+                              "flex-1 rounded-full transition-colors duration-300",
+                              playingAudio && active && "mw-wave-playing"
+                            )}
                             style={{
                               height: `${h}%`,
+                              animationDelay: playingAudio ? `${(i % 7) * 90}ms` : undefined,
                               backgroundColor: active ? "var(--mw-gold)" : "var(--mw-border-strong)",
                             }}
                           />

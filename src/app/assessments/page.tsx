@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { CheckCircle2, ClipboardCheck } from "lucide-react";
 import { StudentShell } from "@/components/layout/StudentShell";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { createServerSupabaseClient, getCurrentUser } from "@/lib/supabase/server";
 import { getPublishedCourses } from "@/lib/data/catalogue-source";
 
@@ -75,17 +76,12 @@ export default async function AssessmentsPage() {
       subtitle="Eligible final assessments, active attempts, cooldown timers, and past results. Included with your course enrollment."
     >
       {!user ? (
-        <div className="mw-surface rounded-[22px] p-10 text-center space-y-3">
-          <p className="text-[14px] text-[var(--mw-ink-muted)]">
-            Sign in with Google to view your assessment eligibility and results.
-          </p>
-          <Link
-            href="/login?next=/assessments"
-            className="inline-flex items-center justify-center min-h-[44px] px-6 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] font-semibold text-[14px]"
-          >
-            Continue with Google
-          </Link>
-        </div>
+        <EmptyState
+          title="Sign in to view assessments"
+          description="Track your eligible final assessments, active sessions, cooldown windows, and past scores."
+          actionLabel="Continue with Google"
+          actionHref="/login?next=/assessments"
+        />
       ) : (
         <div className="space-y-8">
           {eligibleCourses.length > 0 && (
@@ -125,12 +121,12 @@ export default async function AssessmentsPage() {
           <section className="space-y-3">
             <h2 className="text-[17px] font-medium text-[var(--mw-ink)]">Attempt history</h2>
             {attempts.length === 0 ? (
-              <div className="mw-surface rounded-[22px] p-8 space-y-2 text-center">
-                <p className="text-[14px] text-[var(--mw-ink-muted)] max-w-md mx-auto">
-                  No assessment attempts yet. Default rules: 25 questions, 30 minutes, 70% to pass,
-                  free reassessment after 30 minutes.
-                </p>
-              </div>
+              <EmptyState
+                title="No assessment attempts yet"
+                description="Default rules: 25 questions, 30 minutes, 70% to pass, and free reassessment after a 30-minute cooldown."
+                actionLabel="Explore courses"
+                actionHref="/courses"
+              />
             ) : (
               <div className="divide-y divide-[var(--mw-border)] rounded-[20px] border border-[var(--mw-border)] bg-[var(--mw-surface)] overflow-hidden">
                 {attempts.map((a) => (

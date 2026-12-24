@@ -52,6 +52,9 @@ export function StudentShell({
     <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 py-8 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start mw-dock-safe-bottom">
       <aside className="lg:col-span-3 space-y-6 lg:sticky lg:top-28 lg:border-r lg:border-[var(--mw-border)] lg:pr-6">
         <nav aria-label="Student primary navigation" className="space-y-1">
+          <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--mw-ink-subtle)]">
+            Workspace
+          </p>
           {PRIMARY_NAV.map(({ href, label, icon: Icon }) => {
             const active = pathname === href;
             return (
@@ -78,8 +81,11 @@ export function StudentShell({
 
         <nav
           aria-label="Student secondary navigation"
-          className="space-y-1 pt-5 border-t border-[var(--mw-border)]"
+          className="space-y-1.5 pt-5 border-t border-[var(--mw-border)]"
         >
+          <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--mw-ink-subtle)]">
+            Library &amp; Account
+          </p>
           <div className="grid grid-cols-2 lg:grid-cols-1 gap-0.5">
             {SECONDARY_NAV.map(({ href, label, icon: Icon }) => {
               const active = pathname === href;

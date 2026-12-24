@@ -12,19 +12,21 @@ const FOOTER_GROUPS = [
     title: "Explore",
     links: [
       { href: "/courses", label: "Courses" },
+      { href: "/schools", label: "Academic schools" },
+      { href: "/instructors", label: "Instructors" },
       { href: "/how-it-works", label: "How it works" },
       { href: "/certification", label: "Certification" },
       { href: "/verify", label: "Verify a credential" },
-      { href: "/pricing", label: "Certification fees" },
     ],
   },
   {
     title: "Company",
     links: [
       { href: "/about", label: "About" },
+      { href: "/for-employers", label: "For employers" },
+      { href: "/updates", label: "Updates & changelog" },
       { href: "/trust", label: "Trust centre" },
       { href: "/security", label: "Security" },
-      { href: "/status", label: "Status" },
       { href: "/contact", label: "Contact" },
     ],
   },
@@ -80,16 +82,20 @@ export function SiteFooter() {
             <p className="text-[15px] leading-[1.6] text-[var(--mw-ink-muted)] max-w-[300px]">
               Curated self-paced courses and verifiable certifications for learners across India.
             </p>
-            <div className="flex items-center gap-1 pt-1" role="group" aria-label="Theme preference">
+            <div
+              className="inline-flex items-center gap-0.5 p-1 rounded-full border border-[var(--mw-border)] bg-[var(--mw-surface)]"
+              role="group"
+              aria-label="Theme preference"
+            >
               {THEME_OPTIONS.map((opt) => (
                 <button
                   key={opt.value}
                   type="button"
                   onClick={() => setPreference(opt.value)}
                   className={cn(
-                    "px-3 py-1.5 min-h-[34px] rounded-full text-[13px] font-medium transition-colors",
+                    "px-3.5 py-1.5 min-h-[32px] rounded-full text-[12.5px] font-medium transition-all",
                     preference === opt.value
-                      ? "bg-[var(--mw-ink)] text-[var(--mw-bg)]"
+                      ? "bg-[var(--mw-ink)] text-[var(--mw-bg)] shadow-sm"
                       : "text-[var(--mw-ink-muted)] hover:text-[var(--mw-ink)]"
                   )}
                 >

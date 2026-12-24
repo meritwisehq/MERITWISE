@@ -1,16 +1,11 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import dynamic from "next/dynamic";
 import { motion, useScroll, useTransform } from "motion/react";
-import { ArrowRight } from "lucide-react";
-import { useTheme } from "@/components/layout/ThemeProvider";
-
-const BrandSculpture3D = dynamic(
-  () => import("@/components/brand/BrandSculpture3D").then((m) => m.BrandSculpture3D),
-  { ssr: false }
-);
+import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { EditorialFilm } from "./EditorialFilm";
+import { HeroUpdatesRail } from "./HeroUpdatesRail";
 
 interface SignatureHeroProps {
   variant?: "crystal" | "architectural" | "cropped";
@@ -18,10 +13,13 @@ interface SignatureHeroProps {
 }
 
 const SESSION_KEY = "mw-hero-intro-seen";
+const MASTHEAD_LETTERS = "MERITWISE".split("");
+const EASE = [0.22, 1, 0.36, 1] as const;
 
-export function SignatureHero({ variant = "crystal", skipIntro = false }: SignatureHeroProps) {
-  const { resolved } = useTheme();
+export function SignatureHero({ skipIntro = false }: SignatureHeroProps) {
   const heroRef = useRef<HTMLElement>(null);
+  const mastheadRef = useRef<HTMLDivElement>(null);
+  const rafRef = useRef<number | null>(null);
   const [playIntro, setPlayIntro] = useState(!skipIntro);
 
   useEffect(() => {
@@ -38,134 +36,211 @@ export function SignatureHero({ variant = "crystal", skipIntro = false }: Signat
     }
   }, [skipIntro]);
 
+  // Whisper-subtle directional embossed-ink illumination on the masthead
+  const handlePointerMove = useCallback((e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType !== "mouse" || !mastheadRef.current) return;
+    const el = mastheadRef.current;
+    const cx = e.clientX;
+    const cy = e.clientY;
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(() => {
+      const rect = el.getBoundingClientRect();
+      const x = ((cx - rect.left) / Math.max(1, rect.width)) * 100;
+      const y = ((cy - rect.top) / Math.max(1, rect.height)) * 100;
+      el.style.setProperty("--mw-ink-x", `${x.toFixed(1)}%`);
+      el.style.setProperty("--mw-ink-y", `${y.toFixed(1)}%`);
+    });
+  }, []);
+
+  // Differentiated native scroll choreography into the opening editorial spread
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ["start start", "end start"],
   });
-  const textY = useTransform(scrollYProgress, [0, 1], [0, 44]);
-  const textOpacity = useTransform(scrollYProgress, [0, 0.72], [1, 0.12]);
-  const sculptureY = useTransform(scrollYProgress, [0, 1], [0, -26]);
-  const sculptureScale = useTransform(scrollYProgress, [0, 1], [1, 0.97]);
-
-  const isCropped = variant === "cropped";
+  const mastheadY = useTransform(scrollYProgress, [0, 1], [0, -34]);
+  const mastheadOpacity = useTransform(scrollYProgress, [0, 0.78], [1, 0.28]);
+  const ruleOpacity = useTransform(scrollYProgress, [0, 0.65], [1, 0.2]);
+  const headlineY = useTransform(scrollYProgress, [0, 1], [0, 14]);
+  const filmY = useTransform(scrollYProgress, [0, 1], [0, -18]);
 
   return (
     <section
       ref={heroRef}
-      className="relative w-full min-h-[100svh] bg-[var(--mw-hero-bg)] overflow-x-clip flex items-center"
-      aria-label="Welcome to MERITWISE"
+      onPointerMove={handlePointerMove}
+      aria-label="MERITWISE — Editorial Cover"
+      className="relative w-full min-h-[100svh] lg:h-[100svh] lg:min-h-[680px] lg:max-h-[1120px] bg-[#F8F6F0] dark:bg-[#0A0A09] text-[#111110] dark:text-[#F5F3ED] mw-paper-grain border-b border-[#111110]/[0.09] dark:border-white/[0.09] flex flex-col justify-between overflow-x-clip"
     >
-      {/* Full-bleed desktop sculpture canvas — integrated directly into hero background, zero box/frame */}
-      <motion.div
-        style={{ y: sculptureY, scale: sculptureScale }}
-        initial={playIntro ? { opacity: 0, scale: 0.97, y: 14 } : false}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ duration: 0.65, delay: playIntro ? 0.16 : 0, ease: [0.22, 1, 0.36, 1] }}
-        className={
-          isCropped
-            ? "pointer-events-none hidden lg:block absolute inset-y-0 right-[-8%] w-[62%] max-w-[1040px] z-0"
-            : "pointer-events-none hidden lg:block absolute inset-y-0 right-0 w-[58%] max-w-[960px] z-0"
-        }
+      {/* Barely perceptible natural illumination across warm uncoated porcelain paper */}
+      <div
         aria-hidden="true"
-      >
-        <BrandSculpture3D theme={resolved} variant={variant} />
-      </motion.div>
+        className="pointer-events-none absolute inset-0 z-0 opacity-[0.72] dark:opacity-[0.08]"
+        style={{
+          background:
+            "radial-gradient(ellipse 80% 55% at 50% 24%, #FCFBF7 0%, rgba(248, 246, 240, 0) 72%)",
+        }}
+      />
 
-      {/* Main editorial grid */}
-      <div className="relative z-10 w-full mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 pt-[92px] sm:pt-[110px] lg:pt-[76px] pb-12 sm:pb-16 lg:pb-12">
-        <div className="flex flex-col justify-center">
+      {/* Inner Editorial Grid Frame */}
+      <div className="relative z-10 w-full flex-1 flex flex-col justify-between mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 pt-[84px] sm:pt-[96px] pb-6 sm:pb-7">
+        {/* Optically Kerned Architectural Masthead */}
+        <motion.div
+          ref={mastheadRef}
+          style={{ y: mastheadY, opacity: mastheadOpacity }}
+          className="w-full py-3 sm:py-4 lg:py-2.5 text-center select-none shrink-0"
+        >
+          <div className="overflow-hidden inline-flex items-baseline justify-center w-full">
+            {MASTHEAD_LETTERS.map((letter, idx) => (
+              <motion.span
+                key={`${letter}-${idx}`}
+                aria-hidden="true"
+                initial={playIntro ? { y: "106%", opacity: 0 } : false}
+                animate={{ y: "0%", opacity: 1 }}
+                transition={{
+                  duration: 0.78,
+                  delay: playIntro ? 0.08 + idx * 0.028 : 0,
+                  ease: EASE,
+                }}
+                className="font-masthead mw-masthead-ink font-medium uppercase leading-[0.83] tracking-[-0.03em] inline-block"
+                style={{
+                  fontSize: "clamp(3.2rem, 13.8vw, 13.6rem)",
+                }}
+              >
+                {letter}
+              </motion.span>
+            ))}
+          </div>
+          <span className="sr-only">MERITWISE</span>
+        </motion.div>
+
+        {/* Hairline divider drawing cleanly beneath masthead */}
+        <motion.div
+          style={{ opacity: ruleOpacity, transformOrigin: "left center" }}
+          initial={playIntro ? { scaleX: 0, opacity: 0 } : false}
+          animate={{ scaleX: 1, opacity: 1 }}
+          transition={{ duration: 0.72, delay: playIntro ? 0.34 : 0, ease: EASE }}
+          className="w-full h-px bg-[#111110]/[0.12] dark:bg-white/[0.12] shrink-0"
+          aria-hidden="true"
+        />
+
+        {/* Lower Editorial Composition: Headline (left) + Cinematic 16:9 Editorial Film (~55%, right) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center my-auto py-6 sm:py-8 lg:py-4 shrink-0">
+          {/* Left: Principal Cover Story & Primary CTA */}
           <motion.div
-            style={{ y: textY, opacity: textOpacity }}
-            className="max-w-[660px] lg:max-w-[560px] xl:max-w-[640px]"
+            style={{ y: headlineY }}
+            className="lg:col-span-5 space-y-4 sm:space-y-5 order-1"
           >
             <h1
-              className="font-medium text-[var(--mw-ink)] tracking-[-0.052em] leading-[0.98] text-balance"
-              style={{
-                fontSize: isCropped
-                  ? "clamp(44px, 8.2vw, 126px)"
-                  : "clamp(44px, 6.8vw, 112px)",
-              }}
+              className="font-wordmark font-semibold text-[#111110] dark:text-[#FCFBF8] leading-[0.95] tracking-[-0.03em]"
+              style={{ fontSize: "clamp(2.5rem, 4.5vw, 4.45rem)" }}
             >
-              <span className="block overflow-hidden pb-[0.06em]">
+              <span className="block overflow-hidden pb-[0.04em]">
                 <motion.span
                   className="block"
                   initial={playIntro ? { y: "105%", opacity: 0 } : false}
-                  animate={{ y: 0, opacity: 1 }}
-                  transition={{ duration: 0.52, delay: playIntro ? 0.08 : 0, ease: [0.22, 1, 0.36, 1] }}
+                  animate={{ y: "0%", opacity: 1 }}
+                  transition={{ duration: 0.64, delay: playIntro ? 0.42 : 0, ease: EASE }}
                 >
-                  Learn smarter.
+                  Knowledge.
+                </motion.span>
+              </span>
+              <span className="block overflow-hidden pb-[0.04em]">
+                <motion.span
+                  className="block"
+                  initial={playIntro ? { y: "105%", opacity: 0 } : false}
+                  animate={{ y: "0%", opacity: 1 }}
+                  transition={{ duration: 0.64, delay: playIntro ? 0.52 : 0, ease: EASE }}
+                >
+                  Earned with
                 </motion.span>
               </span>
               <span className="block overflow-hidden pb-[0.08em]">
                 <motion.span
-                  className="block"
+                  className="block italic font-medium text-[#242320] dark:text-[#EFEAE0]"
                   initial={playIntro ? { y: "105%", opacity: 0 } : false}
-                  animate={{ y: 0, opacity: 1 }}
-                  transition={{ duration: 0.52, delay: playIntro ? 0.16 : 0, ease: [0.22, 1, 0.36, 1] }}
+                  animate={{ y: "0%", opacity: 1 }}
+                  transition={{ duration: 0.68, delay: playIntro ? 0.64 : 0, ease: EASE }}
                 >
-                  Achieve more
-                  <span className="text-[var(--mw-gold)]">.</span>
+                  distinction.
                 </motion.span>
               </span>
             </h1>
 
             <motion.p
-              initial={playIntro ? { opacity: 0, y: 12 } : false}
+              initial={playIntro ? { opacity: 0, y: 10 } : false}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: playIntro ? 0.42 : 0, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-6 sm:mt-8 max-w-[460px] text-[16.5px] sm:text-[18.5px] leading-[1.58] text-[var(--mw-ink-muted)] tracking-[-0.01em]"
+              transition={{ duration: 0.5, delay: playIntro ? 0.78 : 0, ease: EASE }}
+              className="max-w-[390px] text-[15px] sm:text-[15.5px] leading-[1.6] text-[#524F49] dark:text-[#B9B5AC]"
             >
-              Cultivate your potential through thoughtfully curated courses, practical learning and
-              professional certifications.
+              Curated courses. Rigorous assessments. Verifiable certifications.
             </motion.p>
 
             <motion.div
-              initial={playIntro ? { opacity: 0, y: 10 } : false}
+              initial={playIntro ? { opacity: 0, y: 8 } : false}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: playIntro ? 0.5 : 0, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-8 sm:mt-10 flex flex-wrap items-center gap-6 sm:gap-8"
+              transition={{ duration: 0.48, delay: playIntro ? 0.88 : 0, ease: EASE }}
+              className="flex flex-wrap items-center gap-5 sm:gap-6 pt-1"
             >
               <Link
                 href="/courses"
-                className="group inline-flex items-center justify-center gap-2.5 h-[54px] px-7 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[15px] font-medium tracking-[-0.01em] transition-transform duration-150 ease-out hover:opacity-92 active:scale-[0.985]"
+                className="mw-cover-cta group inline-flex items-center gap-3 h-[48px] px-7 rounded-full text-[14px] font-medium tracking-[0.015em]"
               >
-                <span>Explore Courses</span>
-                <ArrowRight
-                  className="w-4 h-4 transition-transform duration-200 ease-out group-hover:translate-x-1"
-                  strokeWidth={1.8}
+                <span>Explore the courses</span>
+                <ArrowUpRight
+                  className="w-4 h-4 text-[#B49A62] dark:text-[#8A692F] transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  strokeWidth={1.85}
                 />
               </Link>
 
               <Link
                 href="#how-it-works"
-                className="inline-flex items-center min-h-[44px] text-[15px] font-medium text-[var(--mw-ink)]"
+                className="inline-flex items-center min-h-[44px] text-[14px] font-medium text-[#292927] dark:text-[#DEDAD0] hover:text-[#111110] dark:hover:text-white transition-colors"
               >
-                <span className="mw-link-underline">How it works</span>
+                <span className="mw-link-underline">Discover how it works</span>
               </Link>
             </motion.div>
-
-            <motion.p
-              initial={playIntro ? { opacity: 0 } : false}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.4, delay: playIntro ? 0.6 : 0 }}
-              className="mt-5 text-[13.5px] text-[var(--mw-ink-subtle)]"
-            >
-              All-inclusive enrollment. Assessment and certificate included.
-            </motion.p>
           </motion.div>
 
-          {/* Mobile & Tablet sculpture — sits transparently below primary action */}
+          {/* Right (~55%): Living Editorial Film — sharp edges, zero card container, clip-mask reveal */}
           <motion.div
-            initial={playIntro ? { opacity: 0, y: 14 } : false}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: playIntro ? 0.32 : 0, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:hidden relative w-[calc(100%+2.5rem)] -mx-5 sm:w-[calc(100%+4rem)] sm:-mx-8 h-[280px] sm:h-[400px] mt-6 pointer-events-none"
-            aria-hidden="true"
+            style={{ y: filmY }}
+            initial={
+              playIntro
+                ? { opacity: 0, clipPath: "inset(8% 0% 0% 0%)" }
+                : false
+            }
+            animate={{ opacity: 1, clipPath: "inset(0% 0% 0% 0%)" }}
+            transition={{ duration: 0.9, delay: playIntro ? 0.56 : 0, ease: EASE }}
+            className="lg:col-span-7 order-2"
           >
-            <BrandSculpture3D theme={resolved} variant={variant} />
+            <EditorialFilm
+              mp4Src="/hero/hero-video.mp4"
+              posterSrc="/hero/hero-poster.jpg"
+            />
           </motion.div>
         </div>
+
+        {/* Minimal centered bottom cue */}
+        <motion.div
+          initial={playIntro ? { opacity: 0 } : false}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.5, delay: playIntro ? 1.0 : 0, ease: EASE }}
+          className="pt-2 flex items-center justify-center shrink-0"
+        >
+          <a
+            href="#discover-heading"
+            className="group inline-flex flex-col items-center gap-1.5 text-[10.5px] font-medium uppercase tracking-[0.26em] text-[#292927] dark:text-[#DFDBD0] hover:text-[#111110] dark:hover:text-white transition-colors"
+          >
+            <span>Get Certified</span>
+            <ArrowDown
+              className="w-3.5 h-3.5 text-[#B49A62] transition-transform duration-200 ease-out group-hover:translate-y-0.5"
+              strokeWidth={1.85}
+            />
+          </a>
+        </motion.div>
       </div>
+
+      {/* Subtle right-edge updates rail */}
+      <HeroUpdatesRail />
     </section>
   );
 }

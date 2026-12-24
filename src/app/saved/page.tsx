@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { StudentShell } from "@/components/layout/StudentShell";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { createServerSupabaseClient, getCurrentUser } from "@/lib/supabase/server";
 import { getPublishedCourses } from "@/lib/data/catalogue-source";
 import { formatINR } from "@/lib/format";
@@ -48,27 +49,19 @@ export default async function SavedPage() {
   return (
     <StudentShell title="Saved & wishlist" subtitle="Courses saved for later study.">
       {!user ? (
-        <div className="mw-surface rounded-[22px] p-10 text-center space-y-3">
-          <p className="text-[14px] text-[var(--mw-ink-muted)]">
-            Sign in with Google to view your saved courses.
-          </p>
-          <Link
-            href="/login?next=/saved"
-            className="inline-flex items-center justify-center min-h-[44px] px-6 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] font-semibold text-[14px]"
-          >
-            Continue with Google
-          </Link>
-        </div>
+        <EmptyState
+          title="Sign in to view saved courses"
+          description="Your bookmarked courses stay synchronized across devices when signed in with Google."
+          actionLabel="Continue with Google"
+          actionHref="/login?next=/saved"
+        />
       ) : savedCourses.length === 0 ? (
-        <div className="mw-surface rounded-[22px] p-8 text-center text-[14px] text-[var(--mw-ink-muted)] space-y-4">
-          <p>No saved courses yet. Use “Save for later” on any course page to keep it here.</p>
-          <Link
-            href="/courses"
-            className="inline-flex items-center justify-center min-h-[44px] px-6 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] font-semibold text-[14px]"
-          >
-            Browse courses
-          </Link>
-        </div>
+        <EmptyState
+          title="No saved courses yet"
+          description="Tap the bookmark icon on any course card or detail page to keep it ready here."
+          actionLabel="Browse courses"
+          actionHref="/courses"
+        />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {savedCourses.map((c) => (

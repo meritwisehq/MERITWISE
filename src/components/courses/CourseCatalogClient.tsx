@@ -14,12 +14,16 @@ interface CourseCatalogClientProps {
   categories: readonly CategoryDTO[];
   schools?: readonly SchoolDTO[];
   isLiveDatabase: boolean;
+  initialSavedIds?: string[];
+  isSignedIn?: boolean;
 }
 
 export function CourseCatalogClient({
   courses,
   categories,
   schools = [],
+  initialSavedIds = [],
+  isSignedIn = false,
 }: CourseCatalogClientProps) {
   const router = useRouter();
   const params = useSearchParams();
@@ -31,7 +35,8 @@ export function CourseCatalogClient({
   const [language, setLanguage] = useState(params.get("language") ?? "all");
   const [sort, setSort] = useState(params.get("sort") ?? "featured");
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [savedIds, setSavedIds] = useState<string[]>([]);
+  const [savedIds, setSavedIds] = useState<string[]>(initialSavedIds);
+  const [savingId, setSavingId] = useState<string | null>(null);
 
   const updateUrl = (next: {
     q?: string;
@@ -107,8 +112,29 @@ export function CourseCatalogClient({
     router.replace("/courses", { scroll: false });
   };
 
-  const toggleSave = (id: string) => {
-    setSavedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  const toggleSave = async (id: string) => {
+    if (!isSignedIn) {
+      router.push(`/login?next=${encodeURIComponent("/courses")}`);
+      return;
+    }
+    if (savingId === id) return;
+    const currentlySaved = savedIds.includes(id);
+    setSavingId(id);
+    setSavedIds((prev) => (currentlySaved ? prev.filter((x) => x !== id) : [...prev, id]));
+    try {
+      const res = await fetch("/api/wishlists", {
+        method: currentlySaved ? "DELETE" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ courseId: id }),
+      });
+      if (!res.ok) {
+        setSavedIds((prev) => (currentlySaved ? [...prev, id] : prev.filter((x) => x !== id)));
+      }
+    } catch {
+      setSavedIds((prev) => (currentlySaved ? [...prev, id] : prev.filter((x) => x !== id)));
+    } finally {
+      setSavingId(null);
+    }
   };
 
   const filterControls = (
@@ -227,25 +253,99 @@ export function CourseCatalogClient({
               }}
               placeholder="Search courses, schools, or skills…"
               aria-label="Search courses"
-              className="w-full min-h-[48px] pl-9 pr-3 bg-transparent text-[17px] sm:text-[19px] text-[var(--mw-ink)] placeholder:text-[var(--mw-ink-subtle)] focus:outline-none"
+              className="w-full min-h-[48px] pl-9 pr-10 bg-transparent text-[17px] sm:text-[19px] text-[var(--mw-ink)] placeholder:text-[var(--mw-ink-subtle)] focus:outline-none"
             />
+            {query.trim() !== "" && (
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery("");
+                  updateUrl({ q: "" });
+                }}
+                aria-label="Clear search"
+                className="w-7 h-7 rounded-full flex items-center justify-center text-[var(--mw-ink-subtle)] hover:text-[var(--mw-ink)] hover:bg-[var(--mw-ink)]/[0.06] absolute right-1 top-1/2 -translate-y-1/2 transition-colors"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
 
           <button
             type="button"
             onClick={() => setFiltersOpen((o) => !o)}
             aria-expanded={filtersOpen}
-            className="inline-flex items-center gap-2 min-h-[42px] px-4 rounded-full border border-[var(--mw-border-strong)] text-[14px] font-medium text-[var(--mw-ink)] hover:bg-[var(--mw-ink)]/[0.04] transition-colors shrink-0"
+            className={cn(
+              "inline-flex items-center gap-2 min-h-[42px] px-4 rounded-full border text-[14px] font-medium transition-colors shrink-0",
+              filtersOpen
+                ? "border-[var(--mw-ink)] bg-[var(--mw-ink)] text-[var(--mw-bg)]"
+                : "border-[var(--mw-border-strong)] text-[var(--mw-ink)] hover:bg-[var(--mw-ink)]/[0.04]"
+            )}
           >
             <SlidersHorizontal className="w-4 h-4" strokeWidth={1.75} />
             <span>Filters</span>
             {activeFilterCount > 0 && (
-              <span className="tabular text-[12px] text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)]">
+              <span
+                className={cn(
+                  "tabular text-[12px]",
+                  filtersOpen ? "text-[var(--mw-champagne)]" : "text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)]"
+                )}
+              >
                 ({activeFilterCount})
               </span>
             )}
           </button>
         </div>
+
+        {/* Quick one-click category pills */}
+        {categories.length > 0 && (
+          <div
+            role="tablist"
+            aria-label="Quick category filter"
+            className="flex items-center gap-2 overflow-x-auto pb-1 -mx-1 px-1"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={category === "all"}
+              onClick={() => {
+                setCategory("all");
+                updateUrl({ category: "all" });
+              }}
+              className={cn(
+                "px-4 min-h-[36px] rounded-full text-[13.5px] font-medium whitespace-nowrap shrink-0 transition-all border",
+                category === "all"
+                  ? "bg-[var(--mw-ink)] text-[var(--mw-bg)] border-[var(--mw-ink)]"
+                  : "bg-[var(--mw-surface)] text-[var(--mw-ink-muted)] border-[var(--mw-border)] hover:text-[var(--mw-ink)] hover:border-[var(--mw-border-strong)]"
+              )}
+            >
+              All disciplines
+            </button>
+            {categories.map((cat) => {
+              const active = category === cat.slug;
+              return (
+                <button
+                  key={cat.slug}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => {
+                    const next = active ? "all" : cat.slug;
+                    setCategory(next);
+                    updateUrl({ category: next });
+                  }}
+                  className={cn(
+                    "px-4 min-h-[36px] rounded-full text-[13.5px] font-medium whitespace-nowrap shrink-0 transition-all border",
+                    active
+                      ? "bg-[var(--mw-ink)] text-[var(--mw-bg)] border-[var(--mw-ink)]"
+                      : "bg-[var(--mw-surface)] text-[var(--mw-ink-muted)] border-[var(--mw-border)] hover:text-[var(--mw-ink)] hover:border-[var(--mw-border-strong)]"
+                  )}
+                >
+                  {cat.name}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {filtersOpen && (
           <div className="hidden md:block mw-glass rounded-[18px] p-6 space-y-4">

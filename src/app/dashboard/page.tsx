@@ -85,7 +85,7 @@ export default async function DashboardPage() {
     >
       {/* Single prominent focal action — no repetitive stat card row */}
       {!user ? (
-        <section className="rounded-[20px] border border-[var(--mw-border)] bg-[var(--mw-surface)] p-7 sm:p-9 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        <section className="rounded-[22px] border border-[var(--mw-border)] bg-[var(--mw-surface)] p-7 sm:p-9 flex flex-col sm:flex-row sm:items-center justify-between gap-6 shadow-[0_12px_32px_-20px_rgba(17,17,17,0.1)]">
           <div className="space-y-2 max-w-[520px]">
             <h2 className="text-[22px] font-medium tracking-[-0.025em] text-[var(--mw-ink)]">
               Save your learning rhythm
@@ -97,7 +97,7 @@ export default async function DashboardPage() {
           </div>
           <Link
             href="/login?next=/dashboard"
-            className="min-h-[48px] px-6 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[14.5px] font-medium inline-flex items-center justify-center gap-2 shrink-0 hover:opacity-90 transition-opacity"
+            className="mw-btn-primary min-h-[48px] px-6 text-[14.5px] shrink-0"
           >
             Continue with Google <ArrowRight className="w-4 h-4" />
           </Link>

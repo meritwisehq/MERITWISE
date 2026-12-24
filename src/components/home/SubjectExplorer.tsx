@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
+import { MeritwiseAccent } from "@/components/brand/MeritwiseAccent";
 import type { CourseDTO, CategoryDTO } from "@/lib/data/catalogue-source";
 import { cn } from "@/lib/utils";
 
@@ -71,7 +72,12 @@ export function SubjectExplorer({ categories, courses }: SubjectExplorerProps) {
                   )}
                 >
                   <div className="flex items-baseline gap-5 sm:gap-8 min-w-0">
-                    <span className="text-[13px] font-medium tabular text-[var(--mw-ink-subtle)] shrink-0">
+                    <span
+                      className={cn(
+                        "text-[13px] font-medium tabular shrink-0 transition-colors",
+                        isActive ? "text-[var(--mw-gold)]" : "text-[var(--mw-ink-subtle)]"
+                      )}
+                    >
                       0{idx + 1}
                     </span>
                     <div className="min-w-0">
@@ -104,7 +110,7 @@ export function SubjectExplorer({ categories, courses }: SubjectExplorerProps) {
 
         {/* Desktop interactive reveal */}
         <div className="hidden lg:block lg:col-span-5 sticky top-28">
-          <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[18px] bg-[var(--mw-bg-alt)] border border-[var(--mw-border)] flex items-center justify-center">
+          <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[20px] bg-[var(--mw-bg-alt)] border border-[var(--mw-border)] shadow-[0_18px_48px_-28px_rgba(17,17,17,0.14)] flex items-center justify-center">
             <AnimatePresence mode="wait">
               {activeItem?.cover ? (
                 <motion.img
@@ -126,8 +132,9 @@ export function SubjectExplorer({ categories, courses }: SubjectExplorerProps) {
                   transition={{ duration: 0.28 }}
                   className="p-8 space-y-2.5 text-left w-full"
                 >
-                  <p className="text-[12.5px] font-medium text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)]">
-                    {activeItem.category.schoolName ?? "MERITWISE School"}
+                  <p className="inline-flex items-center gap-2 text-[12.5px] font-medium text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)]">
+                    <MeritwiseAccent className="h-[6.5px] w-auto" />
+                    <span>{activeItem.category.schoolName ?? "MERITWISE School"}</span>
                   </p>
                   <p className="text-[28px] font-medium tracking-[-0.03em] leading-[1.1] text-[var(--mw-ink)]">
                     {activeItem.category.name}

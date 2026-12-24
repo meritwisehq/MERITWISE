@@ -6,6 +6,7 @@ import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
+  ChevronDown,
   Download,
   Lock,
   PlayCircle,
@@ -327,16 +328,22 @@ export default async function CourseDetailPage({
             ) : (
               <div className="divide-y divide-[var(--mw-border)] border-y border-[var(--mw-border)]">
                 {course.modules.map((mod) => (
-                  <details key={mod.id} open className="py-5">
-                    <summary className="cursor-pointer flex items-center justify-between gap-4 font-medium text-[17px] text-[var(--mw-ink)]">
+                  <details key={mod.id} open className="group py-5">
+                    <summary className="cursor-pointer list-none flex items-center justify-between gap-4 font-medium text-[17px] text-[var(--mw-ink)] [&::-webkit-details-marker]:hidden">
                       <span>
-                        Module {mod.position}: {mod.title}
+                        <span className="text-[var(--mw-gold)] tabular text-[13.5px] font-medium mr-2.5">
+                          {String(mod.position).padStart(2, "0")}
+                        </span>
+                        {mod.title}
                       </span>
-                      <span className="text-[13px] font-normal text-[var(--mw-ink-subtle)] tabular">
-                        {mod.submodules.length} submodules
+                      <span className="inline-flex items-center gap-3 shrink-0">
+                        <span className="text-[13px] font-normal text-[var(--mw-ink-subtle)] tabular">
+                          {mod.submodules.length} submodules
+                        </span>
+                        <ChevronDown className="w-4 h-4 text-[var(--mw-ink-subtle)] transition-transform duration-200 group-open:rotate-180" />
                       </span>
                     </summary>
-                    <ul className="mt-4 pl-2 space-y-2.5">
+                    <ul className="mt-4 pl-7 space-y-2.5">
                       {mod.submodules.map((sm) => (
                         <li
                           key={sm.id}
@@ -372,11 +379,12 @@ export default async function CourseDetailPage({
               </h2>
               <div className="divide-y divide-[var(--mw-border)] border-y border-[var(--mw-border)]">
                 {course.faqs.map((faq) => (
-                  <details key={faq.q} className="py-5">
-                    <summary className="cursor-pointer text-[16.5px] font-medium text-[var(--mw-ink)]">
-                      {faq.q}
+                  <details key={faq.q} className="group py-5">
+                    <summary className="cursor-pointer list-none flex items-center justify-between gap-4 text-[16.5px] font-medium text-[var(--mw-ink)] [&::-webkit-details-marker]:hidden">
+                      <span>{faq.q}</span>
+                      <ChevronDown className="w-4 h-4 text-[var(--mw-ink-subtle)] shrink-0 transition-transform duration-200 group-open:rotate-180" />
                     </summary>
-                    <p className="mt-3 text-[15px] leading-[1.65] text-[var(--mw-ink-muted)] max-w-[65ch]">
+                    <p className="mt-3 pr-8 text-[15px] leading-[1.68] text-[var(--mw-ink-muted)] max-w-[65ch]">
                       {faq.a}
                     </p>
                   </details>
@@ -388,21 +396,34 @@ export default async function CourseDetailPage({
 
         {/* Right sticky enrollment / summary panel */}
         <aside className="lg:col-span-4 lg:sticky lg:top-28">
-          <div className="rounded-[18px] border border-[var(--mw-border)] bg-[var(--mw-surface)] p-7 space-y-6">
+          <div className="rounded-[22px] border border-[var(--mw-border)] bg-[var(--mw-surface)] p-7 space-y-6 shadow-[0_20px_50px_-30px_rgba(17,17,17,0.14)] dark:shadow-[0_20px_50px_-30px_rgba(0,0,0,0.65)]">
             <div className="space-y-1.5">
               <p className="text-[12.5px] text-[var(--mw-ink-subtle)]">Program fee ({course.currency})</p>
-              <p className="text-[30px] font-medium tabular tracking-[-0.03em] text-[var(--mw-ink)]">
-                {course.sellingPricePaise !== null
-                  ? formatINR(course.sellingPricePaise)
-                  : "Pricing TBA"}
-              </p>
-              {course.originalPricePaise !== null &&
-                course.sellingPricePaise !== null &&
-                course.originalPricePaise > course.sellingPricePaise && (
-                  <p className="text-[13.5px] text-[var(--mw-ink-subtle)] line-through tabular">
-                    {formatINR(course.originalPricePaise)}
-                  </p>
-                )}
+              <div className="flex items-baseline gap-2.5 flex-wrap">
+                <p className="text-[32px] font-medium tabular tracking-[-0.03em] text-[var(--mw-ink)]">
+                  {course.sellingPricePaise !== null
+                    ? formatINR(course.sellingPricePaise)
+                    : "Pricing TBA"}
+                </p>
+                {course.originalPricePaise !== null &&
+                  course.sellingPricePaise !== null &&
+                  course.originalPricePaise > course.sellingPricePaise && (
+                    <>
+                      <p className="text-[14px] text-[var(--mw-ink-subtle)] line-through tabular">
+                        {formatINR(course.originalPricePaise)}
+                      </p>
+                      <span className="px-2 py-0.5 rounded-full bg-[var(--mw-gold-soft)] text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)] text-[11.5px] font-semibold tabular">
+                        Save{" "}
+                        {Math.round(
+                          ((course.originalPricePaise - course.sellingPricePaise) /
+                            course.originalPricePaise) *
+                            100
+                        )}
+                        %
+                      </span>
+                    </>
+                  )}
+              </div>
             </div>
 
             <div className="space-y-3">
