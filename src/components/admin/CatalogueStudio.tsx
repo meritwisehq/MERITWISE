@@ -105,6 +105,12 @@ export function CatalogueStudio({
     pdf_url: "",
     duration_seconds: "",
   });
+  const [editingStageId, setEditingStageId] = useState<string | null>(null);
+  const [editStageTitle, setEditStageTitle] = useState("");
+  const [editingModuleId, setEditingModuleId] = useState<string | null>(null);
+  const [editModuleDraft, setEditModuleDraft] = useState({ title: "", stage_id: "" });
+  const [editingQuizId, setEditingQuizId] = useState<string | null>(null);
+  const [editQuizTitle, setEditQuizTitle] = useState("");
   const [newQuizTitle, setNewQuizTitle] = useState("");
   const [newQuizModuleId, setNewQuizModuleId] = useState("");
 
@@ -1873,6 +1879,84 @@ export function CatalogueStudio({
                         </div>
                       )}
 
+                      {/* Existing Learning Stages */}
+                      {(currData?.stages ?? []).length > 0 && (
+                        <div className="divide-y divide-[var(--mw-border)] border-t border-[var(--mw-border)] pt-3">
+                          <p className="text-[11.5px] font-medium uppercase tracking-[0.08em] text-[var(--mw-ink-subtle)] pb-2">
+                            Learning stages
+                          </p>
+                          {currData?.stages.map((st) => {
+                            const isEditingStage = editingStageId === st.id;
+                            return (
+                              <div key={st.id} className="py-2 space-y-2">
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="text-[13.5px] font-medium text-[var(--mw-ink)] truncate">
+                                    Stage {st.position}: {st.title}
+                                  </span>
+                                  <div className="flex items-center gap-2.5 shrink-0">
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        if (isEditingStage) {
+                                          setEditingStageId(null);
+                                        } else {
+                                          setEditingStageId(st.id);
+                                          setEditStageTitle(st.title);
+                                        }
+                                      }}
+                                      className="text-[11.5px] font-medium text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)] hover:underline"
+                                    >
+                                      {isEditingStage ? "Close" : "Rename"}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => removeCurriculumItem("stage", st.id)}
+                                      className="text-[var(--mw-ink-subtle)] hover:text-[var(--mw-danger)]"
+                                      aria-label={`Delete Stage ${st.position}`}
+                                    >
+                                      <Trash2 className="w-3.5 h-3.5" />
+                                    </button>
+                                  </div>
+                                </div>
+                                {isEditingStage && (
+                                  <div className="flex gap-2">
+                                    <input
+                                      value={editStageTitle}
+                                      onChange={(e) => setEditStageTitle(e.target.value)}
+                                      placeholder="Stage title…"
+                                      className="flex-1 h-[34px] px-2.5 rounded-[8px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[12.5px]"
+                                    />
+                                    <button
+                                      type="button"
+                                      onClick={() => setEditingStageId(null)}
+                                      className="px-3 h-[34px] rounded-[8px] border border-[var(--mw-border-strong)] text-[12px]"
+                                    >
+                                      Cancel
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={async () => {
+                                        const nextTitle = editStageTitle.trim();
+                                        if (!nextTitle) return;
+                                        const ok = await updateCurriculumItem({
+                                          entity: "stage",
+                                          item_id: st.id,
+                                          title: nextTitle,
+                                        });
+                                        if (ok) setEditingStageId(null);
+                                      }}
+                                      className="px-3 h-[34px] rounded-[8px] bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[12px] font-medium"
+                                    >
+                                      Save
+                                    </button>
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+
                       {/* Live tree list */}
                       <div className="divide-y divide-[var(--mw-border)] border-t border-[var(--mw-border)] pt-3">
                         {(currData?.modules ?? []).length === 0 ? (
@@ -1880,20 +1964,88 @@ export function CatalogueStudio({
                             No curriculum modules added yet. Actual curriculum counts update automatically as you add content.
                           </p>
                         ) : (
-                          currData?.modules.map((m) => (
+                          currData?.modules.map((m) => {
+                            const isEditingModule = editingModuleId === m.id;
+                            return (
                             <div key={m.id} className="py-3 space-y-2">
-                              <div className="flex items-center justify-between">
-                                <span className="font-medium text-[var(--mw-ink)]">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="font-medium text-[var(--mw-ink)] truncate">
                                   Module {m.position}: {m.title}
                                 </span>
-                                <button
-                                  type="button"
-                                  onClick={() => removeCurriculumItem("module", m.id)}
-                                  className="text-[var(--mw-ink-subtle)] hover:text-[var(--mw-danger)]"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                </button>
+                                <div className="flex items-center gap-2.5 shrink-0">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      if (isEditingModule) {
+                                        setEditingModuleId(null);
+                                      } else {
+                                        setEditingModuleId(m.id);
+                                        setEditModuleDraft({
+                                          title: m.title,
+                                          stage_id: m.stage_id ?? "",
+                                        });
+                                      }
+                                    }}
+                                    className="text-[11.5px] font-medium text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)] hover:underline"
+                                  >
+                                    {isEditingModule ? "Close" : "Rename"}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => removeCurriculumItem("module", m.id)}
+                                    className="text-[var(--mw-ink-subtle)] hover:text-[var(--mw-danger)]"
+                                    aria-label={`Delete Module ${m.position}`}
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
                               </div>
+                              {isEditingModule && (
+                                <div className="flex flex-wrap gap-2 p-2.5 rounded-[10px] border border-[var(--mw-border)] bg-[var(--mw-bg-alt)]/40">
+                                  <select
+                                    value={editModuleDraft.stage_id}
+                                    onChange={(e) => setEditModuleDraft((d) => ({ ...d, stage_id: e.target.value }))}
+                                    className="h-[34px] px-2.5 rounded-[8px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[12.5px]"
+                                  >
+                                    <option value="">No stage</option>
+                                    {currData.stages.map((st) => (
+                                      <option key={st.id} value={st.id}>
+                                        Stage {st.position}: {st.title}
+                                      </option>
+                                    ))}
+                                  </select>
+                                  <input
+                                    value={editModuleDraft.title}
+                                    onChange={(e) => setEditModuleDraft((d) => ({ ...d, title: e.target.value }))}
+                                    placeholder="Module title…"
+                                    className="flex-1 min-w-[180px] h-[34px] px-2.5 rounded-[8px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[12.5px]"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => setEditingModuleId(null)}
+                                    className="px-3 h-[34px] rounded-[8px] border border-[var(--mw-border-strong)] text-[12px]"
+                                  >
+                                    Cancel
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={async () => {
+                                      const nextTitle = editModuleDraft.title.trim();
+                                      if (!nextTitle) return;
+                                      const ok = await updateCurriculumItem({
+                                        entity: "module",
+                                        item_id: m.id,
+                                        title: nextTitle,
+                                        stage_id: editModuleDraft.stage_id || null,
+                                      });
+                                      if (ok) setEditingModuleId(null);
+                                    }}
+                                    className="px-3 h-[34px] rounded-[8px] bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[12px] font-medium"
+                                  >
+                                    Save
+                                  </button>
+                                </div>
+                              )}
                               <ul className="pl-4 space-y-1 text-[13px] text-[var(--mw-ink-muted)]">
                                 {currData.submodules
                                   .filter((s) => s.module_id === m.id)
@@ -2018,20 +2170,76 @@ export function CatalogueStudio({
                                   })}
                                 {currData.quizzes
                                   .filter((q) => q.module_id === m.id)
-                                  .map((q) => (
-                                    <li key={q.id} className="flex items-center justify-between text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)]">
-                                      <span>Quiz: {q.title}</span>
-                                      <button
-                                        type="button"
-                                        onClick={() => removeCurriculumItem("quiz", q.id)}
-                                      >
-                                        <X className="w-3 h-3" />
-                                      </button>
+                                  .map((q) => {
+                                    const isEditingQuiz = editingQuizId === q.id;
+                                    return (
+                                    <li key={q.id} className="space-y-2 py-1 text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)]">
+                                      <div className="flex items-center justify-between gap-2">
+                                        <span className="truncate">Quiz: {q.title}</span>
+                                        <div className="flex items-center gap-2 shrink-0">
+                                          <button
+                                            type="button"
+                                            onClick={() => {
+                                              if (isEditingQuiz) {
+                                                setEditingQuizId(null);
+                                              } else {
+                                                setEditingQuizId(q.id);
+                                                setEditQuizTitle(q.title);
+                                              }
+                                            }}
+                                            className="text-[11.5px] font-medium hover:underline"
+                                          >
+                                            {isEditingQuiz ? "Close" : "Rename"}
+                                          </button>
+                                          <button
+                                            type="button"
+                                            onClick={() => removeCurriculumItem("quiz", q.id)}
+                                            aria-label={`Delete quiz ${q.title}`}
+                                          >
+                                            <X className="w-3 h-3" />
+                                          </button>
+                                        </div>
+                                      </div>
+                                      {isEditingQuiz && (
+                                        <div className="flex gap-2">
+                                          <input
+                                            value={editQuizTitle}
+                                            onChange={(e) => setEditQuizTitle(e.target.value)}
+                                            placeholder="Quiz title…"
+                                            className="flex-1 h-[32px] px-2.5 rounded-[8px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[12.5px] text-[var(--mw-ink)]"
+                                          />
+                                          <button
+                                            type="button"
+                                            onClick={() => setEditingQuizId(null)}
+                                            className="px-2.5 h-[32px] rounded-[8px] border border-[var(--mw-border-strong)] text-[12px] text-[var(--mw-ink)]"
+                                          >
+                                            Cancel
+                                          </button>
+                                          <button
+                                            type="button"
+                                            onClick={async () => {
+                                              const nextTitle = editQuizTitle.trim();
+                                              if (!nextTitle) return;
+                                              const ok = await updateCurriculumItem({
+                                                entity: "quiz",
+                                                item_id: q.id,
+                                                title: nextTitle,
+                                              });
+                                              if (ok) setEditingQuizId(null);
+                                            }}
+                                            className="px-2.5 h-[32px] rounded-[8px] bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[12px] font-medium"
+                                          >
+                                            Save
+                                          </button>
+                                        </div>
+                                      )}
                                     </li>
-                                  ))}
+                                    );
+                                  })}
                               </ul>
                             </div>
-                          ))
+                            );
+                          })
                         )}
                       </div>
                     </>
