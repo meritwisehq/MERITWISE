@@ -32,12 +32,15 @@ export async function generateMetadata({
   const course = await getCourseBySlug(slug);
   if (!course) return { title: "Course Not Found" };
 
+  const rawTitle = course.metaTitle ?? course.title;
+  const cleanTitle = rawTitle.replace(/\s*[|—-]\s*MERITWISE\s*$/i, "").trim() || course.title;
+
   return {
-    title: course.metaTitle ?? course.title,
+    title: cleanTitle,
     description: course.metaDescription ?? course.shortDescription ?? course.subtitle,
     alternates: { canonical: `/course/${course.slug}` },
     openGraph: {
-      title: course.ogTitle ?? course.metaTitle ?? course.title,
+      title: course.ogTitle ?? cleanTitle,
       description: course.ogDescription ?? course.metaDescription ?? course.shortDescription ?? course.subtitle,
       images: course.ogImageUrl ?? course.coverImage ? [course.ogImageUrl ?? course.coverImage!] : undefined,
     },
