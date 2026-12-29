@@ -90,7 +90,7 @@ export function SiteFooter() {
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-10 pt-14 pb-8">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-8">
           {/* Brand Column — logo & MERITWISE wordmark displayed strictly once */}
-          <div className="md:col-span-4 space-y-5">
+          <div className="md:col-span-4 flex flex-col items-start gap-5">
             <Link
               href="/"
               aria-label="MERITWISE — A Product of AXIOMIS TECHNOLOGIES"
