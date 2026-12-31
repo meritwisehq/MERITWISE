@@ -107,7 +107,7 @@ export function AdminConsoleClient({
               className="w-full min-h-[40px] px-3 rounded-[10px] flex items-center gap-2.5 text-[13.5px] font-medium text-[var(--mw-deep-gold)] hover:bg-[var(--mw-gold-soft)]"
             >
               <BarChart3 className="w-4 h-4" />
-              Analytics suite (10 views)
+              Analytics suite
             </Link>
             <Link
               href="/courses"
