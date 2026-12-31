@@ -51,7 +51,7 @@ export function EditorialFaq() {
           </p>
           <div className="pt-1">
             <Link
-              href="/help#faq"
+              href="/faq"
               className="mw-link-underline text-[14.5px] font-medium text-[var(--mw-ink)] min-h-[44px]"
             >
               Visit Help Centre

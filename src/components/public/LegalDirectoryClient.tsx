@@ -180,10 +180,10 @@ export function LegalDirectoryClient({ groups }: { groups: PolicyDirectoryGroup[
                 <Link href="/terms#legal-information" className="underline underline-offset-4 text-[var(--mw-ink)]">
                   Legal Information
                 </Link>
-                <Link href="/help#contact" className="underline underline-offset-4 text-[var(--mw-ink)]">
+                <Link href="/contact" className="underline underline-offset-4 text-[var(--mw-ink)]">
                   Contact us
                 </Link>
-                <Link href="/help#grievance" className="underline underline-offset-4 text-[var(--mw-ink)]">
+                <Link href="/grievance" className="underline underline-offset-4 text-[var(--mw-ink)]">
                   Grievance redressal
                 </Link>
               </div>

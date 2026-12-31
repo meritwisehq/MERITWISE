@@ -25,7 +25,7 @@ const FOOTER_GROUPS = [
     links: [
       { label: "About us", href: "/about" },
       { label: "AXIOMIS TECHNOLOGIES", href: "https://www.axiomis.in", external: true },
-      { label: "Contact us", href: "/help#contact" },
+      { label: "Contact us", href: "/contact" },
       { label: "Legal Centre", href: "/terms#legal-information" },
       { label: "Copyright", href: "/copyright" },
     ],
@@ -34,9 +34,9 @@ const FOOTER_GROUPS = [
     title: "Support",
     links: [
       { label: "Help Centre", href: "/help" },
-      { label: "FAQs", href: "/help#faq" },
-      { label: "Report fraud", href: "/help#report-fraud" },
-      { label: "Grievance redressal", href: "/help#grievance" },
+      { label: "FAQs", href: "/faq" },
+      { label: "Report fraud", href: "/report-fraud" },
+      { label: "Grievance redressal", href: "/grievance" },
     ],
   },
 ] as const;
@@ -77,7 +77,7 @@ export function SiteFooter() {
             <Link href="/refund-policy" className="hover:text-[var(--mw-ink)]">
               Refund Policy
             </Link>
-            <Link href="/help#contact" className="hover:text-[var(--mw-ink)]">
+            <Link href="/contact" className="hover:text-[var(--mw-ink)]">
               Contact
             </Link>
           </div>

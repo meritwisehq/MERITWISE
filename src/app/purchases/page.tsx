@@ -179,7 +179,7 @@ export default async function PurchasesPage() {
                     Receipt
                   </Link>
                   <Link
-                    href="/help#contact"
+                    href="/contact"
                     className="inline-flex items-center justify-center min-h-[40px] px-3 text-[12.5px] underline text-[var(--mw-ink-muted)] hover:text-[var(--mw-ink)]"
                   >
                     Order help

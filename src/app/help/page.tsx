@@ -1,43 +1,53 @@
 import React from "react";
+import Link from "next/link";
+import { ArrowUpRight, AlertTriangle, HelpCircle, Mail, Scale } from "lucide-react";
 import { getPublicPage } from "@/lib/content/public-pages";
 import { PublicPageLayout } from "@/components/public/PublicPageLayout";
-import { UnifiedHelpClient } from "@/components/public/UnifiedHelpClient";
-import { getIntegrationDiagnostics } from "@/lib/env";
-import { getCurrentUser } from "@/lib/supabase/server";
-import type { PublicStatusItem } from "@/components/public/StatusRefreshClient";
 
-export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Help Centre",
   description:
-    "Search FAQs, contact support, report fraud, file a grievance, or check service availability on MERITWISE.",
+    "Browse FAQs, contact MERITWISE support, report fraud, or submit a formal grievance.",
   alternates: { canonical: "/help" },
 };
 
-const LABELS: Record<string, { label: string; capability: string }> = {
-  supabase: { label: "Accounts & Cloud Sync", capability: "Sign-in, profiles, progress, and enrolments" },
-  razorpay: { label: "Payments & Checkout", capability: "INR course enrolment checkout and verification" },
-  resend: { label: "Purchase & Certificate Emails", capability: "Payment receipt and certificate-ready notifications" },
-  r2: { label: "Protected Media Storage", capability: "Private audio lessons, notes, and resources" },
-};
+const HELP_DESTINATIONS = [
+  {
+    href: "/faq",
+    title: "FAQs",
+    description:
+      "Search quick answers on courses, payments, assessments, certificates, and verification.",
+    icon: HelpCircle,
+    cta: "Browse FAQs",
+  },
+  {
+    href: "/contact",
+    title: "Contact us",
+    description:
+      "Reach our support team for enrollment questions, account access, receipts, or general help.",
+    icon: Mail,
+    cta: "Send a message",
+  },
+  {
+    href: "/report-fraud",
+    title: "Report fraud",
+    description:
+      "Report suspicious payment requests, impersonation, or counterfeit certificates.",
+    icon: AlertTriangle,
+    cta: "Report an issue",
+  },
+  {
+    href: "/grievance",
+    title: "Grievance redressal",
+    description:
+      "File a formal grievance or copyright notice with reference-tracked acknowledgment.",
+    icon: Scale,
+    cta: "Submit grievance",
+  },
+] as const;
 
-export default async function HelpPage() {
+export default function HelpPage() {
   const help = getPublicPage("/help")!;
-  const faq = getPublicPage("/faq")!;
-  const accessibility = getPublicPage("/accessibility")!;
-  const deletion = getPublicPage("/account-deletion")!;
-  const user = await getCurrentUser();
-  const fullName =
-    typeof user?.user_metadata?.full_name === "string" ? user.user_metadata.full_name : "";
-
-  const statusItems: PublicStatusItem[] = getIntegrationDiagnostics()
-    .filter((d) => d.id in LABELS)
-    .map((d) => ({
-      id: d.id,
-      label: LABELS[d.id]!.label,
-      capability: LABELS[d.id]!.capability,
-      status: d.configured ? "operational" : "unknown",
-    }));
 
   return (
     <PublicPageLayout
@@ -45,16 +55,53 @@ export default async function HelpPage() {
       eyebrow="Help Centre"
       hideSections
       afterLeadSlot={
-        <UnifiedHelpClient
-          faqSections={faq.sections}
-          helpSections={help.sections}
-          accessibilitySections={accessibility.sections}
-          deletionSections={deletion.sections}
-          statusItems={statusItems}
-          checkedIso={new Date().toISOString()}
-          userName={fullName}
-          userEmail={user?.email ?? ""}
-        />
+        <div className="space-y-12">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {HELP_DESTINATIONS.map(({ href, title, description, icon: Icon, cta }) => (
+              <Link
+                key={href}
+                href={href}
+                className="group rounded-[22px] border border-[var(--mw-border)] bg-[var(--mw-surface)] p-7 sm:p-8 flex flex-col justify-between gap-6 transition-all duration-200 hover:border-[var(--mw-gold)]/55 hover:shadow-[0_18px_44px_-28px_rgba(17,16,14,0.16)]"
+              >
+                <div className="space-y-3.5">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="w-10 h-10 rounded-full border border-[var(--mw-border)] bg-[var(--mw-bg-alt)] flex items-center justify-center text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)]">
+                      <Icon className="w-[18px] h-[18px]" strokeWidth={1.7} />
+                    </span>
+                    <ArrowUpRight className="w-4 h-4 text-[var(--mw-ink-subtle)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--mw-ink)]" />
+                  </div>
+                  <h2 className="font-editorial text-[28px] leading-[1.1] text-[var(--mw-ink)]">
+                    {title}
+                  </h2>
+                  <p className="text-[14.5px] leading-[1.6] text-[var(--mw-ink-muted)]">
+                    {description}
+                  </p>
+                </div>
+                <span className="text-[13.5px] font-medium text-[var(--mw-ink)] group-hover:text-[var(--mw-deep-gold)] dark:group-hover:text-[var(--mw-champagne)] transition-colors">
+                  {cta} →
+                </span>
+              </Link>
+            ))}
+          </div>
+
+          <div className="border-t border-[var(--mw-border)] pt-6 text-[14px] text-[var(--mw-ink-muted)] flex flex-wrap items-center justify-between gap-4">
+            <p>
+              Direct email:{" "}
+              <a
+                href="mailto:support@meritwise.in"
+                className="font-medium text-[var(--mw-ink)] underline underline-offset-4 hover:text-[var(--mw-deep-gold)] dark:hover:text-[var(--mw-champagne)]"
+              >
+                support@meritwise.in
+              </a>
+            </p>
+            <Link
+              href="/verify"
+              className="text-[var(--mw-ink)] font-medium underline underline-offset-4 hover:text-[var(--mw-deep-gold)] dark:hover:text-[var(--mw-champagne)]"
+            >
+              Verify a certificate
+            </Link>
+          </div>
+        </div>
       }
     />
   );

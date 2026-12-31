@@ -16,8 +16,8 @@ export default function RefundPolicyPage() {
   const consolidated = {
     ...refund,
     actions: [
-      { label: "Contact support", target: "/help#contact" },
-      { label: "Grievance redressal", target: "/help#grievance" },
+      { label: "Contact support", target: "/contact" },
+      { label: "Grievance redressal", target: "/grievance" },
     ],
     sections: [
       ...payment.sections.map((s, idx) => ({

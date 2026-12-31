@@ -116,7 +116,7 @@ export default function VerifyIndexPage() {
             <p className="pt-2.5 pb-1 text-[14.5px] leading-[1.65] text-[var(--mw-ink-muted)]">
               {item.a}{" "}
               {item.q.includes("fails") && (
-                <Link href="/help#report-fraud" className="underline text-[var(--mw-ink)]">
+                <Link href="/report-fraud" className="underline text-[var(--mw-ink)]">
                   Report a discrepancy
                 </Link>
               )}

@@ -137,7 +137,7 @@ export function FaqAccordionClient({ sections }: { sections: PublicPageSection[]
               Clear filters
             </button>
             <Link
-              href="/help#contact"
+              href="/contact"
               className="min-h-[42px] px-5 rounded-full border border-[var(--mw-border-strong)] text-[13.5px] font-medium inline-flex items-center"
             >
               Contact us

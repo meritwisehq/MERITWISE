@@ -20,7 +20,7 @@ export default function PrivacyPage() {
     ...privacy,
     actions: [
       { label: "Manage cookie preferences", target: "action:preferences" },
-      { label: "Privacy enquiry", target: "/help#contact" },
+      { label: "Privacy enquiry", target: "/contact" },
     ],
     sections: [
       ...privacy.sections,

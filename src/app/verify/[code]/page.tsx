@@ -121,7 +121,7 @@ export default async function VerifyCodePage({
               <>
                 No issued credential matches this identifier. Please check the Credential ID printed
                 on the certificate or{" "}
-                <Link href="/help#report-fraud" className="underline underline-offset-4 hover:text-[var(--mw-ink)]">
+                <Link href="/report-fraud" className="underline underline-offset-4 hover:text-[var(--mw-ink)]">
                   report suspected misuse
                 </Link>
                 .

@@ -173,7 +173,7 @@ function LoginCard() {
               >
                 Try again
               </button>
-              <Link href="/help#contact" className="underline underline-offset-4 hover:opacity-75">
+              <Link href="/contact" className="underline underline-offset-4 hover:opacity-75">
                 Get help
               </Link>
             </div>
@@ -224,7 +224,7 @@ function LoginCard() {
           <p className="text-[13.5px] text-[var(--mw-ink-muted)]">
             Having trouble signing in?{" "}
             <Link
-              href="/help#contact"
+              href="/contact"
               className="font-medium text-[var(--mw-ink)] underline underline-offset-4 hover:opacity-75"
             >
               Get help

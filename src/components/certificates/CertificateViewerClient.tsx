@@ -315,7 +315,7 @@ export function CertificateViewerClient({
         </p>
         <div className="flex flex-col sm:flex-row gap-2.5 mt-6">
           <Link
-            href={`/help#contact`}
+            href="/contact"
             className="flex-1 min-h-[44px] px-5 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[14px] font-medium inline-flex items-center justify-center"
           >
             Open Help Centre

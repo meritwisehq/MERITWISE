@@ -155,7 +155,7 @@ export default function HowItWorksPage() {
       {/* Compact support area */}
       <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <Link
-          href="/help#payments"
+          href="/faq"
           className="group p-6 rounded-[20px] border border-[var(--mw-border)] bg-[var(--mw-surface)] hover:border-[var(--mw-border-strong)] transition-colors space-y-2"
         >
           <p className="text-[15.5px] font-medium text-[var(--mw-ink)] group-hover:opacity-80">
@@ -166,7 +166,7 @@ export default function HowItWorksPage() {
           </p>
         </Link>
         <Link
-          href="/help#learning"
+          href="/faq"
           className="group p-6 rounded-[20px] border border-[var(--mw-border)] bg-[var(--mw-surface)] hover:border-[var(--mw-border-strong)] transition-colors space-y-2"
         >
           <p className="text-[15.5px] font-medium text-[var(--mw-ink)] group-hover:opacity-80">
@@ -177,7 +177,7 @@ export default function HowItWorksPage() {
           </p>
         </Link>
         <Link
-          href="/help#certification"
+          href="/faq"
           className="group p-6 rounded-[20px] border border-[var(--mw-border)] bg-[var(--mw-surface)] hover:border-[var(--mw-border-strong)] transition-colors space-y-2"
         >
           <p className="text-[15.5px] font-medium text-[var(--mw-ink)] group-hover:opacity-80">
