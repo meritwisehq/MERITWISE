@@ -1,12 +1,12 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/constants";
 import { getCategories, getPublishedCourses } from "@/lib/data/catalogue-source";
+import { BLOG_POSTS } from "@/lib/data/blog-posts";
 
 export const dynamic = "force-dynamic";
 
 /**
- * Dynamic sitemap.xml containing ONLY canonical core pages (8 consolidated
- * informational routes) + active categories + published courses.
+ * Dynamic sitemap.xml containing canonical core pages + active categories + published courses + journal posts.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [{ courses }, categories] = await Promise.all([
@@ -59,5 +59,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         changeFrequency: "weekly" as const,
         priority: 0.8,
       })),
+    ...BLOG_POSTS.map((p) => ({
+      url: `${SITE_URL}/blog/${p.slug}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    })),
   ];
 }

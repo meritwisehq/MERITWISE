@@ -17,11 +17,12 @@ const NAV_LINKS = [
   { href: "/how-it-works", label: "How it works" },
   { href: "/certification", label: "Certification" },
   { href: "/verify", label: "Verify" },
+  { href: "/blog", label: "Journal" },
 ] as const;
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const { preference, resolved, cycleTheme } = useTheme();
+  const { resolved, setPreference } = useTheme();
   const [compact, setCompact] = useState(false);
   const [elevated, setElevated] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -79,6 +80,10 @@ export function SiteHeader() {
     window.location.href = "/";
   };
 
+  const toggleTheme = () => {
+    setPreference(resolved === "dark" ? "light" : "dark");
+  };
+
   useEffect(() => {
     let lastY = window.scrollY;
     let ticking = false;
@@ -107,6 +112,21 @@ export function SiteHeader() {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setPaletteOpen((o) => !o);
+        return;
+      }
+
+      if (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey) {
+        const target = e.target as HTMLElement | null;
+        const tag = target?.tagName;
+        const isEditable =
+          tag === "INPUT" ||
+          tag === "TEXTAREA" ||
+          tag === "SELECT" ||
+          target?.isContentEditable === true;
+        if (!isEditable) {
+          e.preventDefault();
+          setPaletteOpen(true);
+        }
       }
     };
     window.addEventListener("keydown", onKey);
@@ -133,7 +153,7 @@ export function SiteHeader() {
       >
         <div
           className={cn(
-            "mx-auto max-w-[1440px] flex items-center justify-between gap-3 px-4 sm:px-5 rounded-full transition-all duration-300 ease-out",
+            "mx-auto max-w-[1440px] flex items-center justify-between gap-3 pl-4 sm:pl-5 pr-2 sm:pr-2.5 rounded-full transition-all duration-300 ease-out",
             compact ? "h-[48px]" : "h-[56px]",
             elevated ? "mw-glass mw-glass-elevated" : "mw-glass"
           )}
@@ -186,37 +206,47 @@ export function SiteHeader() {
             })}
           </nav>
 
-          {/* Right: Search, theme, account */}
+          {/* Right: Subtle search pill, 2-state theme toggle, divider, account menu */}
           <div className="flex items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={() => setPaletteOpen(true)}
               aria-label="Search courses and pages"
-              title="Search (⌘K)"
+              title="Search (⌘K or /)"
               className={cn(
-                "min-w-[36px] min-h-[36px] rounded-full inline-flex items-center justify-center gap-2 text-[var(--mw-ink-muted)] hover:text-[var(--mw-ink)] hover:bg-[var(--mw-ink)]/[0.05] dark:hover:bg-white/[0.08] transition-colors mw-press",
-                compact ? "px-2" : "px-2.5"
+                "min-w-[36px] min-h-[36px] rounded-full inline-flex items-center justify-center gap-2 border border-[var(--mw-border)] bg-[var(--mw-ink)]/[0.03] dark:bg-white/[0.05] text-[var(--mw-ink-muted)] hover:text-[var(--mw-ink)] hover:border-[var(--mw-border-strong)] hover:bg-[var(--mw-ink)]/[0.055] dark:hover:bg-white/[0.08] transition-colors mw-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mw-gold)]/55",
+                compact ? "px-2" : "px-2.5 lg:pl-3 lg:pr-2"
               )}
             >
-              <Search className="w-[17px] h-[17px]" strokeWidth={1.75} />
+              <Search className="w-[15px] h-[15px]" strokeWidth={1.75} />
               {!compact && (
-                <span className="hidden lg:inline text-[13.5px] font-medium">Search</span>
+                <>
+                  <span className="hidden lg:inline text-[13px] font-medium">Search</span>
+                  <kbd className="hidden lg:inline-flex items-center justify-center h-[20px] px-1.5 rounded-[6px] border border-[var(--mw-border-strong)] bg-[var(--mw-surface)]/90 text-[10px] font-medium text-[var(--mw-ink-subtle)] leading-none">
+                    ⌘K
+                  </kbd>
+                </>
               )}
             </button>
 
             <button
               type="button"
-              onClick={cycleTheme}
-              title={`Theme: ${resolved}`}
-              aria-label={`Switch theme. Current: ${resolved}`}
-              className="min-w-[36px] min-h-[36px] rounded-full flex items-center justify-center text-[var(--mw-ink-muted)] hover:text-[var(--mw-ink)] hover:bg-[var(--mw-ink)]/[0.05] dark:hover:bg-white/[0.08] transition-colors mw-press"
+              onClick={toggleTheme}
+              title={`Switch to ${resolved === "dark" ? "light" : "dark"} mode`}
+              aria-label={`Switch to ${resolved === "dark" ? "light" : "dark"} mode`}
+              className="min-w-[36px] min-h-[36px] rounded-full flex items-center justify-center text-[var(--mw-ink-muted)] hover:text-[var(--mw-ink)] hover:bg-[var(--mw-ink)]/[0.05] dark:hover:bg-white/[0.08] transition-colors mw-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mw-gold)]/55"
             >
               {resolved === "dark" ? (
-                <Moon className="w-[17px] h-[17px]" strokeWidth={1.75} />
+                <Moon className="w-[16.5px] h-[16.5px]" strokeWidth={1.75} />
               ) : (
-                <Sun className="w-[17px] h-[17px]" strokeWidth={1.75} />
+                <Sun className="w-[16.5px] h-[16.5px]" strokeWidth={1.75} />
               )}
             </button>
+
+            <span
+              aria-hidden="true"
+              className="hidden sm:inline-block h-4 w-px bg-[var(--mw-border-strong)] mx-0.5"
+            />
 
             {isSignedIn ? (
               <div className="hidden sm:inline-flex items-center">
@@ -231,7 +261,7 @@ export function SiteHeader() {
               <Link
                 href="/login"
                 className={cn(
-                  "hidden sm:inline-flex items-center justify-center ml-1 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[13.5px] font-medium hover:opacity-90 transition-all whitespace-nowrap mw-press",
+                  "hidden sm:inline-flex items-center justify-center rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[13px] font-medium hover:opacity-90 transition-all whitespace-nowrap mw-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mw-gold)]/55",
                   compact ? "h-[34px] px-3.5" : "h-[36px] px-4"
                 )}
               >

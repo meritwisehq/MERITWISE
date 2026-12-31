@@ -17,7 +17,7 @@ const FOOTER_GROUPS = [
       { label: "How it works", href: "/how-it-works" },
       { label: "Certification", href: "/certification" },
       { label: "Verify certificate", href: "/verify" },
-      { label: "Blog & notes", href: "/blog" },
+      { label: "Journal", href: "/blog" },
     ],
   },
   {
