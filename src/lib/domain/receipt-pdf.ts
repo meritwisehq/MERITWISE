@@ -281,31 +281,35 @@ export async function generateCorporateReceiptPdf(
       color: COLORS.stone,
     });
 
-    // RIGHT: Secondary stacked Meritwise lockup (shares exact headerBottomY baseline!)
+    // RIGHT: Secondary Meritwise horizontal lockup (symbol BESIDE wordmark, matching left side)
     const rightEdge = A4_WIDTH - MARGIN_X;
     if (!isContinuation) {
       const pName = product.name;
+      const pNameSize = 13.5;
+      const pNameW = fontSemiBold.widthOfTextAtSize(pName, pNameSize);
+      const pNameBaselineY = headerBottomY + 28;
       if (productLogo) {
-        const logoH = 8.8 * MM;
+        const logoH = 7.4 * MM;
         const logoW = (productLogo.width / productLogo.height) * logoH;
+        const gap = 3.0 * MM;
         page.drawImage(productLogo, {
-          x: rightEdge - logoW,
-          y: headerBottomY + 38,
+          x: rightEdge - pNameW - gap - logoW,
+          y: pNameBaselineY - 4,
           width: logoW,
           height: logoH,
         });
       }
       page.drawText(pName, {
-        x: rightEdge - fontSemiBold.widthOfTextAtSize(pName, 11.5),
-        y: headerBottomY + 23.5,
-        size: 11.5,
+        x: rightEdge - pNameW,
+        y: pNameBaselineY,
+        size: pNameSize,
         font: fontSemiBold,
         color: COLORS.carbon,
       });
       const pTag = "A product of AXIOMIS TECHNOLOGIES";
       page.drawText(pTag, {
         x: rightEdge - fontRegular.widthOfTextAtSize(pTag, 7.6),
-        y: headerBottomY + 11.5,
+        y: headerBottomY + 13.5,
         size: 7.6,
         font: fontRegular,
         color: COLORS.stone,
