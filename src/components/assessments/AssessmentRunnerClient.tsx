@@ -34,6 +34,7 @@ export function AssessmentRunnerClient({
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [submitting, setSubmitting] = useState(false);
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "offline">("idle");
   const [error, setError] = useState<string | null>(null);
   const [remainingMs, setRemainingMs] = useState<number>(() =>
     expiresAt ? Math.max(0, new Date(expiresAt).getTime() - Date.now()) : 30 * 60_000
@@ -47,6 +48,26 @@ export function AssessmentRunnerClient({
     }, 1000);
     return () => clearInterval(id);
   }, [expiresAt]);
+
+  // Debounced autosave of selected answers to the server
+  useEffect(() => {
+    const keys = Object.keys(answers);
+    if (keys.length === 0) return;
+    setSaveState("saving");
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/attempts/${encodeURIComponent(attemptId)}/answers`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ answers }),
+        });
+        setSaveState(res.ok ? "saved" : "offline");
+      } catch {
+        setSaveState("offline");
+      }
+    }, 600);
+    return () => clearTimeout(timer);
+  }, [answers, attemptId]);
 
   const current = questions[index];
   const answeredCount = useMemo(() => Object.keys(answers).length, [answers]);
@@ -67,6 +88,7 @@ export function AssessmentRunnerClient({
         setSubmitting(false);
         return;
       }
+      router.push(`/results/${encodeURIComponent(attemptId)}`);
       router.refresh();
     } catch {
       setError("Network error while submitting. Please try again.");
@@ -85,6 +107,9 @@ export function AssessmentRunnerClient({
             <MeritwiseAccent className="h-[6.5px] w-auto" />
             <span>
               Question {index + 1} of {questions.length} · {answeredCount} answered
+              {saveState === "saving" && " · Saving…"}
+              {saveState === "saved" && " · Saved"}
+              {saveState === "offline" && " · Offline"}
             </span>
           </span>
           <span

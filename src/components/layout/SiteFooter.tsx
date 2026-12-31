@@ -35,7 +35,9 @@ const FOOTER_GROUPS = [
     links: [
       { href: "/help", label: "Help centre" },
       { href: "/faq", label: "FAQs" },
+      { href: "/resources", label: "Resources" },
       { href: "/roadmaps", label: "Learning roadmaps" },
+      { href: "/blog", label: "Blog & notes" },
       { href: "/report-fraud", label: "Report fraud" },
       { href: "/grievance", label: "Grievance redressal" },
     ],
@@ -47,6 +49,7 @@ const FOOTER_GROUPS = [
       { href: "/privacy", label: "Privacy policy" },
       { href: "/refund-policy", label: "Refund policy" },
       { href: "/assessment-policy", label: "Assessment policy" },
+      { href: "/copyright", label: "Copyright" },
       { href: "/accessibility", label: "Accessibility" },
     ],
   },

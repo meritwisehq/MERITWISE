@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "motion/react";
+import { motion } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
 import { MeritwiseAccent } from "@/components/brand/MeritwiseAccent";
 import type { CourseDTO, CategoryDTO } from "@/lib/data/catalogue-source";
@@ -14,149 +14,131 @@ interface SubjectExplorerProps {
 }
 
 /**
- * Editorial subject explorer — large typography rows separated by hairlines.
- * Desktop reveals the corresponding art-directed cover image on hover/focus.
- * Only lists subjects that have published courses.
+ * Editorial "Explore by domain" section.
+ * Warm porcelain / ivory / antique-gold surfaces matching the rest of MERITWISE
+ * in both light and dark modes (zero cool slate or blue-grey tints).
  */
 export function SubjectExplorer({ categories, courses }: SubjectExplorerProps) {
-  const populated = categories
-    .map((cat) => {
-      const matching = courses.filter((c) => c.categorySlug === cat.slug);
-      return {
-        category: cat,
-        count: matching.length,
-        cover: matching.find((c) => c.coverImage)?.coverImage ?? null,
-      };
-    });
-
-  const [activeSlug, setActiveSlug] = useState<string>(populated[0]?.category.slug ?? "");
-  const activeItem = populated.find((p) => p.category.slug === activeSlug) ?? populated[0];
+  const populated = categories.map((cat) => {
+    const matching = courses.filter((c) => c.categorySlug === cat.slug);
+    return {
+      category: cat,
+      count: matching.length,
+    };
+  });
 
   if (populated.length === 0) return null;
+
+  const isSingle = populated.length === 1;
 
   return (
     <section
       className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 py-20 sm:py-28 lg:py-32 border-t border-[var(--mw-border)]"
       aria-labelledby="subjects-heading"
     >
+      {/* Header matching the editorial eyebrow + serif heading rhythm */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 sm:mb-16">
-        <h2
-          id="subjects-heading"
-          className="font-medium tracking-[-0.04em] leading-[1.03] text-[var(--mw-ink)] max-w-[620px]"
-          style={{ fontSize: "clamp(36px, 5vw, 68px)" }}
-        >
-          Browse by discipline.
-        </h2>
-        <Link
-          href="/courses"
-          className="mw-link-underline text-[15px] font-medium text-[var(--mw-ink)] shrink-0 min-h-[44px]"
-        >
-          View all courses
-        </Link>
+        <div className="space-y-3.5 max-w-[660px]">
+          <p className="text-[12px] font-medium uppercase tracking-[0.16em] text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)]">
+            Discover your interests
+          </p>
+          <h2
+            id="subjects-heading"
+            className="font-medium tracking-[-0.035em] leading-[1.04] text-[var(--mw-ink)]"
+            style={{ fontSize: "clamp(34px, 4.6vw, 60px)" }}
+          >
+            Explore by{" "}
+            <span className="font-serif italic font-normal text-[var(--mw-ink)]">
+              domain
+            </span>
+            <MeritwiseAccent className="inline-block ml-2.5 mb-2 h-[7px] w-auto align-middle" />
+          </h2>
+        </div>
+
+        <p className="text-[15.5px] sm:text-[16.5px] leading-[1.55] text-[var(--mw-ink-muted)] md:text-right max-w-[340px]">
+          Find the right course for your interests and professional goals.
+        </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-        {/* Typographic rows */}
-        <ul className="lg:col-span-7 divide-y divide-[var(--mw-border)] border-y border-[var(--mw-border)]">
-          {populated.map(({ category, count }, idx) => {
-            const isActive = activeSlug === category.slug;
-            return (
-              <li key={category.slug}>
-                <Link
-                  href={`/courses?category=${encodeURIComponent(category.slug)}`}
-                  onMouseEnter={() => setActiveSlug(category.slug)}
-                  onFocus={() => setActiveSlug(category.slug)}
-                  className={cn(
-                    "group flex items-center justify-between gap-6 py-7 sm:py-9 transition-colors",
-                    isActive ? "text-[var(--mw-ink)]" : "text-[var(--mw-ink-muted)] hover:text-[var(--mw-ink)]"
-                  )}
-                >
-                  <div className="flex items-baseline gap-5 sm:gap-8 min-w-0">
-                    <span
-                      className={cn(
-                        "text-[13px] font-medium tabular shrink-0 transition-colors",
-                        isActive ? "text-[var(--mw-gold)]" : "text-[var(--mw-ink-subtle)]"
-                      )}
-                    >
-                      0{idx + 1}
-                    </span>
-                    <div className="min-w-0">
-                      <span
-                        className="block font-medium tracking-[-0.035em] leading-[1.08] transition-transform duration-300 ease-out group-hover:translate-x-1.5"
-                        style={{ fontSize: "clamp(26px, 3.2vw, 44px)" }}
-                      >
-                        {category.name}
-                      </span>
-                      <span className="block mt-2 text-[14.5px] sm:text-[15px] text-[var(--mw-ink-muted)] max-w-[440px]">
-                        {category.description}
-                      </span>
-                    </div>
-                  </div>
+      {/* Warm theme-matched domain cards */}
+      <div
+        className={cn(
+          "grid gap-6",
+          isSingle
+            ? "grid-cols-1"
+            : populated.length === 2
+            ? "grid-cols-1 md:grid-cols-2"
+            : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
+        )}
+      >
+        {populated.map(({ category, count }, idx) => (
+          <motion.div
+            key={category.slug}
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.42, delay: idx * 0.05, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <Link
+              href={`/courses?category=${encodeURIComponent(category.slug)}`}
+              className={cn(
+                "group relative flex flex-col justify-between overflow-hidden rounded-[26px]",
+                "border border-[var(--mw-border)] bg-[var(--mw-surface)]",
+                "dark:bg-[var(--mw-bg-alt)] dark:border-[var(--mw-border)]",
+                "shadow-[0_18px_48px_-32px_rgba(17,17,17,0.12)]",
+                "transition-all duration-300 ease-out",
+                "hover:border-[var(--mw-gold)]/45 hover:shadow-[0_22px_54px_-28px_rgba(138,105,47,0.18)]",
+                isSingle ? "min-h-[290px] sm:min-h-[340px] p-8 sm:p-12" : "min-h-[260px] p-7 sm:p-9"
+              )}
+            >
+              {/* Subtle warm champagne wash (never blue-grey / slate) */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(232,213,163,0.22),transparent_62%)] dark:bg-[radial-gradient(ellipse_at_top_right,rgba(189,153,83,0.12),transparent_62%)]"
+              />
 
-                  <div className="flex items-center gap-3 shrink-0">
-                    <span className="text-[13px] text-[var(--mw-ink-subtle)] tabular hidden sm:inline">
-                      {count} {count === 1 ? "course" : "courses"}
-                    </span>
+              <div className="relative z-10 space-y-5">
+                <p className="inline-flex items-center gap-2.5 text-[11.5px] font-medium uppercase tracking-[0.14em] text-[var(--mw-ink-muted)]">
+                  <span className="tabular text-[var(--mw-ink-subtle)]">
+                    {String(idx + 1).padStart(2, "0")}
+                  </span>
+                  <MeritwiseAccent className="h-[5.5px] w-auto" />
+                  <span>{category.schoolName ?? "MERITWISE School"}</span>
+                </p>
+
+                <div className="space-y-3">
+                  <h3
+                    className="font-serif font-normal tracking-[-0.025em] leading-[1.06] text-[var(--mw-ink)] transition-transform duration-300 ease-out group-hover:translate-x-0.5"
+                    style={{ fontSize: isSingle ? "clamp(34px, 4vw, 52px)" : "clamp(28px, 2.8vw, 38px)" }}
+                  >
+                    {category.name}
+                  </h3>
+                  <p className="text-[15px] sm:text-[16px] leading-[1.6] text-[var(--mw-ink-muted)] max-w-[460px]">
+                    {category.description}
+                  </p>
+                </div>
+              </div>
+
+              <div className="relative z-10 mt-10 flex items-center justify-between gap-4 pt-5 border-t border-[var(--mw-border)]">
+                <span className="text-[13.5px] text-[var(--mw-ink-muted)] tabular">
+                  {count > 0
+                    ? `${count} ${count === 1 ? "course" : "courses"}`
+                    : "Curriculum in preparation"}
+                </span>
+
+                <span className="inline-flex items-center gap-2.5 text-[13.5px] font-medium text-[var(--mw-ink)]">
+                  <span>Explore</span>
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] transition-all duration-250 ease-out group-hover:border-[var(--mw-gold)] group-hover:bg-[var(--mw-gold)]/10">
                     <ArrowUpRight
-                      className="w-5 h-5 transition-transform duration-250 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                      strokeWidth={1.6}
+                      className="h-4 w-4 text-[var(--mw-ink)] transition-transform duration-250 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      strokeWidth={1.65}
                     />
-                  </div>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-
-        {/* Desktop interactive reveal */}
-        <div className="hidden lg:block lg:col-span-5 sticky top-28">
-          <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[20px] bg-[var(--mw-bg-alt)] border border-[var(--mw-border)] shadow-[0_18px_48px_-28px_rgba(17,17,17,0.14)] flex items-center justify-center">
-            <AnimatePresence mode="wait">
-              {activeItem?.cover ? (
-                <motion.img
-                  key={activeItem.category.slug}
-                  src={activeItem.cover}
-                  alt={activeItem.category.name}
-                  initial={{ opacity: 0, scale: 1.035 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.99 }}
-                  transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-                  className="absolute inset-0 w-full h-full object-cover"
-                />
-              ) : activeItem ? (
-                <motion.div
-                  key={activeItem.category.slug}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.28 }}
-                  className="p-8 space-y-2.5 text-left w-full"
-                >
-                  <p className="inline-flex items-center gap-2 text-[12.5px] font-medium text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)]">
-                    <MeritwiseAccent className="h-[6.5px] w-auto" />
-                    <span>{activeItem.category.schoolName ?? "MERITWISE School"}</span>
-                  </p>
-                  <p className="text-[28px] font-medium tracking-[-0.03em] leading-[1.1] text-[var(--mw-ink)]">
-                    {activeItem.category.name}
-                  </p>
-                  <p className="text-[14.5px] leading-[1.6] text-[var(--mw-ink-muted)] max-w-[360px]">
-                    {activeItem.category.description}
-                  </p>
-                </motion.div>
-              ) : null}
-            </AnimatePresence>
-          </div>
-          {activeItem && (
-            <div className="mt-4 flex items-center justify-between text-[13.5px] text-[var(--mw-ink-subtle)]">
-              <span>{activeItem.category.name}</span>
-              <span className="tabular">
-                {activeItem.count > 0
-                  ? `${activeItem.count} published ${activeItem.count === 1 ? "course" : "courses"}`
-                  : "Curriculum in preparation"}
-              </span>
-            </div>
-          )}
-        </div>
+                  </span>
+                </span>
+              </div>
+            </Link>
+          </motion.div>
+        ))}
       </div>
     </section>
   );

@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { PRODUCTION_ORIGIN } from "@/lib/constants";
 import { getCategories, getPublishedCourses } from "@/lib/data/catalogue-source";
 import { LEGAL_DOCUMENTS } from "@/lib/data/legal-docs";
+import { HELP_ARTICLES } from "@/lib/data/help-content";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +17,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
   const staticPaths = [
     "/",
+    "/schools",
     "/courses",
+    "/instructors",
     "/how-it-works",
     "/pricing",
     "/certification",
@@ -30,9 +33,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/faq",
     "/status",
     "/legal",
+    "/copyright",
     "/resources",
     "/roadmaps",
     "/glossary",
+    "/blog",
+    "/tutorials",
+    "/interview-preparation",
+    "/career-guides",
+    "/practice",
   ];
 
   const entries: MetadataRoute.Sitemap = [
@@ -40,6 +49,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${PRODUCTION_ORIGIN}${p}`,
       changeFrequency: "weekly" as const,
       priority: p === "/" ? 1 : 0.7,
+    })),
+    ...HELP_ARTICLES.map((a) => ({
+      url: `${PRODUCTION_ORIGIN}/help/${a.categorySlug}/${a.slug}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.5,
     })),
     ...categories.map((c) => ({
       url: `${PRODUCTION_ORIGIN}/courses/${c.slug}`,

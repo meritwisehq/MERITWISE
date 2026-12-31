@@ -1,0 +1,474 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import {
+  CheckCircle2,
+  ClipboardCheck,
+  Clock,
+  ExternalLink,
+  FileCheck2,
+  Globe,
+  LifeBuoy,
+  Search,
+  Settings,
+  ShieldCheck,
+  Users,
+  Wallet,
+} from "lucide-react";
+import type { CourseDTO } from "@/lib/data/catalogue-source";
+import type { ProviderStatus } from "@/lib/env";
+import { formatINR } from "@/lib/format";
+import { cn } from "@/lib/utils";
+
+type OperationsSection =
+  | "assessments"
+  | "credentials"
+  | "finance"
+  | "people"
+  | "cms"
+  | "support"
+  | "automations"
+  | "settings";
+
+const SCHEDULED_JOBS = [
+  {
+    name: "Pending payment reconciliation",
+    endpoint: "/api/jobs/reconcile",
+    cadence: "Every 15 min",
+    status: "Ready (needs CRON_SECRET)",
+  },
+  {
+    name: "Mail outbox dispatcher (strict 2-event)",
+    endpoint: "/api/jobs/reconcile",
+    cadence: "Every 5 min",
+    status: "Local safe transport",
+  },
+  {
+    name: "Expired assessment finalizer",
+    endpoint: "/api/jobs/reconcile",
+    cadence: "Every 10 min",
+    status: "Awaiting live exam bank",
+  },
+  {
+    name: "Analytics daily IST rollups",
+    endpoint: "/admin/analytics",
+    cadence: "Daily 00:30 IST",
+    status: "Awaiting live Supabase traffic",
+  },
+] as const;
+
+export function AdminOperationsPanels({
+  section,
+  courses,
+  diagnostics,
+  legalCount,
+}: {
+  section: OperationsSection;
+  courses: CourseDTO[];
+  diagnostics: readonly ProviderStatus[];
+  legalCount: number;
+}) {
+  const [search, setSearch] = useState("");
+  const [selectedCourseId, setSelectedCourseId] = useState<string>(courses[0]?.id ?? "");
+  const [ticketFilter, setTicketFilter] = useState<"all" | "open" | "resolved">("all");
+  const [flagMaintenance, setFlagMaintenance] = useState(false);
+  const [flagPauseSales, setFlagPauseSales] = useState(false);
+
+  const selectedCourse = courses.find((c) => c.id === selectedCourseId) ?? courses[0] ?? null;
+
+  if (section === "assessments") {
+    return (
+      <section className="space-y-5">
+        <div className="mw-surface rounded-[22px] p-6 space-y-5">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="space-y-1">
+              <h2 className="text-[20px] font-semibold text-[var(--mw-ink)] flex items-center gap-2">
+                <ClipboardCheck className="w-5 h-5 text-[var(--mw-gold)]" />
+                Assessment Studio
+              </h2>
+              <p className="text-[13.5px] text-[var(--mw-ink-muted)] max-w-2xl">
+                Review question banks, pass thresholds, timers, and reassessment cooldowns per
+                course. Answer keys remain strictly isolated in <code>mw_private.question_keys</code>.
+              </p>
+            </div>
+            <span className="text-[12px] px-3 py-1 rounded-full bg-[var(--mw-surface-muted)] text-[var(--mw-ink-muted)]">
+              25 Q · 30 min · 70% pass default
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            {courses.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => setSelectedCourseId(c.id)}
+                className={cn(
+                  "text-left p-4 rounded-[16px] border transition-colors",
+                  selectedCourse?.id === c.id
+                    ? "border-[var(--mw-gold)] bg-[var(--mw-surface-muted)]"
+                    : "border-[var(--mw-border)] bg-[var(--mw-surface)] hover:border-[var(--mw-border-strong)]"
+                )}
+              >
+                <p className="text-[14.5px] font-medium text-[var(--mw-ink)] line-clamp-1">
+                  {c.title}
+                </p>
+                <p className="text-[12.5px] text-[var(--mw-ink-muted)] mt-1 tabular">
+                  Pass {c.minPassPercent ?? c.assessment.passPercent}% · {c.assessment.questions} Q ·{" "}
+                  {c.assessment.durationMinutes} min
+                </p>
+              </button>
+            ))}
+          </div>
+
+          {selectedCourse && (
+            <div className="border-t border-[var(--mw-border)] pt-5 flex flex-wrap items-center justify-between gap-4">
+              <div className="space-y-1">
+                <p className="text-[15px] font-semibold text-[var(--mw-ink)]">
+                  {selectedCourse.title}
+                </p>
+                <p className="text-[13px] text-[var(--mw-ink-muted)]">
+                  Cooldown: {selectedCourse.assessment.cooldownMinutes} min · Negative marking: off
+                  · Reassessment: included free with paid enrollment
+                </p>
+              </div>
+              <Link
+                href={`/assessments/${selectedCourse.slug}/instructions`}
+                className="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-full border border-[var(--mw-border-strong)] text-[13px] font-medium"
+              >
+                Preview instructions <ExternalLink className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          )}
+        </div>
+      </section>
+    );
+  }
+
+  if (section === "credentials") {
+    return (
+      <section className="mw-surface rounded-[22px] p-6 space-y-5">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="space-y-1">
+            <h2 className="text-[20px] font-semibold text-[var(--mw-ink)] flex items-center gap-2">
+              <FileCheck2 className="w-5 h-5 text-[var(--mw-gold)]" />
+              Certificate Studio &amp; Registry
+            </h2>
+            <p className="text-[13.5px] text-[var(--mw-ink-muted)] max-w-2xl">
+              Manage A4 landscape (297 × 210 mm) ivory editorial templates, watermark opacity,
+              authorized signatures, issuance lineage, and revocation audit logs.
+            </p>
+          </div>
+          <div className="flex gap-2">
+            <a
+              href="/sample-certificate"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[13px] font-medium"
+            >
+              Preview sample PDF <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+            <Link
+              href="/verify"
+              className="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-full border border-[var(--mw-border-strong)] text-[13px] font-medium"
+            >
+              Verification portal
+            </Link>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+          <div className="p-4 rounded-[16px] border border-[var(--mw-border)] space-y-1">
+            <p className="text-[12px] uppercase tracking-wider text-[var(--mw-ink-subtle)]">Format</p>
+            <p className="text-[15px] font-medium text-[var(--mw-ink)]">A4 Landscape Vector PDF</p>
+            <p className="text-[12.5px] text-[var(--mw-ink-muted)]">Selectable text + scannable QR</p>
+          </div>
+          <div className="p-4 rounded-[16px] border border-[var(--mw-border)] space-y-1">
+            <p className="text-[12px] uppercase tracking-wider text-[var(--mw-ink-subtle)]">Sample safety</p>
+            <p className="text-[15px] font-medium text-[var(--mw-ink)]">SAMPLE — NOT ISSUED</p>
+            <p className="text-[12.5px] text-[var(--mw-ink-muted)]">No valid QR on preview artifacts</p>
+          </div>
+          <div className="p-4 rounded-[16px] border border-[var(--mw-border)] space-y-1">
+            <p className="text-[12px] uppercase tracking-wider text-[var(--mw-ink-subtle)]">Reissue rule</p>
+            <p className="text-[15px] font-medium text-[var(--mw-ink)]">Zero repeat unlock email</p>
+            <p className="text-[12.5px] text-[var(--mw-ink-muted)]">Old code marked Superseded</p>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (section === "finance") {
+    return (
+      <section className="mw-surface rounded-[22px] p-6 space-y-5">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="space-y-1">
+            <h2 className="text-[20px] font-semibold text-[var(--mw-ink)] flex items-center gap-2">
+              <Wallet className="w-5 h-5 text-[var(--mw-gold)]" />
+              Finance &amp; Ledger
+            </h2>
+            <p className="text-[13.5px] text-[var(--mw-ink-muted)] max-w-2xl">
+              Authoritative INR/paise ledger for paid course orders, Razorpay webhooks, refunds,
+              settlements, and coupons. Financial records are append-only.
+            </p>
+          </div>
+          <Link
+            href="/admin/analytics"
+            className="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-full border border-[var(--mw-border-strong)] text-[13px] font-medium"
+          >
+            Finance analytics
+          </Link>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-[13.5px] border-collapse">
+            <thead>
+              <tr className="border-b border-[var(--mw-border)] text-[var(--mw-ink-subtle)]">
+                <th className="py-2.5 pr-4">Course</th>
+                <th className="py-2.5 pr-4">Selling price</th>
+                <th className="py-2.5 pr-4">Original price</th>
+                <th className="py-2.5">Coupon eligible</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[var(--mw-border)]">
+              {courses.map((c) => (
+                <tr key={c.id}>
+                  <td className="py-3 pr-4 font-medium text-[var(--mw-ink)]">{c.title}</td>
+                  <td className="py-3 pr-4 tabular">
+                    {c.sellingPricePaise !== null ? formatINR(c.sellingPricePaise) : "Unconfigured"}
+                  </td>
+                  <td className="py-3 pr-4 tabular text-[var(--mw-ink-muted)]">
+                    {c.originalPricePaise !== null ? formatINR(c.originalPricePaise) : "—"}
+                  </td>
+                  <td className="py-3 text-[var(--mw-ink-muted)]">
+                    {c.couponEligible ? "Yes" : "No"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    );
+  }
+
+  if (section === "people") {
+    return (
+      <section className="mw-surface rounded-[22px] p-6 space-y-5">
+        <div className="space-y-1">
+          <h2 className="text-[20px] font-semibold text-[var(--mw-ink)] flex items-center gap-2">
+            <Users className="w-5 h-5 text-[var(--mw-gold)]" />
+            People &amp; Learner Records
+          </h2>
+          <p className="text-[13.5px] text-[var(--mw-ink-muted)] max-w-2xl">
+            Search learner profiles by ID, name, or verified handle to inspect consents,
+            enrollments, attempts, entitlements, credentials, and deletion requests.
+          </p>
+        </div>
+        <div className="relative max-w-md">
+          <Search className="w-4 h-4 text-[var(--mw-ink-subtle)] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search learner ID, name, or handle…"
+            className="w-full min-h-[42px] pl-10 pr-4 rounded-[12px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[14px]"
+          />
+        </div>
+        <div className="rounded-[16px] border border-[var(--mw-border)] p-6 text-[14px] text-[var(--mw-ink-muted)]">
+          {search.trim()
+            ? `No live learner records loaded for "${search.trim()}". Connect SUPABASE_SECRET_KEY and bootstrap your first super_admin to query public.profiles.`
+            : "Live learner directory activates once SUPABASE_SECRET_KEY is configured and Google OAuth sign-ins begin."}
+        </div>
+      </section>
+    );
+  }
+
+  if (section === "cms") {
+    const pages = [
+      { label: "Home", href: "/" },
+      { label: "Schools", href: "/schools" },
+      { label: "Courses", href: "/courses" },
+      { label: "Blog & Notes", href: "/blog" },
+      { label: "Roadmaps", href: "/roadmaps" },
+      { label: "Resources", href: "/resources" },
+      { label: "Help Centre (38 Q&As)", href: "/help" },
+      { label: `Legal Centre (${legalCount} drafts)`, href: "/legal" },
+      { label: "Sitemap XML", href: "/sitemap.xml" },
+      { label: "Robots TXT", href: "/robots.txt" },
+    ];
+    return (
+      <section className="mw-surface rounded-[22px] p-6 space-y-5">
+        <div className="space-y-1">
+          <h2 className="text-[20px] font-semibold text-[var(--mw-ink)] flex items-center gap-2">
+            <Globe className="w-5 h-5 text-[var(--mw-gold)]" />
+            CMS &amp; SEO Surface
+          </h2>
+          <p className="text-[13.5px] text-[var(--mw-ink-muted)] max-w-2xl">
+            Inspect canonical public routes, help articles, discovery hubs, and legal policy drafts.
+            Only reviewed content is exposed to search engines.
+          </p>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {pages.map((p) => (
+            <Link
+              key={p.href}
+              href={p.href}
+              className="p-4 rounded-[14px] border border-[var(--mw-border)] hover:border-[var(--mw-border-strong)] flex items-center justify-between gap-2 text-[14px] font-medium text-[var(--mw-ink)]"
+            >
+              <span>{p.label}</span>
+              <ExternalLink className="w-3.5 h-3.5 text-[var(--mw-ink-subtle)]" />
+            </Link>
+          ))}
+        </div>
+      </section>
+    );
+  }
+
+  if (section === "support") {
+    return (
+      <section className="mw-surface rounded-[22px] p-6 space-y-5">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="space-y-1">
+            <h2 className="text-[20px] font-semibold text-[var(--mw-ink)] flex items-center gap-2">
+              <LifeBuoy className="w-5 h-5 text-[var(--mw-gold)]" />
+              Support &amp; Grievance Inbox
+            </h2>
+            <p className="text-[13.5px] text-[var(--mw-ink-muted)] max-w-2xl">
+              In-app ticket triage for payments, media issues, name corrections, fraud reports, and
+              privacy/grievance requests (48-hour acknowledgement / 1-month redress targets).
+            </p>
+          </div>
+          <div className="flex gap-1.5">
+            {(["all", "open", "resolved"] as const).map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setTicketFilter(t)}
+                className={cn(
+                  "min-h-[36px] px-3.5 rounded-full text-[12.5px] font-medium capitalize border",
+                  ticketFilter === t
+                    ? "bg-[var(--mw-ink)] text-[var(--mw-bg)] border-transparent"
+                    : "border-[var(--mw-border-strong)] text-[var(--mw-ink-muted)]"
+                )}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="rounded-[16px] border border-[var(--mw-border)] p-6 text-[14px] text-[var(--mw-ink-muted)]">
+          No {ticketFilter === "all" ? "" : `${ticketFilter} `}tickets in queue. Incoming requests
+          submitted via <code>/support</code>, <code>/grievance</code>, and{" "}
+          <code>/report-fraud</code> persist to <code>public.support_tickets</code>.
+        </div>
+      </section>
+    );
+  }
+
+  if (section === "automations") {
+    return (
+      <section className="mw-surface rounded-[22px] p-6 space-y-5">
+        <div className="space-y-1">
+          <h2 className="text-[20px] font-semibold text-[var(--mw-ink)] flex items-center gap-2">
+            <Clock className="w-5 h-5 text-[var(--mw-gold)]" />
+            Scheduled Jobs &amp; Automations
+          </h2>
+          <p className="text-[13.5px] text-[var(--mw-ink-muted)] max-w-2xl">
+            Protected background workers with atomic claims and idempotency. Strictly zero
+            additional email triggers beyond <code>payment_captured</code> and{" "}
+            <code>certificate_issued</code>.
+          </p>
+        </div>
+        <div className="divide-y divide-[var(--mw-border)] border-y border-[var(--mw-border)]">
+          {SCHEDULED_JOBS.map((job) => (
+            <div
+              key={job.name}
+              className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[13.5px]"
+            >
+              <div>
+                <p className="font-medium text-[var(--mw-ink)]">{job.name}</p>
+                <p className="font-mono text-[12px] text-[var(--mw-ink-subtle)]">
+                  {job.endpoint} · {job.cadence}
+                </p>
+              </div>
+              <span className="text-[12px] px-3 py-1 rounded-full bg-[var(--mw-surface-muted)] text-[var(--mw-ink-muted)] self-start sm:self-center">
+                {job.status}
+              </span>
+            </div>
+          ))}
+        </div>
+      </section>
+    );
+  }
+
+  // settings
+  return (
+    <section className="mw-surface rounded-[22px] p-6 space-y-6">
+      <div className="space-y-1">
+        <h2 className="text-[20px] font-semibold text-[var(--mw-ink)] flex items-center gap-2">
+          <Settings className="w-5 h-5 text-[var(--mw-gold)]" />
+          Platform Settings &amp; Safeguards
+        </h2>
+        <p className="text-[13.5px] text-[var(--mw-ink-muted)] max-w-2xl">
+          Locale, mail transport contract, provider health, and operational circuit breakers. Secrets
+          are never displayed in the browser.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <label className="p-4 rounded-[16px] border border-[var(--mw-border)] flex items-start justify-between gap-4 cursor-pointer">
+          <div>
+            <p className="text-[14.5px] font-medium text-[var(--mw-ink)]">Pause new course sales</p>
+            <p className="text-[12.5px] text-[var(--mw-ink-muted)] mt-0.5">
+              Captured orders, webhooks, reconciliation, and earned credentials continue running.
+            </p>
+          </div>
+          <input
+            type="checkbox"
+            checked={flagPauseSales}
+            onChange={(e) => setFlagPauseSales(e.target.checked)}
+            className="mt-1 h-4 w-4 accent-[var(--mw-gold)]"
+          />
+        </label>
+
+        <label className="p-4 rounded-[16px] border border-[var(--mw-border)] flex items-start justify-between gap-4 cursor-pointer">
+          <div>
+            <p className="text-[14.5px] font-medium text-[var(--mw-ink)]">Maintenance banner</p>
+            <p className="text-[12.5px] text-[var(--mw-ink-muted)] mt-0.5">
+              Preview-only local toggle until wired to persisted feature flags.
+            </p>
+          </div>
+          <input
+            type="checkbox"
+            checked={flagMaintenance}
+            onChange={(e) => setFlagMaintenance(e.target.checked)}
+            className="mt-1 h-4 w-4 accent-[var(--mw-gold)]"
+          />
+        </label>
+      </div>
+
+      <div className="border-t border-[var(--mw-border)] pt-5 space-y-2">
+        <p className="text-[13px] font-semibold uppercase tracking-wider text-[var(--mw-ink-subtle)] flex items-center gap-1.5">
+          <ShieldCheck className="w-4 h-4 text-[var(--mw-gold)]" /> Integration Health Summary
+        </p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[13px]">
+          {diagnostics.map((d) => (
+            <div key={d.id} className="flex items-center justify-between gap-2 py-1.5">
+              <span className="text-[var(--mw-ink)]">{d.label}</span>
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1 text-[11.5px] font-medium",
+                  d.configured ? "text-[var(--mw-success)]" : "text-[var(--mw-warning)]"
+                )}
+              >
+                {d.configured && <CheckCircle2 className="w-3.5 h-3.5" />}
+                {d.mode}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

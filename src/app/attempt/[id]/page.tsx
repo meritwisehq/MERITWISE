@@ -53,7 +53,7 @@ export default async function AssessmentAttemptPage({
       .maybeSingle();
     attempt = data;
 
-    if (attempt && attempt.status === "in_progress" && attempt.course_version_id) {
+    if (attempt && attempt.status === "active" && attempt.course_version_id) {
       const { data: qRows } = await supabase
         .from("questions")
         .select("id, prompt, options")
@@ -108,7 +108,7 @@ export default async function AssessmentAttemptPage({
               </Link>
             </div>
           </div>
-        ) : attempt.status === "in_progress" && questions.length > 0 ? (
+        ) : attempt.status === "active" && questions.length > 0 ? (
           <AssessmentRunnerClient
             attemptId={attempt.id}
             expiresAt={attempt.expires_at}

@@ -130,7 +130,11 @@ export default async function AssessmentsPage() {
             ) : (
               <div className="divide-y divide-[var(--mw-border)] rounded-[20px] border border-[var(--mw-border)] bg-[var(--mw-surface)] overflow-hidden">
                 {attempts.map((a) => (
-                  <div key={a.id} className="p-5 flex items-center justify-between gap-4">
+                  <Link
+                    key={a.id}
+                    href={a.status === "submitted" ? `/results/${a.id}` : `/attempt/${a.id}`}
+                    className="p-5 flex items-center justify-between gap-4 hover:bg-[var(--mw-surface-muted)]/60 transition-colors"
+                  >
                     <div className="space-y-0.5">
                       <p className="text-[15px] font-medium text-[var(--mw-ink)]">{a.courseTitle}</p>
                       <p className="text-[13px] text-[var(--mw-ink-muted)] capitalize">
@@ -145,10 +149,10 @@ export default async function AssessmentsPage() {
                     <div className="flex items-center gap-2 text-[14px] font-medium tabular">
                       {a.passed && <CheckCircle2 className="w-4 h-4 text-[var(--mw-success)]" />}
                       <span>
-                        {a.scorePercent !== null ? `${a.scorePercent.toFixed(1)}%` : "In progress"}
+                        {a.scorePercent !== null ? `${a.scorePercent.toFixed(1)}%` : "Resume"}
                       </span>
                     </div>
-                  </div>
+                  </Link>
                 ))}
               </div>
             )}

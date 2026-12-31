@@ -69,7 +69,7 @@ export async function POST(request: Request) {
       .limit(1)
       .maybeSingle();
 
-    if (existing && existing.status === "in_progress") {
+    if (existing && existing.status === "active") {
       return apiSuccess({ resumed: true, attemptId: existing.id, expiresAt: existing.expires_at });
     }
 
@@ -108,7 +108,7 @@ export async function POST(request: Request) {
       .insert({
         user_id: access.userId,
         course_version_id: enrollment.course_version_id,
-        status: "in_progress",
+        status: "active",
         expires_at: expiresAt,
         total_questions: questionCount,
       })

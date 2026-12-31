@@ -155,14 +155,22 @@ export default async function PurchasesPage() {
                 <p className="text-[22px] font-medium tabular tracking-[-0.02em] text-[var(--mw-ink)]">
                   {formatINR(order.payable_amount_paise)}
                 </p>
-                {order.courseSlug && (
+                <div className="flex flex-wrap items-center gap-2">
                   <Link
-                    href={`/course/${order.courseSlug}`}
-                    className="inline-flex items-center justify-center min-h-[40px] px-5 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[13px] font-medium"
+                    href={`/purchases/${encodeURIComponent(order.order_number)}`}
+                    className="inline-flex items-center justify-center min-h-[40px] px-4 rounded-full border border-[var(--mw-border-strong)] text-[13px] font-medium"
                   >
-                    Open course
+                    Receipt
                   </Link>
-                )}
+                  {order.courseSlug && (
+                    <Link
+                      href={`/course/${order.courseSlug}`}
+                      className="inline-flex items-center justify-center min-h-[40px] px-5 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[13px] font-medium"
+                    >
+                      Open course
+                    </Link>
+                  )}
+                </div>
               </div>
             </article>
           ))}

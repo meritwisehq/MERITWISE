@@ -99,6 +99,14 @@ export function HelpClient() {
               <p className="mt-3 text-[14.5px] leading-relaxed text-[var(--mw-ink-muted)] max-w-[68ch]">
                 {item.answer}
               </p>
+              <div className="mt-3">
+                <Link
+                  href={`/help/${item.categorySlug}/${item.slug}`}
+                  className="text-[12.5px] font-medium text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)] underline underline-offset-4"
+                >
+                  Open shareable link
+                </Link>
+              </div>
             </details>
           ))
         )}
