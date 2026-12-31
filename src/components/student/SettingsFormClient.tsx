@@ -41,7 +41,7 @@ export function SettingsFormClient({
       <section className="mw-surface rounded-[22px] p-6 space-y-3">
         <h2 className="text-[16px] font-semibold text-[var(--mw-ink)]">Appearance</h2>
         <div className="flex flex-wrap gap-2">
-          {(["system", "light", "dark"] as const).map((t) => (
+          {(["light", "dark"] as const).map((t) => (
             <button
               key={t}
               type="button"

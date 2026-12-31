@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
-import { Moon, Search, Sun, Monitor, Menu, X, LogOut } from "lucide-react";
+import { Moon, Search, Sun, Menu, X, LogOut } from "lucide-react";
 import { SignatureLogo } from "@/components/brand/SignatureLogo";
 import { createClient } from "@/lib/supabase/client";
 import { useTheme } from "./ThemeProvider";
@@ -207,13 +207,11 @@ export function SiteHeader() {
             <button
               type="button"
               onClick={cycleTheme}
-              title={`Theme: ${preference} (${resolved})`}
-              aria-label={`Switch theme. Current: ${preference}`}
+              title={`Theme: ${resolved}`}
+              aria-label={`Switch theme. Current: ${resolved}`}
               className="min-w-[36px] min-h-[36px] rounded-full flex items-center justify-center text-[var(--mw-ink-muted)] hover:text-[var(--mw-ink)] hover:bg-[var(--mw-ink)]/[0.05] dark:hover:bg-white/[0.08] transition-colors mw-press"
             >
-              {preference === "system" ? (
-                <Monitor className="w-[17px] h-[17px]" strokeWidth={1.75} />
-              ) : resolved === "dark" ? (
+              {resolved === "dark" ? (
                 <Moon className="w-[17px] h-[17px]" strokeWidth={1.75} />
               ) : (
                 <Sun className="w-[17px] h-[17px]" strokeWidth={1.75} />
