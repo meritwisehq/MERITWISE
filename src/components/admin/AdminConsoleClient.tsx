@@ -18,17 +18,12 @@ import {
   Wallet,
   X,
   ArrowLeft,
-  Bell,
   Globe,
   Clock,
 } from "lucide-react";
 import { BrandMark } from "@/components/glass/BrandMark";
 import { CatalogueStudio } from "@/components/admin/CatalogueStudio";
-import { PublicPagesStudio } from "@/components/admin/PublicPagesStudio";
-import { AssessmentBankStudio } from "@/components/admin/AssessmentBankStudio";
-import { CouponsStudio } from "@/components/admin/CouponsStudio";
-import { SupportQueueStudio } from "@/components/admin/SupportQueueStudio";
-import { NotificationManager } from "@/components/admin/notifications/NotificationManager";
+import { AdminOperationsPanels } from "@/components/admin/AdminOperationsPanels";
 import type { CategoryDTO, CourseDTO, SchoolDTO } from "@/lib/data/catalogue-source";
 import { ROLE_CAPABILITIES, STAFF_ROLE_LABELS, type StaffRole } from "@/lib/constants";
 import type { ProviderStatus } from "@/lib/env";
@@ -43,7 +38,6 @@ const ADMIN_SECTIONS = [
   { id: "finance", label: "Finance & ledger", icon: Wallet },
   { id: "people", label: "People", icon: Users },
   { id: "cms", label: "CMS & SEO", icon: Globe },
-  { id: "notifications", label: "Notifications", icon: Bell },
   { id: "support", label: "Support inbox", icon: LifeBuoy },
   { id: "staff", label: "Staff & RBAC", icon: Shield },
   { id: "automations", label: "Automations", icon: Clock },
@@ -83,8 +77,8 @@ export function AdminConsoleClient({
         language: "English",
         level: "beginner_to_advanced",
         category: "Category Name",
-        learningFeePaise: 0,
-        certificationFeePaise: 29900,
+        learningFeePaise: 29900,
+        certificationFeePaise: 0,
         currency: "INR",
         assessment: { questions: 25, passPercent: 70, durationMinutes: 30, cooldownMinutes: 30 },
         modules: [
@@ -416,39 +410,23 @@ export function AdminConsoleClient({
             </section>
           )}
 
-          {section === "assessments" && <AssessmentBankStudio courses={initialCourses} />}
-          {section === "finance" && <CouponsStudio />}
-          {section === "support" && <SupportQueueStudio />}
-          {section === "cms" && <PublicPagesStudio />}
-          {section === "notifications" && <NotificationManager />}
-
-          {!["overview", "catalogue", "import", "staff", "cms", "notifications", "assessments", "finance", "support"].includes(section) && (
-            <section className="mw-surface rounded-[22px] p-8 space-y-3">
-              <h2 className="text-[20px] font-semibold text-[var(--mw-ink)] capitalize">
-                {ADMIN_SECTIONS.find((s) => s.id === section)?.label}
-              </h2>
-              <p className="text-[14.5px] text-[var(--mw-ink-muted)] max-w-2xl leading-relaxed">
-                This module connects directly to the authoritative Supabase tables created in{" "}
-                <code>supabase/migrations/20261220000001_initial_schema.sql</code> with strict RLS
-                and role-based server checks. Connect your isolated development Supabase credentials
-                and nominate the first <code>super_admin</code> by verified account ID to enable
-                live mutations.
-              </p>
-              <div className="flex flex-wrap gap-3 pt-2">
-                <Link
-                  href="/admin/analytics"
-                  className="min-h-[42px] px-5 rounded-full border border-[var(--mw-border-strong)] text-[13.5px] font-medium inline-flex items-center"
-                >
-                  Open analytics
-                </Link>
-                <Link
-                  href="/terms#legal-information"
-                  className="min-h-[42px] px-5 rounded-full border border-[var(--mw-border-strong)] text-[13.5px] font-medium inline-flex items-center"
-                >
-                  Review legal drafts ({legalCount})
-                </Link>
-              </div>
-            </section>
+          {!["overview", "catalogue", "import", "staff"].includes(section) && (
+            <AdminOperationsPanels
+              section={
+                section as
+                  | "assessments"
+                  | "credentials"
+                  | "finance"
+                  | "people"
+                  | "cms"
+                  | "support"
+                  | "automations"
+                  | "settings"
+              }
+              courses={initialCourses}
+              diagnostics={diagnostics}
+              legalCount={legalCount}
+            />
           )}
         </div>
       </div>

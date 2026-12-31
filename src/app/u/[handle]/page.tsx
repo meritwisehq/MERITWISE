@@ -2,8 +2,8 @@ import React from "react";
 import Link from "next/link";
 import { Award, ShieldCheck } from "lucide-react";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { formatDateIST } from "@/lib/format";
+import { MeritwiseAccent } from "@/components/brand/MeritwiseAccent";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -17,58 +17,65 @@ export default async function SkillPassportPage({
   params: Promise<{ handle: string }>;
 }) {
   const { handle } = await params;
-  const cleanHandle = handle.toLowerCase().trim();
-  const db = createAdminSupabaseClient() ?? (await createServerSupabaseClient());
+  const supabase = await createServerSupabaseClient();
 
-  let profile: { id: string; display_name: string | null; college: string | null } | null = null;
-  let credentials: Array<{
+  let publicProfile: {
     id: string;
+    display_name: string | null;
+    handle: string | null;
+    college: string | null;
+    state: string | null;
+  } | null = null;
+  let credentials: Array<{
     public_code: string;
     course_title: string;
-    classification: string | null;
     issued_at: string;
+    status: string;
   }> = [];
 
-  if (db) {
-    const { data: prof } = await db
+  if (supabase) {
+    const { data: profile } = await supabase
       .from("profiles")
-      .select("id, display_name, college, passport_public")
-      .eq("handle", cleanHandle)
-      .eq("passport_public", true)
+      .select("id, display_name, handle, college, state, passport_public")
+      .eq("handle", handle.toLowerCase())
       .maybeSingle();
 
-    if (prof) {
-      profile = {
-        id: String(prof.id),
-        display_name: prof.display_name ? String(prof.display_name) : null,
-        college: prof.college ? String(prof.college) : null,
+    if (profile && profile.passport_public) {
+      publicProfile = {
+        id: String(profile.id),
+        display_name: profile.display_name ? String(profile.display_name) : null,
+        handle: profile.handle ? String(profile.handle) : handle,
+        college: profile.college ? String(profile.college) : null,
+        state: profile.state ? String(profile.state) : null,
       };
-      const { data: creds } = await db
+
+      const { data: creds } = await supabase
         .from("credentials")
-        .select("id, public_code, course_title, classification, issued_at")
-        .eq("user_id", profile.id)
+        .select("public_code, course_title, issued_at, status")
+        .eq("user_id", publicProfile.id)
         .eq("status", "issued")
-        .order("issued_at", { ascending: false });
+        .order("issued_at", { ascending: false })
+        .limit(20);
+
       credentials = (creds ?? []).map((c) => ({
-        id: String(c.id),
         public_code: String(c.public_code),
-        course_title: String(c.course_title),
-        classification: c.classification ? String(c.classification) : null,
+        course_title: String(c.course_title ?? "MERITWISE Credential"),
         issued_at: String(c.issued_at),
+        status: String(c.status),
       }));
     }
   }
 
-  if (!profile) {
+  if (!publicProfile) {
     return (
       <div className="mx-auto max-w-[780px] px-5 py-16 text-center space-y-4">
         <p className="text-[12px] uppercase tracking-[0.18em] font-semibold text-[var(--mw-deep-gold)]">
           Skill Passport
         </p>
-        <h1 className="font-editorial text-[34px] text-[var(--mw-ink)]">@{cleanHandle}</h1>
+        <h1 className="font-editorial text-[34px] text-[var(--mw-ink)]">@{handle}</h1>
         <div className="mw-surface rounded-[24px] p-8 space-y-3">
           <p className="text-[15px] text-[var(--mw-ink-muted)]">
-            This skill passport is private or has not been published by its owner. MERITWISE skill
+            This skill passport is private or has not been published by its owner. Meritwise skill
             passports are strictly opt-in and revocable anytime in Settings.
           </p>
           <Link
@@ -83,53 +90,51 @@ export default async function SkillPassportPage({
   }
 
   return (
-    <div className="mx-auto max-w-[860px] px-5 sm:px-8 py-14 space-y-10">
-      <header className="space-y-2 pb-6 border-b border-[var(--mw-border)]">
-        <p className="text-[12.5px] font-medium text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)]">
-          Verified Skill Passport
+    <div className="mx-auto max-w-[920px] px-5 sm:px-8 py-14 space-y-10">
+      <header className="space-y-3">
+        <p className="inline-flex items-center gap-2 text-[12px] uppercase tracking-[0.16em] font-medium text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)]">
+          <MeritwiseAccent className="h-[6.5px] w-auto" />
+          <span>Verified Skill Passport</span>
         </p>
-        <h1 className="font-editorial text-[38px] sm:text-[48px] text-[var(--mw-ink)]">
-          {profile.display_name || `@${cleanHandle}`}
+        <h1 className="font-medium tracking-[-0.035em] text-[34px] sm:text-[46px] text-[var(--mw-ink)]">
+          {publicProfile.display_name ?? `@${publicProfile.handle}`}
         </h1>
-        <p className="text-[14.5px] text-[var(--mw-ink-muted)]">
-          @{cleanHandle}
-          {profile.college ? ` · ${profile.college}` : ""}
+        <p className="text-[15px] text-[var(--mw-ink-muted)]">
+          @{publicProfile.handle}
+          {publicProfile.college ? ` · ${publicProfile.college}` : ""}
+          {publicProfile.state ? ` · ${publicProfile.state}` : ""}
         </p>
       </header>
 
-      {credentials.length === 0 ? (
-        <p className="text-[15px] text-[var(--mw-ink-muted)]">
-          No issued credentials displayed yet.
-        </p>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          {credentials.map((cred) => (
-            <article key={cred.id} className="mw-surface rounded-[20px] p-6 space-y-4">
-              <div className="flex items-center justify-between gap-3">
-                <Award className="w-5 h-5 text-[var(--mw-gold)]" />
-                <span className="font-mono text-[12px] text-[var(--mw-ink-subtle)]">
-                  {cred.public_code}
-                </span>
-              </div>
-              <div className="space-y-1">
-                <h2 className="text-[18px] font-medium text-[var(--mw-ink)]">
-                  {cred.course_title}
-                </h2>
-                <p className="text-[13px] text-[var(--mw-ink-muted)]">
-                  {cred.classification ? `${cred.classification} · ` : ""}
-                  Issued {formatDateIST(cred.issued_at, false)}
-                </p>
-              </div>
+      <section className="space-y-4">
+        <h2 className="text-[18px] font-medium text-[var(--mw-ink)] flex items-center gap-2">
+          <Award className="w-5 h-5 text-[var(--mw-gold)]" />
+          Issued Credentials ({credentials.length})
+        </h2>
+        {credentials.length === 0 ? (
+          <div className="mw-surface rounded-[20px] p-6 text-[14.5px] text-[var(--mw-ink-muted)]">
+            No public credentials shared yet.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {credentials.map((c) => (
               <Link
-                href={`/verify/${cred.public_code}`}
-                className="inline-flex items-center gap-1.5 text-[13.5px] font-medium underline underline-offset-4 text-[var(--mw-ink)]"
+                key={c.public_code}
+                href={`/verify/${c.public_code}`}
+                className="mw-surface rounded-[20px] p-5 space-y-2 hover:border-[var(--mw-gold)] transition-colors"
               >
-                <ShieldCheck className="w-4 h-4 text-[var(--mw-gold)]" /> Verify credential
+                <p className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold uppercase tracking-wider text-[var(--mw-success)]">
+                  <ShieldCheck className="w-3.5 h-3.5" /> Valid Credential
+                </p>
+                <h3 className="text-[17px] font-medium text-[var(--mw-ink)]">{c.course_title}</h3>
+                <p className="text-[12.5px] text-[var(--mw-ink-muted)] font-mono">
+                  {c.public_code} · {formatDateIST(c.issued_at)}
+                </p>
               </Link>
-            </article>
-          ))}
-        </div>
-      )}
+            ))}
+          </div>
+        )}
+      </section>
     </div>
   );
 }

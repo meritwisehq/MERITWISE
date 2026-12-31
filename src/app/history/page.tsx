@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { Award, BookOpen, CheckCircle2, ClipboardCheck, Receipt } from "lucide-react";
 import { StudentShell } from "@/components/layout/StudentShell";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { getCurrentUser } from "@/lib/supabase/server";
 import { getStudentHistory } from "@/lib/data/student-activity";
 
@@ -26,25 +27,19 @@ export default async function HistoryPage() {
       subtitle="Timeline of your enrollments, payments, lesson completions, assessments, and certificates."
     >
       {!user ? (
-        <div className="mw-surface rounded-[22px] p-10 text-center space-y-3">
-          <p className="text-[14px] text-[var(--mw-ink-muted)]">
-            Sign in with Google to view your synchronized activity history.
-          </p>
-          <Link
-            href="/login?next=/history"
-            className="inline-flex items-center justify-center min-h-[44px] px-6 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] font-semibold text-[14px]"
-          >
-            Continue with Google
-          </Link>
-        </div>
+        <EmptyState
+          title="Sign in to view your history"
+          description="Enrollments, verified payments, lesson completions, assessments, and certificates stay synced to your account."
+          actionLabel="Continue with Google"
+          actionHref="/login?next=/history"
+        />
       ) : events.length === 0 ? (
-        <div className="mw-surface rounded-[22px] p-8 space-y-2 text-center">
-          <h2 className="text-[17px] font-semibold text-[var(--mw-ink)]">No recorded events yet</h2>
-          <p className="text-[14px] text-[var(--mw-ink-muted)]">
-            Your enrollments, verified payments, completed lessons, assessment attempts, and issued
-            certificates appear here automatically.
-          </p>
-        </div>
+        <EmptyState
+          title="No recorded events yet"
+          description="Your enrollments, verified payments, completed lessons, assessment attempts, and issued certificates appear here automatically."
+          actionLabel="Explore courses"
+          actionHref="/courses"
+        />
       ) : (
         <ol className="divide-y divide-[var(--mw-border)] rounded-[20px] border border-[var(--mw-border)] bg-[var(--mw-surface)] overflow-hidden">
           {events.map((ev) => {

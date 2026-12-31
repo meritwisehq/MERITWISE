@@ -27,19 +27,19 @@ Status legend: **Implemented** | **Partially implemented** | **Blocked (external
 | § | Area | Status | Notes / Remaining Action |
 |---|---|---|---|
 | §01 | Repo, Git, status tracking | **Implemented** | Pushed to private GitHub repo; rotate pasted PAT |
-| §02 | Fixed product decisions & `meritwise.in` origin | **Implemented** | Apex redirect, `INR`/paise, `IST`, free learning, 2-email contract enforced |
+| §02 | Fixed product decisions & `meritwise.in` origin | **Implemented (Option B Pivot)** | Apex redirect, `INR`/paise, `IST`, all-inclusive paid course model (migrations 0003–0005), 2-email contract enforced |
 | §03 | Engineering contract | **Implemented** | Next.js App Router, strict TS, Tailwind v4, Zod, dynamic ECharts, clean domain layer |
 | §04 | WWDC25 Liquid Glass & Brand Identity | **Implemented** | Multi-layer glass rim, pointer-tracked specular + caustic spill, SVG `#mw-liquid-refract`, exact logo & detached gold dot, reduced-motion/transparency fallbacks |
 | §05 | Public site & customer-first copy | **Implemented** | Phase 2 scrubbed all dev jargon from public pages; home redesigned with requested hero copy, student benefits & immediate course discovery |
-| §06 | Student workspace & history | **Partially implemented** | All 13 routes built with honest empty states & golden calendar; live DB reads/writes activate once `SUPABASE_SECRET_KEY` + Google OAuth are connected |
+| §06 | Student workspace & history | **Implemented (UI/APIs)** | All workspace routes plus `/results/[id]`, `/purchases/[order]`, opt-in `/u/[handle]` skill passport, and `/api/enrollments`, `/api/orders/[id]/status`, `/api/attempts/[id]/answers`, `/api/results/[id]` built; live DB reads/writes activate once `SUPABASE_SECRET_KEY` + Google OAuth are connected |
 | §07 | Lesson studio & media | **Implemented** | Proper `<h1>`, dedicated video/audio/reading interfaces (never substitutes reading for missing audio/video), real audio controls (`±15s`, speed), completion animation, local progress persistence |
 | §08 | Live progress engine & golden calendar | **Implemented** | Monotonic seek-rejection, interval union, 90% threshold, exact `52.5%`, IST midnight/leap-day streaks (9/9 unit tests passing) |
 | §09 | Pricing, Razorpay checkout & ledger | **Partially implemented** | Pricing/coupon/HMAC/webhook code & unit tests complete; customer-friendly unavailable checkout state active until Razorpay test keys configured |
 | §10 | Assessments & certificate redesign | **Implemented (UI/engine)** / **Blocked (bank)** | Unified editorial certificate with guilloché corners, embossed gold seal, signature area, `SAMPLE` watermark (no technical dims, no valid QR on samples); live exam bank pending owner-approved 100 questions |
 | §11 | Strict 2-email mail outbox | **Implemented** | Unit-tested 2/1/0 counts & replay dedup; live Resend delivery blocked until domain verification |
-| §12 | Admin Operations Console | **Partially implemented** | 12 modules, live diagnostics, JSON Import Dry-Run Validator, 10-role RBAC matrix; live CRUD & visual certificate drag-editor expand after owner `super_admin` bootstrap |
+| §12 | Admin Operations Console | **Implemented (UI/Core)** | All 12 modules now have interactive panels (`AdminOperationsPanels`), live diagnostics, Catalogue Studio, JSON Import Dry-Run Validator (Option B), and 10-role RBAC matrix; live DB CRUD for non-catalogue modules activates after owner `super_admin` bootstrap |
 | §13 | Analytics suite | **Partially implemented** | 10 subviews with dynamic ECharts & honest unavailable states; SQL rollup jobs & GSC/Bing connectors pending live data |
-| §14 | Legal Centre (19 drafts), Help (38 Q&As) & SEO | **Implemented** | Plain-English India-specific drafts cleanly marked awaiting legal review; `sitemap.xml`, `robots.txt`, JSON-LD |
+| §14 | Legal Centre (19 drafts + `/copyright`), Help (38 Q&As + `/help/[category]/[slug]`), Discovery hubs & SEO | **Implemented** | Plain-English India-specific drafts awaiting legal review; `/blog`, `/tutorials`, `/interview-preparation`, `/career-guides`, `/practice`, upgraded `/resources` & `/roadmaps`, `sitemap.xml`, `robots.txt`, JSON-LD |
 | §15 | Database schema, RLS & security | **Implemented** | Live Postgres 17 verified (35/35 RLS, security advisors checked) |
 | §16 | Automated testing & QA | **Implemented** | 26/26 Vitest tests, TS 0 errors, ESLint 0 errors, Next.js build 73/73 routes, desktop + mobile browser QA |
 
