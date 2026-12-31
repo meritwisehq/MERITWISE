@@ -176,7 +176,9 @@ export const BLOG_POSTS: readonly BlogPost[] = [
     authorRole: "Analytics & SQL",
     publishedAt: "2026-12-18",
     readTimeMinutes: 6,
-    coverMonogram: "SQL",
+    coverImage: "/blog/sql-habits.jpg",
+    coverAlt: "Minimalist travertine workspace desk with laptop, brushed brass lamp, and charcoal notebook",
+    coverCaption: "Disciplined query structure turns raw tables into clear, auditable insight.",
     editorsPick: true,
     mostReadRank: 4,
     takeaways: [
@@ -209,7 +211,9 @@ export const BLOG_POSTS: readonly BlogPost[] = [
     authorRole: "Academic Integrity",
     publishedAt: "2026-12-12",
     readTimeMinutes: 5,
-    coverMonogram: "MW",
+    coverImage: "/blog/qr-credentials.jpg",
+    coverAlt: "Archival warm-ivory paper with embossed antique-gold seal on matte obsidian slate",
+    coverCaption: "Every issued certificate pairs archival print quality with instant public verification.",
     mostReadRank: 5,
     takeaways: [
       "Ambiguity-free character sets eliminate confusion between 0/O and 1/I when typing IDs manually.",
@@ -243,7 +247,9 @@ export const BLOG_POSTS: readonly BlogPost[] = [
     authorRole: "Learner Insights",
     publishedAt: "2026-12-06",
     readTimeMinutes: 4,
-    coverMonogram: "04",
+    coverImage: "/blog/study-rhythm.jpg",
+    coverAlt: "Sunlit oak study desk with ceramic espresso cup, linen hardcover books, and open journal",
+    coverCaption: "Calm, repeatable daily sessions outperform weekend cramming over time.",
     takeaways: [
       "Anchor a 35-minute focused session to an existing daily routine rather than waiting for free weekends.",
       "Take brief active-recall notes in your own words at the end of each module.",
