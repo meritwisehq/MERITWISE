@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
 import { StudentShell } from "@/components/layout/StudentShell";
+import { PrintPageButton } from "@/components/public/PrintPageButton";
 import { createServerSupabaseClient, getCurrentUser } from "@/lib/supabase/server";
 import { formatINR } from "@/lib/format";
 
@@ -156,12 +157,6 @@ export default async function PurchasesPage() {
                   {formatINR(order.payable_amount_paise)}
                 </p>
                 <div className="flex flex-wrap items-center gap-2">
-                  <Link
-                    href={`/purchases/${encodeURIComponent(order.order_number)}`}
-                    className="inline-flex items-center justify-center min-h-[40px] px-4 rounded-full border border-[var(--mw-border-strong)] text-[13px] font-medium"
-                  >
-                    Receipt
-                  </Link>
                   {order.courseSlug && (
                     <Link
                       href={`/course/${order.courseSlug}`}
@@ -170,6 +165,13 @@ export default async function PurchasesPage() {
                       Open course
                     </Link>
                   )}
+                  <PrintPageButton />
+                  <Link
+                    href="/help#contact"
+                    className="inline-flex items-center justify-center min-h-[40px] px-3 text-[12.5px] underline text-[var(--mw-ink-muted)] hover:text-[var(--mw-ink)]"
+                  >
+                    Order help
+                  </Link>
                 </div>
               </div>
             </article>

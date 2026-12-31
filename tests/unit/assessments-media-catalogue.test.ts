@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { buildAttemptSnapshot, gradeAttempt, type PrivateQuestion } from "@/lib/domain/assessments";
-import { parseDrivePdfUrl, parseYouTubeUrl } from "@/lib/domain/media";
+import { buildYouTubeEmbedUrl, extractYouTubeVideoId, parseDrivePdfUrl, parseYouTubeUrl, resolveLessonPdf } from "@/lib/domain/media";
 import {
   exportRowsToSafeCsv,
   validateCourseDraft,
@@ -62,8 +62,36 @@ describe("Media adapters & supplied JSON fixtures (§07, §12)", () => {
   it("validates YouTube URLs and blocks non-allowlisted hosts", () => {
     const ok = parseYouTubeUrl("https://youtu.be/dQw4w9WgXcQ");
     expect(ok.ok).toBe(true);
+    if (ok.ok) expect(ok.data.embedUrl).toContain("youtube-nocookie.com/embed/dQw4w9WgXcQ");
     const bad = parseYouTubeUrl("https://evil.example.com/watch?v=dQw4w9WgXcQ");
     expect(bad.ok).toBe(false);
+  });
+
+  it("extracts 11-char YouTube IDs across all Unlisted URL formats and builds nocookie embeds", () => {
+    expect(extractYouTubeVideoId("https://youtu.be/dQw4w9WgXcQ")).toBe("dQw4w9WgXcQ");
+    expect(extractYouTubeVideoId("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=42s")).toBe("dQw4w9WgXcQ");
+    expect(extractYouTubeVideoId("https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0")).toBe("dQw4w9WgXcQ");
+    expect(extractYouTubeVideoId("https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ")).toBe("dQw4w9WgXcQ");
+    expect(extractYouTubeVideoId("https://youtube.com/shorts/dQw4w9WgXcQ")).toBe("dQw4w9WgXcQ");
+    expect(extractYouTubeVideoId("https://youtube.com/live/dQw4w9WgXcQ")).toBe("dQw4w9WgXcQ");
+    expect(extractYouTubeVideoId("dQw4w9WgXcQ")).toBe("dQw4w9WgXcQ");
+    expect(extractYouTubeVideoId("javascript:alert(1)")).toBeNull();
+    expect(extractYouTubeVideoId("https://evil.example.com/dQw4w9WgXcQ")).toBeNull();
+    expect(buildYouTubeEmbedUrl("https://youtu.be/dQw4w9WgXcQ")).toBe(
+      "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0&modestbranding=1&enablejsapi=1"
+    );
+  });
+
+  it("resolves Drive IDs, full Drive URLs, and direct HTTPS PDFs safely", () => {
+    const bare = resolveLessonPdf("1AbCdEfGhIjKlMnOpQrStUv");
+    expect(bare?.previewUrl).toBe("https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUv/preview");
+    const full = resolveLessonPdf("https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUv/view?resourcekey=0-xyz1234");
+    expect(full?.previewUrl).toContain("resourcekey=0-xyz1234");
+    const https = resolveLessonPdf("https://isftyoqqweuyfwlfbges.supabase.co/storage/v1/object/public/docs/lesson1.pdf");
+    expect(https?.source).toBe("https");
+    expect(resolveLessonPdf("http://example.com/insecure.pdf")).toBeNull();
+    expect(resolveLessonPdf("javascript:alert(1)")).toBeNull();
+    expect(resolveLessonPdf("https://example.com/deck.pptx")).toBeNull();
   });
 
   it("rejects raw PPT/PPTX links and Google Slides, accepts Drive PDF with resourcekey", () => {

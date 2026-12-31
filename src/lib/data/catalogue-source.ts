@@ -1,3 +1,4 @@
+import { extractYouTubeVideoId } from "@/lib/domain/media";
 import { unstable_noStore as noStore } from "next/cache";
 import { getSupabaseConfig } from "@/lib/env";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
@@ -20,6 +21,7 @@ export interface CategoryDTO {
   slug: string;
   name: string;
   description: string;
+  imageUrl: string | null;
   sortOrder: number;
   schoolId: string | null;
   schoolName: string | null;
@@ -402,6 +404,7 @@ export async function getCategories(opts?: { includeInactive?: boolean }): Promi
       slug: String(row.slug),
       name: String(row.name),
       description: String(row.description ?? ""),
+      imageUrl: typeof row.image_url === "string" && row.image_url.trim() ? row.image_url.trim() : null,
       sortOrder: Number(row.sort_order ?? 0),
       schoolId: school?.id ?? null,
       schoolName: school?.name ?? null,
@@ -578,24 +581,27 @@ export async function getCourseBySlug(slug: string): Promise<CourseDTO | null> {
     const modules: ModuleDTO[] = (modulesRes.data ?? []).map((m) => {
       const mId = String(m.id);
       const sms = submodulesByModule.get(mId) ?? [];
-      const lessons: LessonDTO[] = sms.map((sm) => ({
-        id: sm.id,
-        externalId: sm.id,
-        moduleId: mId,
-        moduleTitle: String(m.title),
-        position: sm.position,
-        title: sm.title,
-        kind: sm.videoUrl ? "video" : "reading",
-        required: true,
-        durationSeconds: sm.durationSeconds,
-        youtubeVideoId: sm.videoUrl,
-        r2AudioKey: null,
-        notesDriveFileId: sm.pdfUrl,
-        slidesDriveFileId: null,
-        topic: String(m.title),
-        summary: sm.description,
-        transcript: null,
-      }));
+      const lessons: LessonDTO[] = sms.map((sm) => {
+        const ytId = extractYouTubeVideoId(sm.videoUrl);
+        return {
+          id: sm.id,
+          externalId: sm.id,
+          moduleId: mId,
+          moduleTitle: String(m.title),
+          position: sm.position,
+          title: sm.title,
+          kind: ytId ? "video" : "reading",
+          required: true,
+          durationSeconds: sm.durationSeconds,
+          youtubeVideoId: ytId,
+          r2AudioKey: null,
+          notesDriveFileId: sm.pdfUrl,
+          slidesDriveFileId: null,
+          topic: String(m.title),
+          summary: sm.description,
+          transcript: null,
+        };
+      });
       return {
         id: mId,
         stageId: m.stage_id ? String(m.stage_id) : null,

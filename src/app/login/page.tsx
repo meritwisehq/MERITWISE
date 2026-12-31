@@ -1,17 +1,32 @@
 "use client";
 
-import React, { Suspense, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { ArrowRight } from "lucide-react";
-import { GlassSurface } from "@/components/glass/GlassSurface";
-import { SignatureLogo } from "@/components/brand/SignatureLogo";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Playfair_Display } from "next/font/google";
+import { motion } from "motion/react";
+import { ArrowRight, Info, Loader2 } from "lucide-react";
+import { BrandMark } from "@/components/glass/BrandMark";
 import { safeLocalPath } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 
-function GoogleMark() {
+const loginSerif = Playfair_Display({
+  subsets: ["latin"],
+  weight: ["400"],
+  variable: "--font-login-serif",
+  display: "swap",
+});
+
+/** Official multicoloured Google "G" mark per Google Identity Branding Guidelines. */
+function GoogleLogo() {
   return (
-    <svg className="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className="shrink-0"
+    >
       <path
         fill="#4285F4"
         d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
@@ -22,7 +37,7 @@ function GoogleMark() {
       />
       <path
         fill="#FBBC05"
-        d="M5.27 14.29A7.18 7.18 0 0 1 4.9 12c0-.8.14-1.57.37-2.29V6.62H1.29A11.96 11.96 0 0 0 0 12c0 1.92.46 3.74 1.29 5.38l3.98-3.09z"
+        d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"
       />
       <path
         fill="#EA4335"
@@ -32,26 +47,60 @@ function GoogleMark() {
   );
 }
 
-function LoginForm() {
+function resolveFriendlyError(code: string | null): string | null {
+  switch (code) {
+    case "cancelled":
+    case "access_denied":
+      return "Sign-in was cancelled. You can try again whenever you're ready.";
+    case "expired":
+      return "Your session has expired. Sign in again to continue.";
+    case "network":
+      return "We couldn't connect to Google. Check your internet connection and try again.";
+    case "institutional":
+      return "Your organisation may restrict Google sign-in. Try using a personal Google account.";
+    case "unavailable":
+      return "Sign-in is temporarily unavailable. Please try again shortly.";
+    case "auth_callback_failed":
+    case "missing_code":
+      return "We couldn't sign you in. Please try again.";
+    default:
+      return null;
+  }
+}
+
+function LoginCard() {
+  const router = useRouter();
   const params = useSearchParams();
   const nextPath = safeLocalPath(params.get("next"), "/dashboard");
-  const errorCode = params.get("error");
+  const urlError = resolveFriendlyError(params.get("error"));
+
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(
-    errorCode === "auth_callback_failed"
-      ? "Sign-in could not be completed. Please try again on the same address (keep localhost:3000 or 127.0.0.1:3000 consistent)."
-      : null
-  );
+  const [error, setError] = useState<string | null>(urlError);
+
+  useEffect(() => {
+    const supabase = createClient();
+    if (!supabase) return;
+    let active = true;
+    supabase.auth.getUser().then(({ data }) => {
+      if (active && data.user) {
+        router.replace(nextPath);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [nextPath, router]);
 
   const handleGoogleSignIn = async () => {
+    if (loading) return;
     setError(null);
+
     const supabase = createClient();
     if (!supabase) {
-      setError(
-        "Sign-in is temporarily unavailable right now. You can continue browsing course overviews and public verification."
-      );
+      setError("Sign-in is temporarily unavailable. Please try again shortly.");
       return;
     }
+
     setLoading(true);
     try {
       const origin = window.location.origin;
@@ -59,89 +108,163 @@ function LoginForm() {
         provider: "google",
         options: {
           redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(nextPath)}`,
+          scopes: "openid email profile",
+          queryParams: {
+            prompt: "select_account",
+          },
         },
       });
-      if (authErr) setError(authErr.message);
+      if (authErr) {
+        setError("We couldn't connect to Google. Check your internet connection and try again.");
+        setLoading(false);
+      }
     } catch {
-      setError("Could not start Google sign-in. Please try again.");
-    } finally {
+      setError("We couldn't connect to Google. Check your internet connection and try again.");
       setLoading(false);
     }
   };
 
   return (
-    <GlassSurface variant="elevated" className="w-full max-w-[440px] p-8 sm:p-10 space-y-7">
-      <div className="space-y-4 text-center flex flex-col items-center">
-        <SignatureLogo size="md" showWordmark />
-        <div className="space-y-2 pt-1">
-          <h1 className="text-[28px] sm:text-[32px] font-medium tracking-[-0.035em] leading-[1.08] text-[var(--mw-ink)]">
-            Welcome back.
-          </h1>
-          <p className="text-[14.5px] leading-[1.6] text-[var(--mw-ink-muted)] max-w-[34ch] mx-auto">
-            Continue with Google to access enrolled courses, cross-device progress, assessments,
-            and your certificate wallet.
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+      className="w-full max-w-[468px] space-y-6"
+    >
+      <div
+        className="rounded-[30px] p-7 sm:p-11 space-y-7 border border-white/75 dark:border-white/10 backdrop-blur-[28px] bg-white/[0.68] dark:bg-[#171719]/[0.66]"
+        style={{
+          boxShadow:
+            "0 24px 64px -20px rgba(17, 17, 17, 0.09), 0 4px 16px -4px rgba(17, 17, 17, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.85)",
+        }}
+      >
+        {/* Brand symbol & heading */}
+        <div className="space-y-4 text-center">
+          <div className="flex justify-center">
+            <div className="scale-[0.9] origin-center">
+              <BrandMark size="lg" variant="auto" showWordmark={false} />
+            </div>
+          </div>
+          <div className="space-y-2.5">
+            <h1
+              className="font-normal text-[28px] sm:text-[35px] leading-[1.12] tracking-[-0.02em] text-[var(--mw-ink)]"
+              style={{ fontFamily: "var(--font-login-serif), var(--font-serif), Georgia, serif" }}
+            >
+              Welcome to MERITWISE
+            </h1>
+            <p className="text-[15.5px] leading-[1.52] text-[var(--mw-ink-muted)] max-w-[32ch] mx-auto">
+              Access your courses, track your progress and earn certificates.
+            </p>
+          </div>
+        </div>
+
+        {/* Human-readable authentication error */}
+        {error && (
+          <div
+            role="alert"
+            className="rounded-[16px] border border-[var(--mw-gold)]/45 bg-[var(--mw-gold-soft)] px-4 py-3.5 text-[13.5px] leading-[1.5] text-[var(--mw-ink)] space-y-2"
+          >
+            <p>{error}</p>
+            <div className="flex items-center gap-4 text-[13px] font-medium">
+              <button
+                type="button"
+                onClick={handleGoogleSignIn}
+                className="underline underline-offset-4 hover:opacity-75"
+              >
+                Try again
+              </button>
+              <Link href="/help#contact" className="underline underline-offset-4 hover:opacity-75">
+                Get help
+              </Link>
+            </div>
+          </div>
+        )}
+
+        {/* Official Google Sign-In button */}
+        <div className="space-y-3.5">
+          <button
+            type="button"
+            onClick={handleGoogleSignIn}
+            disabled={loading}
+            className="w-full h-[54px] px-6 rounded-full flex items-center justify-center gap-3 text-[15px] font-medium tracking-[0.005em] transition-all duration-200 border border-[#747775]/40 dark:border-[#8E918F]/55 bg-white dark:bg-[#131314] text-[#1F1F1F] dark:text-[#E3E3E3] hover:bg-[#F7F8F8] dark:hover:bg-[#1E1F20] hover:shadow-[0_4px_14px_-4px_rgba(0,0,0,0.12)] active:scale-[0.99] disabled:opacity-65 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mw-gold)]"
+          >
+            {loading ? (
+              <>
+                <Loader2 className="w-[18px] h-[18px] animate-spin text-[var(--mw-ink-muted)]" aria-hidden="true" />
+                <span>Connecting to Google…</span>
+              </>
+            ) : (
+              <>
+                <GoogleLogo />
+                <span>Continue with Google</span>
+              </>
+            )}
+          </button>
+
+          {/* Subtle concise personal account recommendation */}
+          <p className="flex items-center justify-center gap-1.5 text-[12.5px] leading-[1.45] text-[var(--mw-ink-subtle)] text-center">
+            <Info className="w-3.5 h-3.5 shrink-0 opacity-80" strokeWidth={1.7} aria-hidden="true" />
+            <span>We recommend using your personal Google account.</span>
+          </p>
+        </div>
+
+        {/* Legal acknowledgement & support */}
+        <div className="pt-5 border-t border-[var(--mw-border)] text-center space-y-3">
+          <p className="text-[12.5px] leading-[1.55] text-[var(--mw-ink-subtle)]">
+            By continuing, you agree to our{" "}
+            <Link href="/terms" className="underline underline-offset-2 text-[var(--mw-ink)] hover:opacity-75">
+              Terms of Use
+            </Link>{" "}
+            and acknowledge our{" "}
+            <Link href="/privacy" className="underline underline-offset-2 text-[var(--mw-ink)] hover:opacity-75">
+              Privacy Policy
+            </Link>
+            .
+          </p>
+          <p className="text-[13.5px] text-[var(--mw-ink-muted)]">
+            Having trouble signing in?{" "}
+            <Link
+              href="/help#contact"
+              className="font-medium text-[var(--mw-ink)] underline underline-offset-4 hover:opacity-75"
+            >
+              Get help
+            </Link>
           </p>
         </div>
       </div>
 
-      {error && (
-        <div
-          role="alert"
-          className="rounded-[14px] border border-[var(--mw-gold)]/50 bg-[var(--mw-gold-soft)] p-3.5 text-[13px] leading-[1.55] text-[var(--mw-ink)]"
+      {/* Subtle optional secondary navigation */}
+      <div className="text-center">
+        <Link
+          href="/courses"
+          className="group inline-flex items-center gap-1.5 text-[14px] font-medium text-[var(--mw-ink-muted)] hover:text-[var(--mw-ink)] transition-colors"
         >
-          {error}
-        </div>
-      )}
-
-      <div className="space-y-3">
-        <button
-          type="button"
-          onClick={handleGoogleSignIn}
-          disabled={loading}
-          className="group w-full min-h-[50px] px-6 rounded-full border border-[var(--mw-border-strong)] bg-[var(--mw-surface)] text-[var(--mw-ink)] font-medium text-[15px] flex items-center justify-center gap-3 hover:bg-[var(--mw-bg-alt)] transition-all disabled:opacity-60 mw-press shadow-sm"
-        >
-          <GoogleMark />
-          <span>{loading ? "Redirecting to Google…" : "Continue with Google"}</span>
-          <ArrowRight className="w-4 h-4 text-[var(--mw-ink-subtle)] transition-transform duration-200 group-hover:translate-x-0.5 ml-auto hidden sm:block" />
-        </button>
-        <p className="text-center text-[12px] text-[var(--mw-ink-subtle)]">
-          No passwords or one-time codes required.
-        </p>
+          <span>Explore courses</span>
+          <ArrowRight
+            className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1"
+            aria-hidden="true"
+          />
+        </Link>
       </div>
-
-      <div className="text-center space-y-2 pt-5 border-t border-[var(--mw-border)] text-[12.5px] leading-[1.6] text-[var(--mw-ink-subtle)]">
-        <p>
-          Explore course overviews and verify credentials without signing in.{" "}
-          <Link href="/courses" className="underline underline-offset-2 text-[var(--mw-ink)]">
-            Browse courses
-          </Link>
-        </p>
-        <p>
-          By continuing, you acknowledge our{" "}
-          <Link href="/terms" className="underline underline-offset-2 hover:text-[var(--mw-ink)]">
-            Terms
-          </Link>{" "}
-          and{" "}
-          <Link href="/privacy" className="underline underline-offset-2 hover:text-[var(--mw-ink)]">
-            Privacy Policy
-          </Link>
-          .
-        </p>
-      </div>
-    </GlassSurface>
+    </motion.div>
   );
 }
 
 export default function LoginPage() {
   return (
-    <div className="relative mx-auto max-w-[1360px] px-5 py-16 sm:py-24 flex items-center justify-center min-h-[70svh]">
-      <div
-        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] h-[520px] rounded-full opacity-[0.07] -z-10"
-        style={{ background: "radial-gradient(circle, #BD9953 0%, transparent 65%)" }}
-        aria-hidden="true"
-      />
-      <Suspense fallback={<div className="w-full max-w-[440px] h-80 mw-surface rounded-[26px] animate-pulse" />}>
-        <LoginForm />
+    <div
+      className={`${loginSerif.variable} relative mx-auto w-full px-5 sm:px-8 py-12 sm:py-16 flex items-center justify-center min-h-[calc(100svh-112px)]`}
+      style={{
+        background:
+          "radial-gradient(62% 52% at 50% 44%, color-mix(in srgb, var(--mw-champagne) 22%, transparent) 0%, transparent 100%)",
+      }}
+    >
+      <Suspense
+        fallback={
+          <div className="w-full max-w-[468px] h-[420px] rounded-[30px] border border-[var(--mw-border)] bg-[var(--mw-surface)] animate-pulse" />
+        }
+      >
+        <LoginCard />
       </Suspense>
     </div>
   );

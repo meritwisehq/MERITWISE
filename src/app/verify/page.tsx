@@ -1,106 +1,129 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight } from "lucide-react";
-import { MeritwiseAccent } from "@/components/brand/MeritwiseAccent";
+import Link from "next/link";
+import { ArrowRight, ChevronDown, ShieldCheck } from "lucide-react";
 
-const VERIFICATION_POINTS = [
+const VERIFY_HELP_ITEMS = [
   {
-    num: "01",
-    title: "Instant standing",
-    body: "Confirm whether a credential is currently issued, valid, or revoked in real time.",
+    q: "Where can I find the credential ID?",
+    a: "Look for Credential ID on the issued MERITWISE Certificate of Completion or ask the holder for their verification link. When scanning a QR code, verify that the web address starts with https://meritwise.in/verify/.",
   },
   {
-    num: "02",
-    title: "Privacy-first",
-    body: "Only essential credential details are displayed — never email, phone, or scores.",
+    q: "What information is displayed?",
+    a: "Public verification displays only approved credential fields: verification status, credential ID, course title, issue date, issuer name, and approved recipient details. Email addresses, phone numbers, marks, payment history, and private PDFs are never exposed.",
   },
   {
-    num: "03",
-    title: "QR-ready links",
-    body: "Every issued certificate maps directly to a permanent verification address.",
+    q: "What should I do if verification fails?",
+    a: "Double-check the credential ID for extra spaces or typing errors and try again. If a certificate still cannot be verified or appears altered, report the discrepancy through our Help Centre.",
   },
 ];
 
 export default function VerifyIndexPage() {
   const router = useRouter();
   const [code, setCode] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const clean = code.trim().toUpperCase();
-    if (!clean) return;
-    router.push(`/verify/${encodeURIComponent(clean)}`);
+    const clean = code.trim();
+    if (!clean) {
+      setError("Enter the credential ID printed on the issued certificate.");
+      return;
+    }
+    setError(null);
+    setSubmitting(true);
+    router.push(`/verify/${encodeURIComponent(clean.toUpperCase())}`);
   };
 
   return (
-    <div className="mx-auto max-w-[820px] px-5 sm:px-8 py-16 sm:py-24 space-y-12">
-      <div className="space-y-4">
-        <p className="inline-flex items-center gap-2.5 text-[12.5px] font-medium uppercase tracking-[0.08em] text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)]">
-          <MeritwiseAccent className="h-[7px] w-auto" />
-          <span>Credential verification</span>
-        </p>
+    <div className="mx-auto max-w-[680px] px-5 sm:px-8 py-16 sm:py-24">
+      <div className="text-center space-y-5">
+        <div
+          className="mx-auto w-14 h-14 rounded-full border border-[var(--mw-gold)]/40 bg-[var(--mw-gold-soft)] flex items-center justify-center"
+          aria-hidden="true"
+        >
+          <ShieldCheck className="w-6 h-6 text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)]" strokeWidth={1.65} />
+        </div>
+
         <h1
-          className="font-medium tracking-[-0.045em] leading-[1.02] text-[var(--mw-ink)]"
-          style={{ fontSize: "clamp(36px, 5vw, 60px)" }}
+          className="font-editorial font-normal tracking-[-0.025em] leading-[1.04] text-[var(--mw-ink)]"
+          style={{ fontSize: "clamp(40px, 5vw, 62px)" }}
         >
           Verify a certificate.
         </h1>
-        <p className="text-[16.5px] sm:text-[18px] leading-[1.6] text-[var(--mw-ink-muted)] max-w-[54ch]">
-          Enter the unique Credential ID printed on any issued MERITWISE certificate to confirm its
-          current authenticity online.
+
+        <p className="text-[16.5px] sm:text-[17.5px] leading-[1.6] text-[var(--mw-ink-muted)] max-w-[520px] mx-auto">
+          Enter a MERITWISE credential ID to confirm the current status of an issued certificate.
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-3">
+      <form onSubmit={handleSubmit} className="mt-10 space-y-3" noValidate>
+        <label
+          htmlFor="credential-id-input"
+          className="block text-[13.5px] font-medium text-[var(--mw-ink)]"
+        >
+          Credential ID
+        </label>
         <div className="flex flex-col sm:flex-row gap-3">
           <input
+            id="credential-id-input"
             type="text"
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            placeholder="MW-XXXX-XXXX-XXXX"
-            aria-label="Credential ID"
+            inputMode="text"
             autoComplete="off"
+            autoCapitalize="characters"
             spellCheck={false}
-            className="flex-1 h-[56px] px-6 rounded-full border border-[var(--mw-border-strong)] bg-[var(--mw-surface)] font-mono text-[15px] tracking-wider uppercase text-[var(--mw-ink)] placeholder:text-[var(--mw-ink-subtle)] focus:outline-none focus:border-[var(--mw-gold)] transition-colors"
+            value={code}
+            onChange={(e) => {
+              setCode(e.target.value);
+              if (error) setError(null);
+            }}
+            placeholder="Enter credential ID"
+            className="w-full sm:flex-1 h-[54px] min-h-[54px] px-5 rounded-[16px] border border-[var(--mw-border-strong)] bg-[var(--mw-surface)] font-mono text-[15px] text-[var(--mw-ink)] placeholder:text-[var(--mw-ink-subtle)]"
           />
           <button
             type="submit"
-            disabled={!code.trim()}
-            className="group mw-btn-primary h-[56px] px-8 text-[15px] shrink-0 disabled:opacity-45 disabled:pointer-events-none"
+            disabled={submitting}
+            className="w-full sm:w-auto h-[54px] min-h-[54px] px-7 rounded-[16px] bg-[var(--mw-ink)] text-[var(--mw-bg)] font-medium text-[15px] inline-flex items-center justify-center gap-2 shrink-0 hover:opacity-92 transition-opacity disabled:opacity-60"
           >
-            <span>Verify</span>
-            <ArrowRight
-              className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
-              strokeWidth={1.8}
-            />
+            <span>{submitting ? "Checking…" : "Verify certificate"}</span>
+            <ArrowRight className="w-4 h-4" />
           </button>
         </div>
-        <p className="text-[12.5px] text-[var(--mw-ink-subtle)] pl-2">
-          Spaces and lowercase letters are normalized automatically.
-        </p>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <p className="text-[13px] text-[var(--mw-ink-subtle)]">No account required.</p>
+          {error && (
+            <p role="alert" className="text-[13.5px] text-[var(--mw-danger)]">
+              {error}
+            </p>
+          )}
+        </div>
       </form>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 pt-10 border-t border-[var(--mw-border)]">
-        {VERIFICATION_POINTS.map((item) => (
-          <div key={item.num} className="space-y-1.5">
-            <p className="text-[11.5px] font-medium tabular tracking-[0.08em] text-[var(--mw-gold)]">
-              {item.num}
+      <div className="mt-14 pt-8 border-t border-[var(--mw-border)] divide-y divide-[var(--mw-border)]">
+        {VERIFY_HELP_ITEMS.map((item) => (
+          <details key={item.q} className="group py-4">
+            <summary className="cursor-pointer list-none flex items-center justify-between gap-4 text-[15px] font-medium text-[var(--mw-ink)] min-h-[36px]">
+              <span>{item.q}</span>
+              <ChevronDown
+                className="w-4 h-4 text-[var(--mw-ink-subtle)] shrink-0 transition-transform duration-200 group-open:rotate-180"
+                aria-hidden="true"
+              />
+            </summary>
+            <p className="pt-2.5 pb-1 text-[14.5px] leading-[1.65] text-[var(--mw-ink-muted)]">
+              {item.a}{" "}
+              {item.q.includes("fails") && (
+                <Link href="/help#report-fraud" className="underline text-[var(--mw-ink)]">
+                  Report a discrepancy
+                </Link>
+              )}
             </p>
-            <h2 className="text-[15.5px] font-medium text-[var(--mw-ink)]">{item.title}</h2>
-            <p className="text-[13.5px] leading-[1.6] text-[var(--mw-ink-muted)]">{item.body}</p>
-          </div>
+          </details>
         ))}
       </div>
-
-      <p className="text-[14px] text-[var(--mw-ink-muted)]">
-        Reviewing credentials for hiring or admissions?{" "}
-        <Link href="/for-employers" className="mw-link-underline text-[var(--mw-ink)] font-medium">
-          Read our employer verification guide
-        </Link>
-      </p>
     </div>
   );
 }

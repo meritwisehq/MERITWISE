@@ -1,0 +1,201 @@
+{
+  "operator": [
+    {
+      "item": "verified contracting identity and evidence of authority to sell online",
+      "value": null,
+      "evidence": null,
+      "approvedBy": null,
+      "approvedAt": null
+    },
+    {
+      "item": "principal address and applicable branches",
+      "value": null,
+      "evidence": null,
+      "approvedBy": null,
+      "approvedAt": null
+    },
+    {
+      "item": "customer service number, email and availability",
+      "value": null,
+      "evidence": null,
+      "approvedBy": null,
+      "approvedAt": null
+    },
+    {
+      "item": "applicable registrations and tax information",
+      "value": null,
+      "evidence": null,
+      "approvedBy": null,
+      "approvedAt": null
+    },
+    {
+      "item": "grievance officer name, role, working contact and address",
+      "value": null,
+      "evidence": null,
+      "approvedBy": null,
+      "approvedAt": null
+    },
+    {
+      "item": "privacy and security contact channels",
+      "value": null,
+      "evidence": null,
+      "approvedBy": null,
+      "approvedAt": null
+    }
+  ],
+  "commerce": [
+    {
+      "item": "access duration and trigger",
+      "value": null,
+      "evidence": null,
+      "approvedBy": null,
+      "approvedAt": null
+    },
+    {
+      "item": "approved digital delivery window",
+      "value": null,
+      "evidence": null,
+      "approvedBy": null,
+      "approvedAt": null
+    },
+    {
+      "item": "confirmed consumer total and tax presentation",
+      "value": null,
+      "evidence": null,
+      "approvedBy": null,
+      "approvedAt": null
+    },
+    {
+      "item": "actual payment descriptor",
+      "value": null,
+      "evidence": null,
+      "approvedBy": null,
+      "approvedAt": null
+    },
+    {
+      "item": "cancellation eligibility, window, exceptions and approved refund initiation and bank estimates",
+      "value": null,
+      "evidence": null,
+      "approvedBy": null,
+      "approvedAt": null
+    },
+    {
+      "item": "handling of discontinued courses, refunds and certificate effects",
+      "value": null,
+      "evidence": null,
+      "approvedBy": null,
+      "approvedAt": null
+    }
+  ],
+  "learning": [
+    {
+      "item": "versioned question count, deadline, score threshold, attempt limit, cooldown, access expiry and accommodations",
+      "value": null,
+      "evidence": null,
+      "approvedBy": null,
+      "approvedAt": null
+    },
+    {
+      "item": "appeal and correction process",
+      "value": null,
+      "evidence": null,
+      "approvedBy": null,
+      "approvedAt": null
+    },
+    {
+      "item": "authorised credential issuer and signatory",
+      "value": null,
+      "evidence": null,
+      "approvedBy": null,
+      "approvedAt": null
+    },
+    {
+      "item": "public verification fields, validity and withdrawal handling",
+      "value": null,
+      "evidence": null,
+      "approvedBy": null,
+      "approvedAt": null
+    }
+  ],
+  "privacy": [
+    {
+      "item": "age threshold, eligibility, authority and guardian process",
+      "value": null,
+      "evidence": null,
+      "approvedBy": null,
+      "approvedAt": null
+    },
+    {
+      "item": "vendors, actual data categories, legal grounds, purposes and locations",
+      "value": null,
+      "evidence": null,
+      "approvedBy": null,
+      "approvedAt": null
+    },
+    {
+      "item": "retention by category, backups and deletion exceptions",
+      "value": null,
+      "evidence": null,
+      "approvedBy": null,
+      "approvedAt": null
+    },
+    {
+      "item": "storage key, party, duration, purpose, type, required and consent behaviour",
+      "value": null,
+      "evidence": null,
+      "approvedBy": null,
+      "approvedAt": null
+    },
+    {
+      "item": "verified data request, breach and regulatory notification procedures",
+      "value": null,
+      "evidence": null,
+      "approvedBy": null,
+      "approvedAt": null
+    }
+  ],
+  "operations": [
+    {
+      "item": "guest ticket recovery and offline channel",
+      "value": null,
+      "evidence": null,
+      "approvedBy": null,
+      "approvedAt": null
+    },
+    {
+      "item": "staff owners, response commitments and escalation process",
+      "value": null,
+      "evidence": null,
+      "approvedBy": null,
+      "approvedAt": null
+    },
+    {
+      "item": "incident monitoring source, expiry threshold, hours and component scope",
+      "value": null,
+      "evidence": null,
+      "approvedBy": null,
+      "approvedAt": null
+    },
+    {
+      "item": "legal approval, effective date and policy version",
+      "value": null,
+      "evidence": null,
+      "approvedBy": null,
+      "approvedAt": null
+    },
+    {
+      "item": "live accessibility limitations and contact",
+      "value": null,
+      "evidence": null,
+      "approvedBy": null,
+      "approvedAt": null
+    },
+    {
+      "item": "validated production domain and service addresses",
+      "value": null,
+      "evidence": null,
+      "approvedBy": null,
+      "approvedAt": null
+    }
+  ]
+}

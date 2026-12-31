@@ -15,7 +15,6 @@ const WORKSPACE_PREFIXES = [
   "/profile",
   "/settings",
   "/saved",
-  "/notes",
   "/assessments",
   "/purchases",
   "/notifications",

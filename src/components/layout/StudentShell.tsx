@@ -14,7 +14,6 @@ import {
   Bell,
   Receipt,
   Settings,
-  StickyNote,
   User,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -29,7 +28,6 @@ const PRIMARY_NAV = [
 const SECONDARY_NAV = [
   { href: "/history", label: "History", icon: History },
   { href: "/saved", label: "Saved", icon: Bookmark },
-  { href: "/notes", label: "Notes", icon: StickyNote },
   { href: "/assessments", label: "Assessments", icon: ClipboardCheck },
   { href: "/purchases", label: "Purchases", icon: Receipt },
   { href: "/notifications", label: "Notifications", icon: Bell },

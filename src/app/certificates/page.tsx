@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { Award, Download, ShieldCheck } from "lucide-react";
+import { Award, Download, Eye, ShieldCheck } from "lucide-react";
 import { StudentShell } from "@/components/layout/StudentShell";
 import { createServerSupabaseClient, getCurrentUser } from "@/lib/supabase/server";
 
@@ -97,12 +97,7 @@ export default async function CertificatesWalletPage() {
               </div>
               <div className="space-y-1">
                 <h2 className="text-[19px] font-medium text-[var(--mw-ink)]">
-                  <Link
-                    href={`/certificates/${encodeURIComponent(cred.public_code)}`}
-                    className="hover:opacity-75 transition-opacity"
-                  >
-                    {cred.course_title}
-                  </Link>
+                  {cred.course_title}
                 </h2>
                 <p className="text-[13.5px] text-[var(--mw-ink-muted)]">
                   Awarded to <strong className="text-[var(--mw-ink)]">{cred.recipient_name}</strong>
@@ -119,23 +114,37 @@ export default async function CertificatesWalletPage() {
               </div>
               <div className="flex flex-wrap gap-2.5 pt-2 border-t border-[var(--mw-border)]">
                 <Link
-                  href={`/certificates/${encodeURIComponent(cred.public_code)}`}
+                  href={`/certificates/${cred.id}`}
                   className="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[13px] font-medium"
                 >
-                  View details
+                  <Eye className="w-3.5 h-3.5" /> View certificate
                 </Link>
-                <a
-                  href={`/api/credentials/${cred.id}/download`}
-                  className="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-full border border-[var(--mw-border-strong)] text-[13px] font-medium"
-                >
-                  <Download className="w-3.5 h-3.5" /> PDF
-                </a>
+                {cred.status === "issued" && (
+                  <a
+                    href={`/api/credentials/${cred.id}/download`}
+                    className="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-full border border-[var(--mw-border-strong)] text-[13px] font-medium"
+                  >
+                    <Download className="w-3.5 h-3.5" /> Download PDF
+                  </a>
+                )}
                 <Link
                   href={`/verify/${cred.public_code}`}
                   className="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-full border border-[var(--mw-border-strong)] text-[13px] font-medium"
                 >
-                  <ShieldCheck className="w-3.5 h-3.5" /> Verify
+                  <ShieldCheck className="w-3.5 h-3.5" /> Verify link
                 </Link>
+                <a
+                  href={`https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=${encodeURIComponent(
+                    cred.course_title
+                  )}&organizationName=${encodeURIComponent("MERITWISE")}&certId=${encodeURIComponent(
+                    cred.public_code
+                  )}&certUrl=${encodeURIComponent(`https://meritwise.in/verify/${cred.public_code}`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-full border border-[var(--mw-border-strong)] text-[13px] font-medium"
+                >
+                  Add to LinkedIn ↗
+                </a>
               </div>
             </article>
           ))}

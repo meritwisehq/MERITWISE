@@ -7,6 +7,7 @@ import { verifyCourseAccess } from "@/lib/auth/course-access";
 import { formatINR } from "@/lib/format";
 import { GlassSurface } from "@/components/glass/GlassSurface";
 import { RazorpayCheckoutButton } from "@/components/checkout/RazorpayCheckoutButton";
+import { CheckoutAccountBar } from "@/components/checkout/CheckoutAccountBar";
 import { getRazorpayPublicKeyId } from "@/lib/razorpay";
 import { getCurrentUser } from "@/lib/supabase/server";
 
@@ -77,6 +78,9 @@ export default async function CheckoutPage({
           </div>
         ) : checkoutAvailable ? (
           <>
+            {user?.email && (
+              <CheckoutAccountBar email={user.email} courseSlug={course.slug} />
+            )}
             <dl className="space-y-2.5 text-[15px] tabular">
               <div className="flex justify-between">
                 <dt className="text-[var(--mw-ink-muted)]">Program fee</dt>

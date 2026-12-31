@@ -1,0 +1,55 @@
+{
+  "brand": {
+    "tagline": "MERITWISE — A Product of AXIOMIS TECHNOLOGIES.",
+    "description": "MERITWISE is a digital learning and professional certification platform owned and operated by AXIOMIS TECHNOLOGIES.",
+    "footer": "MERITWISE is a product of AXIOMIS TECHNOLOGIES.",
+    "copyright": "© 2027 AXIOMIS TECHNOLOGIES. All rights reserved.",
+    "lockup": [
+      "M E R I T W I S E.",
+      "A PRODUCT OF AXIOMIS TECHNOLOGIES"
+    ],
+    "productURL": "https://meritwise.in",
+    "operatorURL": "https://axiomis.in"
+  },
+  "groups": {
+    "Explore": {
+      "Courses": "/courses",
+      "Learning roadmaps": "/roadmaps",
+      "How it works": "/how-it-works",
+      "Course pricing": "/pricing",
+      "Certification": "/certification",
+      "Verify a certificate": "/verify"
+    },
+    "Company": {
+      "About MERITWISE": "/about",
+      "AXIOMIS TECHNOLOGIES ↗": "https://axiomis.in",
+      "Trust Centre": "/trust",
+      "Security": "/security",
+      "Service status": "/status",
+      "Contact us": "/contact"
+    },
+    "Support": {
+      "Help Centre": "/help",
+      "Frequently asked questions": "/faq",
+      "Report fraud": "/report-fraud",
+      "Grievance redressal": "/grievance",
+      "Accessibility": "/accessibility",
+      "Account deletion": "/account-deletion"
+    },
+    "Legal": {
+      "Legal Centre": "/legal",
+      "Terms of use": "/terms",
+      "Privacy policy": "/privacy",
+      "Refunds and cancellations": "/refund-policy",
+      "Payments": "/payment-policy",
+      "Digital delivery": "/shipping-delivery"
+    },
+    "Utilities": {
+      "Cookie policy": "/cookie-policy",
+      "Cookie preferences": "action:preferences",
+      "Assessment policy": "/assessment-policy",
+      "Certification policy": "/certification-policy",
+      "Sitemap": "/sitemap"
+    }
+  }
+}

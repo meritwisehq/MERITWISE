@@ -140,7 +140,7 @@ export function SettingsFormClient({
         </p>
         <div className="flex flex-wrap gap-3">
           <Link
-            href="/account-deletion"
+            href="/privacy#account-deletion"
             className="min-h-[42px] px-5 rounded-full border border-[var(--mw-danger)]/40 text-[var(--mw-danger)] text-[13.5px] font-medium inline-flex items-center"
           >
             Account deletion info

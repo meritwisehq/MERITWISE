@@ -1,27 +1,61 @@
 import React from "react";
-import { HelpClient } from "@/components/help/HelpClient";
+import { getPublicPage } from "@/lib/content/public-pages";
+import { PublicPageLayout } from "@/components/public/PublicPageLayout";
+import { UnifiedHelpClient } from "@/components/public/UnifiedHelpClient";
+import { getIntegrationDiagnostics } from "@/lib/env";
+import { getCurrentUser } from "@/lib/supabase/server";
+import type { PublicStatusItem } from "@/components/public/StatusRefreshClient";
 
+export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Help Centre",
-  description: "Search answers about course enrollment, protected lessons, progress tracking, payments, assessments, and certificates.",
+  description:
+    "Search FAQs, contact support, report fraud, file a grievance, or check service availability on MERITWISE.",
   alternates: { canonical: "/help" },
 };
 
-export default function HelpPage() {
+const LABELS: Record<string, { label: string; capability: string }> = {
+  supabase: { label: "Accounts & Cloud Sync", capability: "Sign-in, profiles, progress, and enrolments" },
+  razorpay: { label: "Payments & Checkout", capability: "INR course enrolment checkout and verification" },
+  resend: { label: "Purchase & Certificate Emails", capability: "Payment receipt and certificate-ready notifications" },
+  r2: { label: "Protected Media Storage", capability: "Private audio lessons, notes, and resources" },
+};
+
+export default async function HelpPage() {
+  const help = getPublicPage("/help")!;
+  const faq = getPublicPage("/faq")!;
+  const accessibility = getPublicPage("/accessibility")!;
+  const deletion = getPublicPage("/account-deletion")!;
+  const user = await getCurrentUser();
+  const fullName =
+    typeof user?.user_metadata?.full_name === "string" ? user.user_metadata.full_name : "";
+
+  const statusItems: PublicStatusItem[] = getIntegrationDiagnostics()
+    .filter((d) => d.id in LABELS)
+    .map((d) => ({
+      id: d.id,
+      label: LABELS[d.id]!.label,
+      capability: LABELS[d.id]!.capability,
+      status: d.configured ? "operational" : "unknown",
+    }));
+
   return (
-    <div className="mx-auto max-w-[960px] px-5 sm:px-8 py-12 space-y-8">
-      <div className="space-y-2">
-        <p className="text-[12px] uppercase tracking-[0.18em] font-semibold text-[var(--mw-deep-gold)]">
-          Support Knowledge Base
-        </p>
-        <h1 className="font-editorial text-[36px] sm:text-[48px] text-[var(--mw-ink)]">
-          Help Centre
-        </h1>
-        <p className="text-[16px] text-[var(--mw-ink-muted)]">
-          Clear, policy-accurate answers pulled from our published MERITWISE rules.
-        </p>
-      </div>
-      <HelpClient />
-    </div>
+    <PublicPageLayout
+      page={{ ...help, actions: [] }}
+      eyebrow="Help Centre"
+      hideSections
+      afterLeadSlot={
+        <UnifiedHelpClient
+          faqSections={faq.sections}
+          helpSections={help.sections}
+          accessibilitySections={accessibility.sections}
+          deletionSections={deletion.sections}
+          statusItems={statusItems}
+          checkedIso={new Date().toISOString()}
+          userName={fullName}
+          userEmail={user?.email ?? ""}
+        />
+      }
+    />
   );
 }

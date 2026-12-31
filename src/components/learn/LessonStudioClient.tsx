@@ -22,6 +22,7 @@ import { AdaptiveSheet } from "@/components/glass/AdaptiveSheet";
 import { MorphTabs } from "@/components/glass/MorphTabs";
 import { ProgressTrack } from "@/components/glass/ProgressTrack";
 import { computeCourseProgress } from "@/lib/domain/progress";
+import { buildYouTubeEmbedUrl, resolveLessonPdf } from "@/lib/domain/media";
 import { formatClock, formatDuration } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -48,8 +49,6 @@ export function LessonStudioClient({ course, currentLesson }: LessonStudioClient
   const [splitView, setSplitView] = useState(false);
   const [activeTab, setActiveTab] = useState("overview");
   const [saveState, setSaveState] = useState<"saved" | "saving" | "local">("local");
-  const [noteInput, setNoteInput] = useState("");
-  const [notes, setNotes] = useState<Array<{ id: string; text: string; at: string }>>([]);
   const [bookmarks, setBookmarks] = useState<Array<{ id: string; label: string }>>([]);
   const [courseCompleted, setCourseCompleted] = useState(false);
 
@@ -132,16 +131,6 @@ export function LessonStudioClient({ course, currentLesson }: LessonStudioClient
     }
   };
 
-  const addNote = () => {
-    const trimmed = noteInput.trim();
-    if (!trimmed) return;
-    setNotes((prev) => [
-      { id: `${Date.now()}`, text: trimmed, at: new Date().toLocaleTimeString("en-IN") },
-      ...prev,
-    ]);
-    setNoteInput("");
-  };
-
   const addBookmark = () => {
     const timeNote =
       currentLesson.kind === "audio" && audioTime > 0 ? ` at ${formatClock(audioTime)}` : "";
@@ -163,6 +152,30 @@ export function LessonStudioClient({ course, currentLesson }: LessonStudioClient
     setAudioRate(rate);
     if (audioRef.current) audioRef.current.playbackRate = rate;
   };
+
+  // Keyboard-first Lesson Studio shortcuts (Space, J/L ±15s, M split-view)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+      const k = e.key.toLowerCase();
+      if (k === "m") {
+        setSplitView((v) => !v);
+      } else if (k === "j") {
+        skipAudio(-15);
+      } else if (k === "l") {
+        skipAudio(15);
+      } else if (e.code === "Space" && currentLesson.kind === "audio" && audioRef.current) {
+        e.preventDefault();
+        if (audioRef.current.paused) void audioRef.current.play();
+        else audioRef.current.pause();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  });
 
   const renderCurriculumList = () => (
     <div className="space-y-4">
@@ -250,13 +263,15 @@ export function LessonStudioClient({ course, currentLesson }: LessonStudioClient
   const renderMediaArea = () => {
     // 1. Video Lesson — Never silently substitute reading content for missing video
     if (currentLesson.kind === "video") {
-      if (currentLesson.youtubeVideoId) {
+      const embedUrl = buildYouTubeEmbedUrl(currentLesson.youtubeVideoId);
+      if (embedUrl) {
         return (
           <div className="relative w-full aspect-video rounded-[20px] overflow-hidden bg-black border border-[var(--mw-border)]">
             <iframe
-              src={`https://www.youtube.com/embed/${currentLesson.youtubeVideoId}?rel=0&modestbranding=1&enablejsapi=1`}
+              src={embedUrl}
               title={currentLesson.title}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerPolicy="strict-origin-when-cross-origin"
               allowFullScreen
               className="w-full h-full border-0"
             />
@@ -492,17 +507,20 @@ export function LessonStudioClient({ course, currentLesson }: LessonStudioClient
                 <h2 className="text-[15px] font-semibold text-[var(--mw-ink)]">
                   Lesson Notes &amp; Slides
                 </h2>
-                {currentLesson.notesDriveFileId ? (
-                  <iframe
-                    src={`https://drive.google.com/file/d/${currentLesson.notesDriveFileId}/preview`}
-                    title="Lesson PDF Notes"
-                    className="w-full h-[420px] rounded-[12px] border border-[var(--mw-border)]"
-                  />
-                ) : (
-                  <p className="text-[14px] text-[var(--mw-ink-muted)]">
-                    No accompanying PDF notes are attached to this lesson yet.
-                  </p>
-                )}
+                {(() => {
+                  const notesPdf = resolveLessonPdf(currentLesson.notesDriveFileId, "notes");
+                  return notesPdf ? (
+                    <iframe
+                      src={notesPdf.previewUrl}
+                      title="Lesson PDF Notes"
+                      className="w-full h-[420px] rounded-[12px] border border-[var(--mw-border)]"
+                    />
+                  ) : (
+                    <p className="text-[14px] text-[var(--mw-ink-muted)]">
+                      No accompanying PDF notes are attached to this lesson yet.
+                    </p>
+                  );
+                })()}
               </div>
             )}
           </div>
@@ -576,7 +594,7 @@ export function LessonStudioClient({ course, currentLesson }: LessonStudioClient
                 { id: "overview", label: "Overview" },
                 { id: "notes_pdf", label: "PDF notes" },
                 { id: "slides_pdf", label: "Slides (PDF)" },
-                { id: "personal", label: "Notes & bookmarks", count: notes.length + bookmarks.length },
+                { id: "bookmarks", label: "Bookmarks", count: bookmarks.length },
               ]}
             />
 
@@ -598,115 +616,84 @@ export function LessonStudioClient({ course, currentLesson }: LessonStudioClient
 
               {activeTab === "notes_pdf" && (
                 <div className="space-y-3">
-                  {currentLesson.notesDriveFileId ? (
-                    <>
-                      <div className="flex justify-end">
-                        <a
-                          href={`https://drive.google.com/open?id=${currentLesson.notesDriveFileId}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--mw-deep-gold)] hover:underline"
-                        >
-                          Open original PDF <ExternalLink className="w-3.5 h-3.5" />
-                        </a>
-                      </div>
-                      <iframe
-                        src={`https://drive.google.com/file/d/${currentLesson.notesDriveFileId}/preview`}
-                        title="PDF notes preview"
-                        className="w-full h-[520px] rounded-[12px] border border-[var(--mw-border)]"
-                      />
-                    </>
-                  ) : (
-                    <p className="text-[14px] text-[var(--mw-ink-muted)]">
-                      No downloadable PDF notes accompany this lesson yet.
-                    </p>
-                  )}
+                  {(() => {
+                    const notesPdf = resolveLessonPdf(currentLesson.notesDriveFileId, "notes");
+                    return notesPdf ? (
+                      <>
+                        <div className="flex justify-end">
+                          <a
+                            href={notesPdf.openUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--mw-deep-gold)] hover:underline"
+                          >
+                            Open original PDF <ExternalLink className="w-3.5 h-3.5" />
+                          </a>
+                        </div>
+                        <iframe
+                          src={notesPdf.previewUrl}
+                          title="PDF notes preview"
+                          className="w-full h-[520px] rounded-[12px] border border-[var(--mw-border)]"
+                        />
+                      </>
+                    ) : (
+                      <p className="text-[14px] text-[var(--mw-ink-muted)]">
+                        No downloadable PDF notes accompany this lesson yet.
+                      </p>
+                    );
+                  })()}
                 </div>
               )}
 
               {activeTab === "slides_pdf" && (
                 <div className="space-y-3">
-                  {currentLesson.slidesDriveFileId ? (
-                    <>
-                      <div className="flex justify-end">
-                        <a
-                          href={`https://drive.google.com/open?id=${currentLesson.slidesDriveFileId}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--mw-deep-gold)] hover:underline"
-                        >
-                          Open original slides <ExternalLink className="w-3.5 h-3.5" />
-                        </a>
-                      </div>
-                      <iframe
-                        src={`https://drive.google.com/file/d/${currentLesson.slidesDriveFileId}/preview`}
-                        title="Presentation slides PDF preview"
-                        className="w-full h-[520px] rounded-[12px] border border-[var(--mw-border)]"
-                      />
-                    </>
-                  ) : (
-                    <p className="text-[14px] text-[var(--mw-ink-muted)]">
-                      No presentation slide deck accompanies this lesson yet.
-                    </p>
-                  )}
+                  {(() => {
+                    const slidesPdf = resolveLessonPdf(currentLesson.slidesDriveFileId, "slides");
+                    return slidesPdf ? (
+                      <>
+                        <div className="flex justify-end">
+                          <a
+                            href={slidesPdf.openUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--mw-deep-gold)] hover:underline"
+                          >
+                            Open original slides <ExternalLink className="w-3.5 h-3.5" />
+                          </a>
+                        </div>
+                        <iframe
+                          src={slidesPdf.previewUrl}
+                          title="Presentation slides PDF preview"
+                          className="w-full h-[520px] rounded-[12px] border border-[var(--mw-border)]"
+                        />
+                      </>
+                    ) : (
+                      <p className="text-[14px] text-[var(--mw-ink-muted)]">
+                        No presentation slide deck accompanies this lesson yet.
+                      </p>
+                    );
+                  })()}
                 </div>
               )}
 
-              {activeTab === "personal" && (
-                <div className="space-y-5">
-                  <div className="flex flex-col sm:flex-row gap-2">
-                    <input
-                      type="text"
-                      value={noteInput}
-                      onChange={(e) => setNoteInput(e.target.value)}
-                      onKeyDown={(e) => e.key === "Enter" && addNote()}
-                      placeholder="Write a private study note for this lesson…"
-                      className="flex-1 min-h-[44px] px-4 rounded-[12px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[14px]"
-                    />
-                    <button
-                      type="button"
-                      onClick={addNote}
-                      className="min-h-[44px] px-5 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[14px] font-semibold"
-                    >
-                      Save note
-                    </button>
-                  </div>
-
-                  {notes.length > 0 && (
-                    <ul className="space-y-2">
-                      {notes.map((n) => (
+              {activeTab === "bookmarks" && (
+                <div className="space-y-4">
+                  {bookmarks.length > 0 ? (
+                    <ul className="space-y-2 text-[14px] text-[var(--mw-ink-muted)]">
+                      {bookmarks.map((b) => (
                         <li
-                          key={n.id}
-                          className="p-3.5 rounded-[12px] bg-[var(--mw-surface-muted)]/70 text-[14px] flex justify-between gap-4"
+                          key={b.id}
+                          className="p-3.5 rounded-[12px] bg-[var(--mw-surface-muted)]/70 flex items-center gap-2.5"
                         >
-                          <span>{n.text}</span>
-                          <span className="text-[11px] tabular text-[var(--mw-ink-subtle)] shrink-0">
-                            {n.at}
-                          </span>
+                          <Bookmark className="w-4 h-4 text-[var(--mw-deep-gold)] shrink-0" />
+                          <span className="text-[var(--mw-ink)]">{b.label}</span>
                         </li>
                       ))}
                     </ul>
-                  )}
-
-                  {bookmarks.length > 0 && (
-                    <div className="pt-3 border-t border-[var(--mw-border)] space-y-2">
-                      <p className="text-[12px] font-semibold uppercase tracking-wider text-[var(--mw-ink-subtle)]">
-                        Saved bookmarks
-                      </p>
-                      <ul className="space-y-1.5 text-[13.5px] text-[var(--mw-ink-muted)]">
-                        {bookmarks.map((b) => (
-                          <li key={b.id} className="flex items-center gap-2">
-                            <Bookmark className="w-3.5 h-3.5 text-[var(--mw-deep-gold)]" />
-                            <span>{b.label}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-
-                  {notes.length === 0 && bookmarks.length === 0 && (
-                    <p className="text-[13.5px] text-[var(--mw-ink-muted)]">
-                      No notes or bookmarks saved yet. Sign in to sync them across all your devices.
+                  ) : (
+                    <p className="text-[14px] text-[var(--mw-ink-muted)]">
+                      No bookmarks saved for this lesson yet. Use the bookmark button in the player
+                      to save timestamps or lessons for quick review.
                     </p>
                   )}
                 </div>

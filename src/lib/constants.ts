@@ -3,9 +3,18 @@ export const SITE_URL =
 
 export const PRODUCTION_ORIGIN = "https://meritwise.in";
 
+export const OPERATOR_ORIGIN = "https://axiomis.in";
+
 export const BRAND = {
   name: "MERITWISE",
-  tagline: "Learn freely. Earn your merit.",
+  operator: "AXIOMIS TECHNOLOGIES",
+  tagline: "MERITWISE — A Product of AXIOMIS TECHNOLOGIES.",
+  description:
+    "MERITWISE is a digital learning and professional certification platform owned and operated by AXIOMIS TECHNOLOGIES.",
+  footer: "MERITWISE is a product of AXIOMIS TECHNOLOGIES.",
+  copyright: "© 2027 AXIOMIS TECHNOLOGIES. All rights reserved.",
+  productURL: "https://meritwise.in",
+  operatorURL: "https://axiomis.in",
   locale: "en-IN",
   currency: "INR",
   timeZone: "Asia/Kolkata",
@@ -16,7 +25,7 @@ export const BRAND = {
     ivory: "#F8F5EF",
     gold: "#BD9953",
     champagne: "#E8D5A3",
-    deepGold: "#927139",
+    deepGold: "#78591F",
   },
 } as const;
 

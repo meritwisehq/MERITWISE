@@ -1,12 +1,13 @@
 "use client";
 
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 import { AlertCircle, ArrowRight } from "lucide-react";
 
 export function StartAssessmentButton({ courseSlug }: { courseSlug: string }) {
+  const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [startedId, setStartedId] = useState<string | null>(null);
 
   const onStart = async () => {
     setLoading(true);
@@ -22,10 +23,10 @@ export function StartAssessmentButton({ courseSlug }: { courseSlug: string }) {
         data?: { attemptId?: string };
         error?: { message?: string };
       };
-      if (!res.ok || !json.ok) {
+      if (!res.ok || !json.ok || !json.data?.attemptId) {
         setError(json.error?.message || "Unable to start assessment right now.");
-      } else if (json.data?.attemptId) {
-        setStartedId(json.data.attemptId);
+      } else {
+        router.push(`/attempt/${encodeURIComponent(json.data.attemptId)}`);
       }
     } catch {
       setError("Network error while starting assessment. Please retry.");
@@ -45,21 +46,15 @@ export function StartAssessmentButton({ courseSlug }: { courseSlug: string }) {
           <span>{error}</span>
         </div>
       )}
-      {startedId ? (
-        <p role="status" className="text-[14px] text-[var(--mw-success)] font-medium">
-          Assessment attempt initialized (ref: <span className="font-mono">{startedId}</span>).
-        </p>
-      ) : (
-        <button
-          type="button"
-          onClick={onStart}
-          disabled={loading}
-          className="min-h-[46px] px-6 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] font-semibold text-[14.5px] inline-flex items-center gap-2 disabled:opacity-60"
-        >
-          {loading ? "Starting assessment…" : "Start final assessment"}
-          <ArrowRight className="w-4 h-4" />
-        </button>
-      )}
+      <button
+        type="button"
+        onClick={onStart}
+        disabled={loading}
+        className="min-h-[46px] px-6 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] font-semibold text-[14.5px] inline-flex items-center gap-2 disabled:opacity-60"
+      >
+        {loading ? "Preparing assessment…" : "Start final assessment"}
+        <ArrowRight className="w-4 h-4" />
+      </button>
     </div>
   );
 }

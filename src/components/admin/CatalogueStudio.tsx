@@ -17,6 +17,8 @@ import {
   Building2,
   Layers,
   BookOpen,
+  Image as ImageIcon,
+  Pencil,
 } from "lucide-react";
 import type {
   CategoryDTO,
@@ -93,12 +95,31 @@ export function CatalogueStudio({
   const [newModuleStageId, setNewModuleStageId] = useState("");
   const [newSubTitle, setNewSubTitle] = useState("");
   const [newSubModuleId, setNewSubModuleId] = useState("");
+  const [newSubVideoUrl, setNewSubVideoUrl] = useState("");
+  const [newSubPdfUrl, setNewSubPdfUrl] = useState("");
+  const [newSubDuration, setNewSubDuration] = useState("");
+  const [editingSubId, setEditingSubId] = useState<string | null>(null);
+  const [editSubDraft, setEditSubDraft] = useState({
+    title: "",
+    video_url: "",
+    pdf_url: "",
+    duration_seconds: "",
+  });
+  const [editingStageId, setEditingStageId] = useState<string | null>(null);
+  const [editStageTitle, setEditStageTitle] = useState("");
+  const [editingModuleId, setEditingModuleId] = useState<string | null>(null);
+  const [editModuleDraft, setEditModuleDraft] = useState({ title: "", stage_id: "" });
+  const [editingQuizId, setEditingQuizId] = useState<string | null>(null);
+  const [editQuizTitle, setEditQuizTitle] = useState("");
   const [newQuizTitle, setNewQuizTitle] = useState("");
   const [newQuizModuleId, setNewQuizModuleId] = useState("");
 
   // School & Category forms
   const [schoolForm, setSchoolForm] = useState({ code: "", slug: "", name: "", display_category: "", description: "" });
-  const [catForm, setCatForm] = useState({ slug: "", name: "", description: "", school_id: "" });
+  const [catForm, setCatForm] = useState({ slug: "", name: "", description: "", school_id: "", image_url: "" });
+  const [editingCatId, setEditingCatId] = useState<string | null>(null);
+  const [editCatDraft, setEditCatDraft] = useState({ slug: "", name: "", description: "", school_id: "", image_url: "" });
+  const [catUploading, setCatUploading] = useState<"create" | "edit" | null>(null);
 
   const showMsg = (kind: "ok" | "err", text: string) => {
     setFeedback({ kind, text });
@@ -434,8 +455,8 @@ export function CatalogueStudio({
     }
   };
 
-  const addCurriculumItem = async (payload: Record<string, unknown>) => {
-    if (!editingCourse || isNewCourse) return;
+  const addCurriculumItem = async (payload: Record<string, unknown>): Promise<boolean> => {
+    if (!editingCourse || isNewCourse) return false;
     const res = await fetch(`/api/admin/courses/${editingCourse.id}/curriculum`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -446,10 +467,30 @@ export function CatalogueStudio({
       const json = await refreshed.json();
       if (json.ok) setCurrData(json.data);
       showMsg("ok", "Curriculum item saved.");
-    } else {
-      const err = await res.json();
-      showMsg("err", err.error?.message ?? "Could not add item.");
+      return true;
     }
+    const err = await res.json();
+    showMsg("err", err.error?.message ?? "Could not add item.");
+    return false;
+  };
+
+  const updateCurriculumItem = async (payload: Record<string, unknown>): Promise<boolean> => {
+    if (!editingCourse || isNewCourse) return false;
+    const res = await fetch(`/api/admin/courses/${editingCourse.id}/curriculum`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (res.ok) {
+      const refreshed = await fetch(`/api/admin/courses/${editingCourse.id}/curriculum`);
+      const json = await refreshed.json();
+      if (json.ok) setCurrData(json.data);
+      showMsg("ok", "Lesson media updated.");
+      return true;
+    }
+    const err = await res.json();
+    showMsg("err", err.error?.message ?? "Could not update item.");
+    return false;
   };
 
   const removeCurriculumItem = async (entity: string, itemId: string) => {
@@ -497,6 +538,88 @@ export function CatalogueStudio({
     }
   };
 
+  const handleCategoryImageUpload = async (file: File, target: "create" | "edit") => {
+    if (!["image/webp", "image/png", "image/jpeg"].includes(file.type)) {
+      showMsg("err", "Please upload a WebP, PNG, or JPEG image.");
+      return;
+    }
+    setCatUploading(target);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("folder", "domains");
+      const res = await fetch("/api/admin/assets/upload", { method: "POST", body: fd });
+      const json = await res.json();
+      if (!res.ok || !json.ok) {
+        showMsg("err", json.error?.message ?? "Image upload failed.");
+        return;
+      }
+      const url = String(json.data.publicUrl);
+      if (target === "create") {
+        setCatForm((f) => ({ ...f, image_url: url }));
+      } else {
+        setEditCatDraft((f) => ({ ...f, image_url: url }));
+      }
+      showMsg("ok", "Domain image uploaded.");
+    } finally {
+      setCatUploading(null);
+    }
+  };
+
+  const startEditCategory = (cat: CategoryDTO) => {
+    setEditingCatId(cat.id);
+    setEditCatDraft({
+      slug: cat.slug,
+      name: cat.name,
+      description: cat.description,
+      school_id: cat.schoolId ?? "",
+      image_url: cat.imageUrl ?? "",
+    });
+  };
+
+  const saveCategoryEdit = async (catId: string) => {
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/admin/categories/${catId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          slug: editCatDraft.slug,
+          name: editCatDraft.name,
+          description: editCatDraft.description,
+          school_id: editCatDraft.school_id || null,
+          image_url: editCatDraft.image_url.trim() || null,
+        }),
+      });
+      const json = await res.json();
+      if (res.ok && json.ok) {
+        const linkedSchool = schools.find((s) => s.id === json.data.school_id);
+        setCategories((prev) =>
+          prev.map((c) =>
+            c.id === catId
+              ? {
+                  ...c,
+                  slug: json.data.slug,
+                  name: json.data.name,
+                  description: json.data.description ?? "",
+                  imageUrl: json.data.image_url ?? null,
+                  schoolId: json.data.school_id ?? null,
+                  schoolName: linkedSchool?.name ?? null,
+                  active: json.data.active ?? c.active,
+                }
+              : c
+          )
+        );
+        setEditingCatId(null);
+        showMsg("ok", "Category updated.");
+      } else {
+        showMsg("err", json.error?.message ?? "Failed to update category.");
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const createCategory = async (e: React.FormEvent) => {
     e.preventDefault();
     const res = await fetch("/api/admin/categories", {
@@ -507,6 +630,7 @@ export function CatalogueStudio({
         name: catForm.name,
         description: catForm.description,
         school_id: catForm.school_id || null,
+        image_url: catForm.image_url.trim() || null,
         sort_order: categories.length + 1,
       }),
     });
@@ -520,13 +644,14 @@ export function CatalogueStudio({
           slug: json.data.slug,
           name: json.data.name,
           description: json.data.description,
+          imageUrl: json.data.image_url ?? null,
           sortOrder: json.data.sort_order,
           schoolId: json.data.school_id,
           schoolName: linkedSchool?.name ?? null,
           active: json.data.active,
         },
       ]);
-      setCatForm({ slug: "", name: "", description: "", school_id: "" });
+      setCatForm({ slug: "", name: "", description: "", school_id: "", image_url: "" });
       showMsg("ok", "Category created.");
     } else {
       showMsg("err", json.error?.message ?? "Failed to create category.");
@@ -866,25 +991,197 @@ export function CatalogueStudio({
       {tab === "categories" && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-7 space-y-3">
-            {categories.map((cat) => (
-              <div
-                key={cat.id}
-                className="p-5 rounded-[14px] border border-[var(--mw-border)] bg-[var(--mw-surface)] flex items-start justify-between gap-4"
-              >
-                <div className="space-y-1">
-                  <h3 className="text-[16px] font-medium text-[var(--mw-ink)]">{cat.name}</h3>
-                  <p className="text-[12.5px] text-[var(--mw-ink-subtle)]">
-                    Slug: <code>{cat.slug}</code> · School: {cat.schoolName ?? "Unassigned"}
-                  </p>
-                  {cat.description && (
-                    <p className="text-[13.5px] text-[var(--mw-ink-muted)]">{cat.description}</p>
+            {categories.map((cat) => {
+              const isEditing = editingCatId === cat.id;
+              const courseCount = courses.filter((c) => c.categoryId === cat.id).length;
+
+              return (
+                <div
+                  key={cat.id}
+                  className="p-5 rounded-[14px] border border-[var(--mw-border)] bg-[var(--mw-surface)] space-y-4"
+                >
+                  {isEditing ? (
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="text-[15px] font-medium text-[var(--mw-ink)]">
+                          Edit category
+                        </h3>
+                        <button
+                          type="button"
+                          onClick={() => setEditingCatId(null)}
+                          className="p-1.5 rounded-full hover:bg-[var(--mw-bg-alt)] text-[var(--mw-ink-muted)]"
+                          aria-label="Cancel edit"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label className="block space-y-1">
+                          <span className="text-[12px] text-[var(--mw-ink-muted)]">Category name</span>
+                          <input
+                            required
+                            value={editCatDraft.name}
+                            onChange={(e) => setEditCatDraft((d) => ({ ...d, name: e.target.value }))}
+                            className="w-full h-[38px] px-3 rounded-[10px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[13.5px]"
+                          />
+                        </label>
+                        <label className="block space-y-1">
+                          <span className="text-[12px] text-[var(--mw-ink-muted)]">Slug</span>
+                          <input
+                            required
+                            value={editCatDraft.slug}
+                            onChange={(e) => setEditCatDraft((d) => ({ ...d, slug: e.target.value }))}
+                            className="w-full h-[38px] px-3 rounded-[10px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[13.5px]"
+                          />
+                        </label>
+                      </div>
+
+                      <label className="block space-y-1">
+                        <span className="text-[12px] text-[var(--mw-ink-muted)]">Parent school</span>
+                        <select
+                          value={editCatDraft.school_id}
+                          onChange={(e) => setEditCatDraft((d) => ({ ...d, school_id: e.target.value }))}
+                          className="w-full h-[38px] px-3 rounded-[10px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[13.5px]"
+                        >
+                          <option value="">None</option>
+                          {schools.map((s) => (
+                            <option key={s.id} value={s.id}>
+                              {s.name}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+
+                      <label className="block space-y-1">
+                        <span className="text-[12px] text-[var(--mw-ink-muted)]">Description</span>
+                        <textarea
+                          rows={2}
+                          value={editCatDraft.description}
+                          onChange={(e) => setEditCatDraft((d) => ({ ...d, description: e.target.value }))}
+                          className="w-full p-3 rounded-[10px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[13.5px]"
+                        />
+                      </label>
+
+                      {/* Domain showcase image */}
+                      <div className="space-y-2">
+                        <span className="block text-[12px] text-[var(--mw-ink-muted)]">
+                          Domain showcase image
+                        </span>
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                          <div className="relative w-24 h-16 rounded-[10px] overflow-hidden border border-[var(--mw-border)] bg-[var(--mw-bg-alt)] shrink-0 flex items-center justify-center">
+                            {editCatDraft.image_url ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={editCatDraft.image_url}
+                                alt=""
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <ImageIcon className="w-5 h-5 text-[var(--mw-ink-subtle)]" />
+                            )}
+                          </div>
+                          <div className="flex-1 space-y-2">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <label className="inline-flex items-center gap-1.5 h-[34px] px-3.5 rounded-full border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[12.5px] font-medium text-[var(--mw-ink)] cursor-pointer hover:bg-[var(--mw-bg-alt)]">
+                                <Upload className="w-3.5 h-3.5" />
+                                <span>{catUploading === "edit" ? "Uploading…" : "Upload image"}</span>
+                                <input
+                                  type="file"
+                                  accept="image/webp,image/png,image/jpeg"
+                                  className="hidden"
+                                  disabled={catUploading !== null}
+                                  onChange={(e) => {
+                                    const file = e.target.files?.[0];
+                                    if (file) void handleCategoryImageUpload(file, "edit");
+                                    e.target.value = "";
+                                  }}
+                                />
+                              </label>
+                              {editCatDraft.image_url && (
+                                <button
+                                  type="button"
+                                  onClick={() => setEditCatDraft((d) => ({ ...d, image_url: "" }))}
+                                  className="inline-flex items-center gap-1 h-[34px] px-3 rounded-full text-[12.5px] text-[var(--mw-danger)] hover:bg-[var(--mw-danger-bg)]"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                  <span>Remove</span>
+                                </button>
+                              )}
+                            </div>
+                            <input
+                              type="text"
+                              placeholder="Or paste https:// image URL"
+                              value={editCatDraft.image_url}
+                              onChange={(e) => setEditCatDraft((d) => ({ ...d, image_url: e.target.value }))}
+                              className="w-full h-[34px] px-3 rounded-[8px] border border-[var(--mw-border)] bg-[var(--mw-bg)] text-[12.5px]"
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--mw-border)]">
+                        <button
+                          type="button"
+                          onClick={() => setEditingCatId(null)}
+                          className="h-[36px] px-4 rounded-full border border-[var(--mw-border-strong)] text-[13px] font-medium text-[var(--mw-ink)]"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busy || catUploading !== null}
+                          onClick={() => void saveCategoryEdit(cat.id)}
+                          className="h-[36px] px-5 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[13px] font-medium inline-flex items-center gap-1.5 disabled:opacity-50"
+                        >
+                          <Check className="w-3.5 h-3.5" />
+                          <span>Save changes</span>
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex items-start gap-4 min-w-0">
+                        <div className="relative w-20 h-14 rounded-[10px] overflow-hidden border border-[var(--mw-border)] bg-[var(--mw-bg-alt)] shrink-0 flex items-center justify-center">
+                          {cat.imageUrl ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={cat.imageUrl}
+                              alt=""
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <ImageIcon className="w-4 h-4 text-[var(--mw-ink-subtle)]" aria-hidden="true" />
+                          )}
+                        </div>
+                        <div className="space-y-1 min-w-0">
+                          <h3 className="text-[16px] font-medium text-[var(--mw-ink)]">{cat.name}</h3>
+                          <p className="text-[12.5px] text-[var(--mw-ink-subtle)]">
+                            Slug: <code>{cat.slug}</code> · School: {cat.schoolName ?? "Unassigned"}
+                          </p>
+                          {cat.description && (
+                            <p className="text-[13.5px] text-[var(--mw-ink-muted)]">{cat.description}</p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex flex-col items-end gap-2 shrink-0">
+                        <span className="text-[12px] text-[var(--mw-ink-subtle)] tabular">
+                          {courseCount} {courseCount === 1 ? "course" : "courses"}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => startEditCategory(cat)}
+                          className="inline-flex items-center gap-1.5 h-[30px] px-3 rounded-full border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[12px] font-medium text-[var(--mw-ink)] hover:bg-[var(--mw-bg-alt)]"
+                        >
+                          <Pencil className="w-3 h-3" />
+                          <span>Edit</span>
+                        </button>
+                      </div>
+                    </div>
                   )}
                 </div>
-                <span className="text-[12px] text-[var(--mw-ink-subtle)] tabular shrink-0">
-                  {courses.filter((c) => c.categoryId === cat.id).length} courses
-                </span>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           <form
@@ -934,9 +1231,69 @@ export function CatalogueStudio({
                 className="w-full p-3 rounded-[10px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[14px]"
               />
             </label>
+
+            {/* Domain showcase image */}
+            <div className="space-y-2">
+              <span className="block text-[12.5px] text-[var(--mw-ink-muted)]">
+                Domain image (homepage showcase)
+              </span>
+              <div className="flex items-center gap-3">
+                <div className="relative w-20 h-14 rounded-[10px] overflow-hidden border border-[var(--mw-border)] bg-[var(--mw-bg-alt)] shrink-0 flex items-center justify-center">
+                  {catForm.image_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={catForm.image_url}
+                      alt=""
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <ImageIcon className="w-4 h-4 text-[var(--mw-ink-subtle)]" />
+                  )}
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <label className="inline-flex items-center gap-1.5 h-[36px] px-3.5 rounded-full border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[12.5px] font-medium text-[var(--mw-ink)] cursor-pointer hover:bg-[var(--mw-bg-alt)]">
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>{catUploading === "create" ? "Uploading…" : "Upload image"}</span>
+                    <input
+                      type="file"
+                      accept="image/webp,image/png,image/jpeg"
+                      className="hidden"
+                      disabled={catUploading !== null}
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) void handleCategoryImageUpload(file, "create");
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
+                  {catForm.image_url && (
+                    <button
+                      type="button"
+                      onClick={() => setCatForm((f) => ({ ...f, image_url: "" }))}
+                      className="inline-flex items-center gap-1 h-[36px] px-2.5 rounded-full text-[12.5px] text-[var(--mw-danger)] hover:bg-[var(--mw-danger-bg)]"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Clear</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+              <input
+                type="text"
+                placeholder="Or paste https:// image URL"
+                value={catForm.image_url}
+                onChange={(e) => setCatForm((f) => ({ ...f, image_url: e.target.value }))}
+                className="w-full h-[38px] px-3 rounded-[10px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[13px]"
+              />
+              <p className="text-[11.5px] text-[var(--mw-ink-subtle)]">
+                WebP, PNG, or JPEG (recommended 16:10 or square). Displayed on the homepage Explore by domain section.
+              </p>
+            </div>
+
             <button
               type="submit"
-              className="w-full h-[42px] rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[14px] font-medium"
+              disabled={catUploading !== null}
+              className="w-full h-[42px] rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[14px] font-medium disabled:opacity-50"
             >
               Add category
             </button>
@@ -1407,53 +1764,88 @@ export function CatalogueStudio({
                         </button>
                       </div>
 
-                      {/* Add Submodule / Quiz */}
+                      {/* Add Submodule (with YouTube Unlisted URL & PDF Notes) / Quiz */}
                       {currData && currData.modules.length > 0 && (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                          <div className="flex gap-2">
-                            <select
-                              value={newSubModuleId}
-                              onChange={(e) => setNewSubModuleId(e.target.value)}
-                              className="h-[38px] px-2 rounded-[10px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[12.5px] max-w-[140px]"
-                            >
-                              <option value="">Module…</option>
-                              {currData.modules.map((m) => (
-                                <option key={m.id} value={m.id}>
-                                  {m.title}
-                                </option>
-                              ))}
-                            </select>
-                            <input
-                              value={newSubTitle}
-                              onChange={(e) => setNewSubTitle(e.target.value)}
-                              placeholder="Submodule title…"
-                              className="flex-1 h-[38px] px-3 rounded-[10px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[13px]"
-                            />
-                            <button
-                              type="button"
-                              onClick={() => {
-                                if (!newSubTitle.trim() || !newSubModuleId) return;
-                                const pos =
-                                  currData.submodules.filter((s) => s.module_id === newSubModuleId).length + 1;
-                                addCurriculumItem({
-                                  entity: "submodule",
-                                  module_id: newSubModuleId,
-                                  position: pos,
-                                  title: newSubTitle.trim(),
-                                });
-                                setNewSubTitle("");
-                              }}
-                              className="px-3 h-[38px] rounded-[10px] border border-[var(--mw-border-strong)] text-[12.5px] font-medium"
-                            >
-                              + Sub
-                            </button>
+                        <div className="space-y-3 pt-1">
+                          <div className="p-3.5 rounded-[12px] border border-[var(--mw-border)] bg-[var(--mw-bg-alt)]/30 space-y-2.5">
+                            <p className="text-[12px] font-medium text-[var(--mw-ink-muted)]">
+                              Add lesson (YouTube Unlisted video &amp; optional PDF notes)
+                            </p>
+                            <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                              <select
+                                value={newSubModuleId}
+                                onChange={(e) => setNewSubModuleId(e.target.value)}
+                                className="sm:col-span-3 h-[38px] px-2.5 rounded-[10px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[12.5px]"
+                              >
+                                <option value="">Module…</option>
+                                {currData.modules.map((m) => (
+                                  <option key={m.id} value={m.id}>
+                                    {m.title}
+                                  </option>
+                                ))}
+                              </select>
+                              <input
+                                value={newSubTitle}
+                                onChange={(e) => setNewSubTitle(e.target.value)}
+                                placeholder="Lesson title…"
+                                className="sm:col-span-6 h-[38px] px-3 rounded-[10px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[13px]"
+                              />
+                              <input
+                                type="number"
+                                min={0}
+                                value={newSubDuration}
+                                onChange={(e) => setNewSubDuration(e.target.value)}
+                                placeholder="Duration (sec)"
+                                className="sm:col-span-3 h-[38px] px-3 rounded-[10px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[13px]"
+                              />
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                              <input
+                                value={newSubVideoUrl}
+                                onChange={(e) => setNewSubVideoUrl(e.target.value)}
+                                placeholder="YouTube Unlisted URL (youtu.be/... or watch?v=...)"
+                                className="sm:col-span-5 h-[38px] px-3 rounded-[10px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[12.5px]"
+                              />
+                              <input
+                                value={newSubPdfUrl}
+                                onChange={(e) => setNewSubPdfUrl(e.target.value)}
+                                placeholder="PDF notes URL (Google Drive or HTTPS)"
+                                className="sm:col-span-5 h-[38px] px-3 rounded-[10px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[12.5px]"
+                              />
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  if (!newSubTitle.trim() || !newSubModuleId) return;
+                                  const pos =
+                                    currData.submodules.filter((s) => s.module_id === newSubModuleId).length + 1;
+                                  const ok = await addCurriculumItem({
+                                    entity: "submodule",
+                                    module_id: newSubModuleId,
+                                    position: pos,
+                                    title: newSubTitle.trim(),
+                                    duration_seconds: Math.max(0, Number.parseInt(newSubDuration || "0", 10) || 0),
+                                    video_url: newSubVideoUrl.trim() || null,
+                                    pdf_url: newSubPdfUrl.trim() || null,
+                                  });
+                                  if (ok) {
+                                    setNewSubTitle("");
+                                    setNewSubVideoUrl("");
+                                    setNewSubPdfUrl("");
+                                    setNewSubDuration("");
+                                  }
+                                }}
+                                className="sm:col-span-2 px-3 h-[38px] rounded-[10px] bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[12.5px] font-medium"
+                              >
+                                + Lesson
+                              </button>
+                            </div>
                           </div>
 
-                          <div className="flex gap-2">
+                          <div className="flex flex-wrap gap-2">
                             <select
                               value={newQuizModuleId}
                               onChange={(e) => setNewQuizModuleId(e.target.value)}
-                              className="h-[38px] px-2 rounded-[10px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[12.5px] max-w-[140px]"
+                              className="h-[38px] px-2.5 rounded-[10px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[12.5px] max-w-[180px]"
                             >
                               <option value="">Module…</option>
                               {currData.modules.map((m) => (
@@ -1466,7 +1858,7 @@ export function CatalogueStudio({
                               value={newQuizTitle}
                               onChange={(e) => setNewQuizTitle(e.target.value)}
                               placeholder="Module quiz title…"
-                              className="flex-1 h-[38px] px-3 rounded-[10px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[13px]"
+                              className="flex-1 min-w-[200px] h-[38px] px-3 rounded-[10px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[13px]"
                             />
                             <button
                               type="button"
@@ -1479,11 +1871,89 @@ export function CatalogueStudio({
                                 });
                                 setNewQuizTitle("");
                               }}
-                              className="px-3 h-[38px] rounded-[10px] border border-[var(--mw-border-strong)] text-[12.5px] font-medium"
+                              className="px-4 h-[38px] rounded-[10px] border border-[var(--mw-border-strong)] text-[12.5px] font-medium"
                             >
                               + Quiz
                             </button>
                           </div>
+                        </div>
+                      )}
+
+                      {/* Existing Learning Stages */}
+                      {(currData?.stages ?? []).length > 0 && (
+                        <div className="divide-y divide-[var(--mw-border)] border-t border-[var(--mw-border)] pt-3">
+                          <p className="text-[11.5px] font-medium uppercase tracking-[0.08em] text-[var(--mw-ink-subtle)] pb-2">
+                            Learning stages
+                          </p>
+                          {currData?.stages.map((st) => {
+                            const isEditingStage = editingStageId === st.id;
+                            return (
+                              <div key={st.id} className="py-2 space-y-2">
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="text-[13.5px] font-medium text-[var(--mw-ink)] truncate">
+                                    Stage {st.position}: {st.title}
+                                  </span>
+                                  <div className="flex items-center gap-2.5 shrink-0">
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        if (isEditingStage) {
+                                          setEditingStageId(null);
+                                        } else {
+                                          setEditingStageId(st.id);
+                                          setEditStageTitle(st.title);
+                                        }
+                                      }}
+                                      className="text-[11.5px] font-medium text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)] hover:underline"
+                                    >
+                                      {isEditingStage ? "Close" : "Rename"}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => removeCurriculumItem("stage", st.id)}
+                                      className="text-[var(--mw-ink-subtle)] hover:text-[var(--mw-danger)]"
+                                      aria-label={`Delete Stage ${st.position}`}
+                                    >
+                                      <Trash2 className="w-3.5 h-3.5" />
+                                    </button>
+                                  </div>
+                                </div>
+                                {isEditingStage && (
+                                  <div className="flex gap-2">
+                                    <input
+                                      value={editStageTitle}
+                                      onChange={(e) => setEditStageTitle(e.target.value)}
+                                      placeholder="Stage title…"
+                                      className="flex-1 h-[34px] px-2.5 rounded-[8px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[12.5px]"
+                                    />
+                                    <button
+                                      type="button"
+                                      onClick={() => setEditingStageId(null)}
+                                      className="px-3 h-[34px] rounded-[8px] border border-[var(--mw-border-strong)] text-[12px]"
+                                    >
+                                      Cancel
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={async () => {
+                                        const nextTitle = editStageTitle.trim();
+                                        if (!nextTitle) return;
+                                        const ok = await updateCurriculumItem({
+                                          entity: "stage",
+                                          item_id: st.id,
+                                          title: nextTitle,
+                                        });
+                                        if (ok) setEditingStageId(null);
+                                      }}
+                                      className="px-3 h-[34px] rounded-[8px] bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[12px] font-medium"
+                                    >
+                                      Save
+                                    </button>
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
                         </div>
                       )}
 
@@ -1494,53 +1964,282 @@ export function CatalogueStudio({
                             No curriculum modules added yet. Actual curriculum counts update automatically as you add content.
                           </p>
                         ) : (
-                          currData?.modules.map((m) => (
+                          currData?.modules.map((m) => {
+                            const isEditingModule = editingModuleId === m.id;
+                            return (
                             <div key={m.id} className="py-3 space-y-2">
-                              <div className="flex items-center justify-between">
-                                <span className="font-medium text-[var(--mw-ink)]">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="font-medium text-[var(--mw-ink)] truncate">
                                   Module {m.position}: {m.title}
                                 </span>
-                                <button
-                                  type="button"
-                                  onClick={() => removeCurriculumItem("module", m.id)}
-                                  className="text-[var(--mw-ink-subtle)] hover:text-[var(--mw-danger)]"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                </button>
+                                <div className="flex items-center gap-2.5 shrink-0">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      if (isEditingModule) {
+                                        setEditingModuleId(null);
+                                      } else {
+                                        setEditingModuleId(m.id);
+                                        setEditModuleDraft({
+                                          title: m.title,
+                                          stage_id: m.stage_id ?? "",
+                                        });
+                                      }
+                                    }}
+                                    className="text-[11.5px] font-medium text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)] hover:underline"
+                                  >
+                                    {isEditingModule ? "Close" : "Rename"}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => removeCurriculumItem("module", m.id)}
+                                    className="text-[var(--mw-ink-subtle)] hover:text-[var(--mw-danger)]"
+                                    aria-label={`Delete Module ${m.position}`}
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
                               </div>
+                              {isEditingModule && (
+                                <div className="flex flex-wrap gap-2 p-2.5 rounded-[10px] border border-[var(--mw-border)] bg-[var(--mw-bg-alt)]/40">
+                                  <select
+                                    value={editModuleDraft.stage_id}
+                                    onChange={(e) => setEditModuleDraft((d) => ({ ...d, stage_id: e.target.value }))}
+                                    className="h-[34px] px-2.5 rounded-[8px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[12.5px]"
+                                  >
+                                    <option value="">No stage</option>
+                                    {currData.stages.map((st) => (
+                                      <option key={st.id} value={st.id}>
+                                        Stage {st.position}: {st.title}
+                                      </option>
+                                    ))}
+                                  </select>
+                                  <input
+                                    value={editModuleDraft.title}
+                                    onChange={(e) => setEditModuleDraft((d) => ({ ...d, title: e.target.value }))}
+                                    placeholder="Module title…"
+                                    className="flex-1 min-w-[180px] h-[34px] px-2.5 rounded-[8px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[12.5px]"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => setEditingModuleId(null)}
+                                    className="px-3 h-[34px] rounded-[8px] border border-[var(--mw-border-strong)] text-[12px]"
+                                  >
+                                    Cancel
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={async () => {
+                                      const nextTitle = editModuleDraft.title.trim();
+                                      if (!nextTitle) return;
+                                      const ok = await updateCurriculumItem({
+                                        entity: "module",
+                                        item_id: m.id,
+                                        title: nextTitle,
+                                        stage_id: editModuleDraft.stage_id || null,
+                                      });
+                                      if (ok) setEditingModuleId(null);
+                                    }}
+                                    className="px-3 h-[34px] rounded-[8px] bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[12px] font-medium"
+                                  >
+                                    Save
+                                  </button>
+                                </div>
+                              )}
                               <ul className="pl-4 space-y-1 text-[13px] text-[var(--mw-ink-muted)]">
                                 {currData.submodules
                                   .filter((s) => s.module_id === m.id)
-                                  .map((s) => (
-                                    <li key={s.id} className="flex items-center justify-between">
-                                      <span>
-                                        {m.position}.{s.position} {s.title}
-                                      </span>
-                                      <button
-                                        type="button"
-                                        onClick={() => removeCurriculumItem("submodule", s.id)}
-                                        className="text-[var(--mw-ink-subtle)] hover:text-[var(--mw-danger)]"
-                                      >
-                                        <X className="w-3 h-3" />
-                                      </button>
-                                    </li>
-                                  ))}
+                                  .map((s) => {
+                                    const isEditingSub = editingSubId === s.id;
+                                    return (
+                                      <li key={s.id} className="space-y-2 py-1">
+                                        <div className="flex items-center justify-between gap-2">
+                                          <div className="flex flex-wrap items-center gap-2 min-w-0">
+                                            <span className="truncate">
+                                              {m.position}.{s.position} {s.title}
+                                            </span>
+                                            {s.video_url && (
+                                              <span className="text-[11px] px-1.5 py-0.5 rounded bg-[var(--mw-gold-soft)] text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)]">
+                                                YouTube
+                                              </span>
+                                            )}
+                                            {s.pdf_url && (
+                                              <span className="text-[11px] px-1.5 py-0.5 rounded bg-[var(--mw-surface-muted)] text-[var(--mw-ink-muted)]">
+                                                PDF
+                                              </span>
+                                            )}
+                                            {s.duration_seconds > 0 && (
+                                              <span className="text-[11px] tabular text-[var(--mw-ink-subtle)]">
+                                                {formatDuration(s.duration_seconds)}
+                                              </span>
+                                            )}
+                                          </div>
+                                          <div className="flex items-center gap-2 shrink-0">
+                                            <button
+                                              type="button"
+                                              onClick={() => {
+                                                if (isEditingSub) {
+                                                  setEditingSubId(null);
+                                                } else {
+                                                  setEditingSubId(s.id);
+                                                  setEditSubDraft({
+                                                    title: s.title,
+                                                    video_url: s.video_url ?? "",
+                                                    pdf_url: s.pdf_url ?? "",
+                                                    duration_seconds: s.duration_seconds > 0 ? String(s.duration_seconds) : "",
+                                                  });
+                                                }
+                                              }}
+                                              className="text-[11.5px] font-medium text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)] hover:underline"
+                                            >
+                                              {isEditingSub ? "Close" : "Edit media"}
+                                            </button>
+                                            <button
+                                              type="button"
+                                              onClick={() => removeCurriculumItem("submodule", s.id)}
+                                              className="text-[var(--mw-ink-subtle)] hover:text-[var(--mw-danger)]"
+                                              aria-label={`Delete ${s.title}`}
+                                            >
+                                              <X className="w-3 h-3" />
+                                            </button>
+                                          </div>
+                                        </div>
+                                        {isEditingSub && (
+                                          <div className="p-3 rounded-[10px] border border-[var(--mw-border)] bg-[var(--mw-bg-alt)]/40 space-y-2">
+                                            <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                                              <input
+                                                value={editSubDraft.title}
+                                                onChange={(e) => setEditSubDraft((d) => ({ ...d, title: e.target.value }))}
+                                                placeholder="Lesson title"
+                                                className="sm:col-span-8 h-[34px] px-2.5 rounded-[8px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[12.5px]"
+                                              />
+                                              <input
+                                                type="number"
+                                                min={0}
+                                                value={editSubDraft.duration_seconds}
+                                                onChange={(e) => setEditSubDraft((d) => ({ ...d, duration_seconds: e.target.value }))}
+                                                placeholder="Duration (sec)"
+                                                className="sm:col-span-4 h-[34px] px-2.5 rounded-[8px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[12.5px]"
+                                              />
+                                            </div>
+                                            <input
+                                              value={editSubDraft.video_url}
+                                              onChange={(e) => setEditSubDraft((d) => ({ ...d, video_url: e.target.value }))}
+                                              placeholder="YouTube Unlisted URL (youtu.be/... or youtube.com/watch?v=...)"
+                                              className="w-full h-[34px] px-2.5 rounded-[8px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[12.5px]"
+                                            />
+                                            <input
+                                              value={editSubDraft.pdf_url}
+                                              onChange={(e) => setEditSubDraft((d) => ({ ...d, pdf_url: e.target.value }))}
+                                              placeholder="PDF notes URL (Google Drive or HTTPS)"
+                                              className="w-full h-[34px] px-2.5 rounded-[8px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[12.5px]"
+                                            />
+                                            <div className="flex justify-end gap-2">
+                                              <button
+                                                type="button"
+                                                onClick={() => setEditingSubId(null)}
+                                                className="px-3 h-[32px] rounded-[8px] border border-[var(--mw-border-strong)] text-[12px]"
+                                              >
+                                                Cancel
+                                              </button>
+                                              <button
+                                                type="button"
+                                                onClick={async () => {
+                                                  const ok = await updateCurriculumItem({
+                                                    entity: "submodule",
+                                                    item_id: s.id,
+                                                    title: editSubDraft.title.trim() || s.title,
+                                                    duration_seconds: Math.max(
+                                                      0,
+                                                      Number.parseInt(editSubDraft.duration_seconds || "0", 10) || 0
+                                                    ),
+                                                    video_url: editSubDraft.video_url.trim() || null,
+                                                    pdf_url: editSubDraft.pdf_url.trim() || null,
+                                                  });
+                                                  if (ok) setEditingSubId(null);
+                                                }}
+                                                className="px-3 h-[32px] rounded-[8px] bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[12px] font-medium"
+                                              >
+                                                Save media
+                                              </button>
+                                            </div>
+                                          </div>
+                                        )}
+                                      </li>
+                                    );
+                                  })}
                                 {currData.quizzes
                                   .filter((q) => q.module_id === m.id)
-                                  .map((q) => (
-                                    <li key={q.id} className="flex items-center justify-between text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)]">
-                                      <span>Quiz: {q.title}</span>
-                                      <button
-                                        type="button"
-                                        onClick={() => removeCurriculumItem("quiz", q.id)}
-                                      >
-                                        <X className="w-3 h-3" />
-                                      </button>
+                                  .map((q) => {
+                                    const isEditingQuiz = editingQuizId === q.id;
+                                    return (
+                                    <li key={q.id} className="space-y-2 py-1 text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)]">
+                                      <div className="flex items-center justify-between gap-2">
+                                        <span className="truncate">Quiz: {q.title}</span>
+                                        <div className="flex items-center gap-2 shrink-0">
+                                          <button
+                                            type="button"
+                                            onClick={() => {
+                                              if (isEditingQuiz) {
+                                                setEditingQuizId(null);
+                                              } else {
+                                                setEditingQuizId(q.id);
+                                                setEditQuizTitle(q.title);
+                                              }
+                                            }}
+                                            className="text-[11.5px] font-medium hover:underline"
+                                          >
+                                            {isEditingQuiz ? "Close" : "Rename"}
+                                          </button>
+                                          <button
+                                            type="button"
+                                            onClick={() => removeCurriculumItem("quiz", q.id)}
+                                            aria-label={`Delete quiz ${q.title}`}
+                                          >
+                                            <X className="w-3 h-3" />
+                                          </button>
+                                        </div>
+                                      </div>
+                                      {isEditingQuiz && (
+                                        <div className="flex gap-2">
+                                          <input
+                                            value={editQuizTitle}
+                                            onChange={(e) => setEditQuizTitle(e.target.value)}
+                                            placeholder="Quiz title…"
+                                            className="flex-1 h-[32px] px-2.5 rounded-[8px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[12.5px] text-[var(--mw-ink)]"
+                                          />
+                                          <button
+                                            type="button"
+                                            onClick={() => setEditingQuizId(null)}
+                                            className="px-2.5 h-[32px] rounded-[8px] border border-[var(--mw-border-strong)] text-[12px] text-[var(--mw-ink)]"
+                                          >
+                                            Cancel
+                                          </button>
+                                          <button
+                                            type="button"
+                                            onClick={async () => {
+                                              const nextTitle = editQuizTitle.trim();
+                                              if (!nextTitle) return;
+                                              const ok = await updateCurriculumItem({
+                                                entity: "quiz",
+                                                item_id: q.id,
+                                                title: nextTitle,
+                                              });
+                                              if (ok) setEditingQuizId(null);
+                                            }}
+                                            className="px-2.5 h-[32px] rounded-[8px] bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[12px] font-medium"
+                                          >
+                                            Save
+                                          </button>
+                                        </div>
+                                      )}
                                     </li>
-                                  ))}
+                                    );
+                                  })}
                               </ul>
                             </div>
-                          ))
+                            );
+                          })
                         )}
                       </div>
                     </>

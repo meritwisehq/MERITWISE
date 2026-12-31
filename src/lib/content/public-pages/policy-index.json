@@ -1,0 +1,29 @@
+{
+  "Core": [
+    "/terms",
+    "/legal-information",
+    "/disclaimer",
+    "/acceptable-use",
+    "/code-of-conduct",
+    "/promotional-terms"
+  ],
+  "Privacy and data": [
+    "/privacy",
+    "/cookie-policy",
+    "/childrens-privacy",
+    "/account-deletion",
+    "/accessibility"
+  ],
+  "Payments and redressal": [
+    "/payment-policy",
+    "/refund-policy",
+    "/shipping-delivery",
+    "/grievance"
+  ],
+  "Academic standards and rights": [
+    "/certification-policy",
+    "/assessment-policy",
+    "/academic-integrity",
+    "/intellectual-property"
+  ]
+}
