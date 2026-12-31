@@ -115,6 +115,86 @@ export function AdminOperationsPanels({
   const [learnersLoading, setLearnersLoading] = useState(false);
   const [learnersError, setLearnersError] = useState<string | null>(null);
 
+  // Live Certificate Registry state
+  const [credSearch, setCredSearch] = useState("");
+  const [credFilter, setCredFilter] = useState<"all" | "issued" | "revoked" | "superseded">("all");
+  const [credentials, setCredentials] = useState<
+    Array<{
+      id: string;
+      public_code: string;
+      recipient_name: string;
+      course_title: string;
+      classification: string | null;
+      status: string;
+      issued_at: string | null;
+      revoked_reason: string | null;
+      created_at: string;
+    }>
+  >([]);
+  const [credsLoading, setCredsLoading] = useState(false);
+  const [credsError, setCredsError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (section !== "credentials") return;
+    let active = true;
+    setCredsLoading(true);
+    setCredsError(null);
+    const timer = setTimeout(() => {
+      const params = new URLSearchParams();
+      if (credFilter !== "all") params.set("status", credFilter);
+      if (credSearch.trim()) params.set("q", credSearch.trim());
+      const qs = params.toString() ? `?${params.toString()}` : "";
+      fetch(`/api/admin/credentials${qs}`)
+        .then((res) => res.json())
+        .then((json) => {
+          if (!active) return;
+          if (json?.ok && Array.isArray(json.data?.credentials)) {
+            setCredentials(json.data.credentials);
+          } else {
+            setCredsError(json?.error?.message ?? "Failed to load credentials.");
+          }
+          setCredsLoading(false);
+        })
+        .catch(() => {
+          if (!active) return;
+          setCredsError("Network error while loading credentials.");
+          setCredsLoading(false);
+        });
+    }, 220);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [section, credFilter, credSearch]);
+
+  const updateCredentialStatus = async (id: string, status: "issued" | "revoked") => {
+    try {
+      const res = await fetch("/api/admin/credentials", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id,
+          status,
+          revokedReason: status === "revoked" ? "Revoked via Admin Certificate Registry" : undefined,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json?.ok) {
+        setCredsError(json?.error?.message ?? "Could not update credential status.");
+        return;
+      }
+      setCredentials((prev) =>
+        prev.map((c) =>
+          c.id === id
+            ? { ...c, status: json.data.credential.status, revoked_reason: json.data.credential.revoked_reason }
+            : c
+        )
+      );
+    } catch {
+      setCredsError("Network error while updating credential.");
+    }
+  };
+
   useEffect(() => {
     if (section !== "support") return;
     let active = true;
@@ -361,6 +441,123 @@ export function AdminOperationsPanels({
             <p className="text-[15px] font-medium text-[var(--mw-ink)]">Zero repeat unlock email</p>
             <p className="text-[12.5px] text-[var(--mw-ink-muted)]">Old code marked Superseded</p>
           </div>
+        </div>
+
+        <div className="border-t border-[var(--mw-border)] pt-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="relative flex-1 min-w-[220px] max-w-md">
+              <Search className="w-4 h-4 text-[var(--mw-ink-subtle)] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="search"
+                value={credSearch}
+                onChange={(e) => setCredSearch(e.target.value)}
+                placeholder="Search credential ID, learner, or course…"
+                className="w-full min-h-[40px] pl-10 pr-4 rounded-[12px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[13.5px]"
+              />
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {(["all", "issued", "revoked", "superseded"] as const).map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => setCredFilter(s)}
+                  className={cn(
+                    "min-h-[34px] px-3 rounded-full text-[12px] font-medium capitalize border",
+                    credFilter === s
+                      ? "bg-[var(--mw-ink)] text-[var(--mw-bg)] border-transparent"
+                      : "border-[var(--mw-border-strong)] text-[var(--mw-ink-muted)]"
+                  )}
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {credsError && (
+            <div className="rounded-[14px] border border-[var(--mw-danger)]/30 bg-[var(--mw-danger-bg)] p-4 text-[13.5px] text-[var(--mw-danger)]">
+              {credsError}
+            </div>
+          )}
+
+          {credsLoading ? (
+            <div className="rounded-[16px] border border-[var(--mw-border)] p-6 text-[14px] text-[var(--mw-ink-muted)]">
+              Loading credential registry…
+            </div>
+          ) : credentials.length === 0 ? (
+            <div className="rounded-[16px] border border-[var(--mw-border)] p-6 text-[14px] text-[var(--mw-ink-muted)]">
+              No {credFilter === "all" ? "" : `${credFilter} `}credentials found in{" "}
+              <code>public.credentials</code> yet. Issued certificates appear here automatically
+              after learners pass their final MCQ assessment.
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-[13.5px] border-collapse">
+                <thead>
+                  <tr className="border-b border-[var(--mw-border)] text-[var(--mw-ink-subtle)]">
+                    <th className="py-2.5 pr-4">Code</th>
+                    <th className="py-2.5 pr-4">Recipient</th>
+                    <th className="py-2.5 pr-4">Course</th>
+                    <th className="py-2.5 pr-4">Status</th>
+                    <th className="py-2.5 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--mw-border)]">
+                  {credentials.map((c) => (
+                    <tr key={c.id}>
+                      <td className="py-3 pr-4 font-mono text-[12px] text-[var(--mw-ink)]">
+                        {c.public_code}
+                      </td>
+                      <td className="py-3 pr-4 font-medium text-[var(--mw-ink)]">
+                        {c.recipient_name}
+                      </td>
+                      <td className="py-3 pr-4 text-[var(--mw-ink-muted)]">{c.course_title}</td>
+                      <td className="py-3 pr-4 capitalize">
+                        <span
+                          className={cn(
+                            "text-[11.5px] font-medium px-2.5 py-0.5 rounded-full",
+                            c.status === "issued"
+                              ? "bg-[var(--mw-success-bg)] text-[var(--mw-success)]"
+                              : c.status === "revoked"
+                              ? "bg-[var(--mw-danger-bg)] text-[var(--mw-danger)]"
+                              : "bg-[var(--mw-surface-muted)] text-[var(--mw-ink-muted)]"
+                          )}
+                        >
+                          {c.status}
+                        </span>
+                      </td>
+                      <td className="py-3 text-right space-x-2 whitespace-nowrap">
+                        <Link
+                          href={`/verify/${encodeURIComponent(c.public_code)}`}
+                          className="text-[12.5px] underline text-[var(--mw-ink-muted)] hover:text-[var(--mw-ink)]"
+                        >
+                          Verify
+                        </Link>
+                        {c.status === "issued" && (
+                          <button
+                            type="button"
+                            onClick={() => updateCredentialStatus(c.id, "revoked")}
+                            className="text-[12.5px] font-medium text-[var(--mw-danger)] hover:underline"
+                          >
+                            Revoke
+                          </button>
+                        )}
+                        {c.status === "revoked" && (
+                          <button
+                            type="button"
+                            onClick={() => updateCredentialStatus(c.id, "issued")}
+                            className="text-[12.5px] font-medium text-[var(--mw-success)] hover:underline"
+                          >
+                            Restore
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       </section>
     );
