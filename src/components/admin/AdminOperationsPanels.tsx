@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   CheckCircle2,
@@ -74,6 +74,61 @@ export function AdminOperationsPanels({
   const [ticketFilter, setTicketFilter] = useState<"all" | "open" | "resolved">("all");
   const [flagMaintenance, setFlagMaintenance] = useState(false);
   const [flagPauseSales, setFlagPauseSales] = useState(false);
+  const [flagsStatus, setFlagsStatus] = useState<"idle" | "loading" | "saving" | "saved" | "error">("idle");
+  const [flagsError, setFlagsError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (section !== "settings") return;
+    let active = true;
+    setFlagsStatus("loading");
+    fetch("/api/admin/settings")
+      .then((res) => res.json())
+      .then((json) => {
+        if (!active) return;
+        if (json?.ok && json.data) {
+          setFlagPauseSales(Boolean(json.data.pauseNewSales));
+          setFlagMaintenance(Boolean(json.data.maintenanceMode));
+          setFlagsStatus("idle");
+        } else {
+          setFlagsStatus("error");
+          setFlagsError(json?.error?.message ?? "Unable to load saved settings.");
+        }
+      })
+      .catch(() => {
+        if (!active) return;
+        setFlagsStatus("error");
+        setFlagsError("Unable to load saved settings.");
+      });
+    return () => {
+      active = false;
+    };
+  }, [section]);
+
+  const updateFlag = async (patch: { pauseNewSales?: boolean; maintenanceMode?: boolean }) => {
+    setFlagsStatus("saving");
+    setFlagsError(null);
+    if (typeof patch.pauseNewSales === "boolean") setFlagPauseSales(patch.pauseNewSales);
+    if (typeof patch.maintenanceMode === "boolean") setFlagMaintenance(patch.maintenanceMode);
+    try {
+      const res = await fetch("/api/admin/settings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(patch),
+      });
+      const json = await res.json();
+      if (!res.ok || !json?.ok) {
+        setFlagsStatus("error");
+        setFlagsError(json?.error?.message ?? "Could not save setting.");
+        return;
+      }
+      setFlagPauseSales(Boolean(json.data.pauseNewSales));
+      setFlagMaintenance(Boolean(json.data.maintenanceMode));
+      setFlagsStatus("saved");
+    } catch {
+      setFlagsStatus("error");
+      setFlagsError("Network error while saving setting.");
+    }
+  };
 
   const selectedCourse = courses.find((c) => c.id === selectedCourseId) ?? courses[0] ?? null;
 
@@ -405,15 +460,36 @@ export function AdminOperationsPanels({
   // settings
   return (
     <section className="mw-surface rounded-[22px] p-6 space-y-6">
-      <div className="space-y-1">
-        <h2 className="text-[20px] font-semibold text-[var(--mw-ink)] flex items-center gap-2">
-          <Settings className="w-5 h-5 text-[var(--mw-gold)]" />
-          Platform Settings &amp; Safeguards
-        </h2>
-        <p className="text-[13.5px] text-[var(--mw-ink-muted)] max-w-2xl">
-          Locale, mail transport contract, provider health, and operational circuit breakers. Secrets
-          are never displayed in the browser.
-        </p>
+      <div className="space-y-1 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="text-[20px] font-semibold text-[var(--mw-ink)] flex items-center gap-2">
+            <Settings className="w-5 h-5 text-[var(--mw-gold)]" />
+            Platform Settings &amp; Safeguards
+          </h2>
+          <p className="text-[13.5px] text-[var(--mw-ink-muted)] max-w-2xl">
+            Persisted in Supabase (<code>public.site_settings</code>). Changes take effect
+            immediately across checkout and the global header. Secrets are never displayed in the
+            browser.
+          </p>
+        </div>
+        {flagsStatus !== "idle" && (
+          <span
+            role="status"
+            className={cn(
+              "text-[12px] font-medium px-3 py-1 rounded-full shrink-0",
+              flagsStatus === "saved"
+                ? "bg-[var(--mw-success-bg)] text-[var(--mw-success)]"
+                : flagsStatus === "error"
+                ? "bg-[var(--mw-danger-bg)] text-[var(--mw-danger)]"
+                : "bg-[var(--mw-surface-muted)] text-[var(--mw-ink-muted)]"
+            )}
+          >
+            {flagsStatus === "loading" && "Loading…"}
+            {flagsStatus === "saving" && "Saving…"}
+            {flagsStatus === "saved" && "Saved to Supabase"}
+            {flagsStatus === "error" && (flagsError ?? "Error")}
+          </span>
+        )}
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -421,13 +497,15 @@ export function AdminOperationsPanels({
           <div>
             <p className="text-[14.5px] font-medium text-[var(--mw-ink)]">Pause new course sales</p>
             <p className="text-[12.5px] text-[var(--mw-ink-muted)] mt-0.5">
-              Captured orders, webhooks, reconciliation, and earned credentials continue running.
+              Blocks new checkout orders server-side. Captured orders, webhooks, reconciliation, and
+              earned credentials continue running.
             </p>
           </div>
           <input
             type="checkbox"
             checked={flagPauseSales}
-            onChange={(e) => setFlagPauseSales(e.target.checked)}
+            disabled={flagsStatus === "loading" || flagsStatus === "saving"}
+            onChange={(e) => updateFlag({ pauseNewSales: e.target.checked })}
             className="mt-1 h-4 w-4 accent-[var(--mw-gold)]"
           />
         </label>
@@ -436,13 +514,14 @@ export function AdminOperationsPanels({
           <div>
             <p className="text-[14.5px] font-medium text-[var(--mw-ink)]">Maintenance banner</p>
             <p className="text-[12.5px] text-[var(--mw-ink-muted)] mt-0.5">
-              Preview-only local toggle until wired to persisted feature flags.
+              Displays a live notice bar across the top of the website for all visitors.
             </p>
           </div>
           <input
             type="checkbox"
             checked={flagMaintenance}
-            onChange={(e) => setFlagMaintenance(e.target.checked)}
+            disabled={flagsStatus === "loading" || flagsStatus === "saving"}
+            onChange={(e) => updateFlag({ maintenanceMode: e.target.checked })}
             className="mt-1 h-4 w-4 accent-[var(--mw-gold)]"
           />
         </label>
