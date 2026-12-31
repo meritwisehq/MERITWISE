@@ -77,6 +77,119 @@ export function AdminOperationsPanels({
   const [flagsStatus, setFlagsStatus] = useState<"idle" | "loading" | "saving" | "saved" | "error">("idle");
   const [flagsError, setFlagsError] = useState<string | null>(null);
 
+  // Live Support Inbox state
+  const [tickets, setTickets] = useState<
+    Array<{
+      id: string;
+      reference_code: string;
+      category: string;
+      subject: string;
+      description: string;
+      status: string;
+      priority: string;
+      requester_name: string | null;
+      reply_contact: string | null;
+      created_at: string;
+    }>
+  >([]);
+  const [ticketsLoading, setTicketsLoading] = useState(false);
+  const [ticketsError, setTicketsError] = useState<string | null>(null);
+
+  // Live People directory state
+  const [learners, setLearners] = useState<
+    Array<{
+      id: string;
+      displayName: string | null;
+      certificateName: string | null;
+      handle: string | null;
+      college: string | null;
+      city: string | null;
+      state: string | null;
+      passportPublic: boolean;
+      createdAt: string;
+      enrollmentsCount: number;
+      credentialsCount: number;
+      ordersCount: number;
+    }>
+  >([]);
+  const [learnersLoading, setLearnersLoading] = useState(false);
+  const [learnersError, setLearnersError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (section !== "support") return;
+    let active = true;
+    setTicketsLoading(true);
+    setTicketsError(null);
+    const qs = ticketFilter === "all" ? "" : `?status=${ticketFilter}`;
+    fetch(`/api/admin/support${qs}`)
+      .then((res) => res.json())
+      .then((json) => {
+        if (!active) return;
+        if (json?.ok && Array.isArray(json.data?.tickets)) {
+          setTickets(json.data.tickets);
+        } else {
+          setTicketsError(json?.error?.message ?? "Failed to load tickets.");
+        }
+        setTicketsLoading(false);
+      })
+      .catch(() => {
+        if (!active) return;
+        setTicketsError("Network error while loading tickets.");
+        setTicketsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [section, ticketFilter]);
+
+  const updateTicketStatus = async (id: string, status: string) => {
+    try {
+      const res = await fetch("/api/admin/support", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, status }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json?.ok) {
+        setTicketsError(json?.error?.message ?? "Failed to update ticket status.");
+        return;
+      }
+      setTickets((prev) => prev.map((t) => (t.id === id ? { ...t, status } : t)));
+    } catch {
+      setTicketsError("Network error while updating ticket.");
+    }
+  };
+
+  useEffect(() => {
+    if (section !== "people") return;
+    let active = true;
+    setLearnersLoading(true);
+    setLearnersError(null);
+    const timer = setTimeout(() => {
+      const qs = search.trim() ? `?q=${encodeURIComponent(search.trim())}` : "";
+      fetch(`/api/admin/people${qs}`)
+        .then((res) => res.json())
+        .then((json) => {
+          if (!active) return;
+          if (json?.ok && Array.isArray(json.data?.learners)) {
+            setLearners(json.data.learners);
+          } else {
+            setLearnersError(json?.error?.message ?? "Failed to load learner directory.");
+          }
+          setLearnersLoading(false);
+        })
+        .catch(() => {
+          if (!active) return;
+          setLearnersError("Network error while loading learners.");
+          setLearnersLoading(false);
+        });
+    }, 220);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [section, search]);
+
   useEffect(() => {
     if (section !== "settings") return;
     let active = true;
@@ -316,8 +429,8 @@ export function AdminOperationsPanels({
             People &amp; Learner Records
           </h2>
           <p className="text-[13.5px] text-[var(--mw-ink-muted)] max-w-2xl">
-            Search learner profiles by ID, name, or verified handle to inspect consents,
-            enrollments, attempts, entitlements, credentials, and deletion requests.
+            Live directory from <code>public.profiles</code> with enrollment, order, and credential
+            counts. Search by ID, name, or handle.
           </p>
         </div>
         <div className="relative max-w-md">
@@ -330,11 +443,60 @@ export function AdminOperationsPanels({
             className="w-full min-h-[42px] pl-10 pr-4 rounded-[12px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[14px]"
           />
         </div>
-        <div className="rounded-[16px] border border-[var(--mw-border)] p-6 text-[14px] text-[var(--mw-ink-muted)]">
-          {search.trim()
-            ? `No live learner records loaded for "${search.trim()}". Connect SUPABASE_SECRET_KEY and bootstrap your first super_admin to query public.profiles.`
-            : "Live learner directory activates once SUPABASE_SECRET_KEY is configured and Google OAuth sign-ins begin."}
-        </div>
+
+        {learnersError && (
+          <div className="rounded-[14px] border border-[var(--mw-danger)]/30 bg-[var(--mw-danger-bg)] p-4 text-[13.5px] text-[var(--mw-danger)]">
+            {learnersError}
+          </div>
+        )}
+
+        {learnersLoading ? (
+          <div className="rounded-[16px] border border-[var(--mw-border)] p-6 text-[14px] text-[var(--mw-ink-muted)]">
+            Loading learner records…
+          </div>
+        ) : learners.length === 0 ? (
+          <div className="rounded-[16px] border border-[var(--mw-border)] p-6 text-[14px] text-[var(--mw-ink-muted)]">
+            {search.trim()
+              ? `No learners matched "${search.trim()}".`
+              : "No learner profiles recorded yet."}
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-[13.5px] border-collapse">
+              <thead>
+                <tr className="border-b border-[var(--mw-border)] text-[var(--mw-ink-subtle)]">
+                  <th className="py-2.5 pr-4">Learner</th>
+                  <th className="py-2.5 pr-4">Handle</th>
+                  <th className="py-2.5 pr-4">Location / College</th>
+                  <th className="py-2.5 pr-4">Enrollments</th>
+                  <th className="py-2.5 pr-4">Paid Orders</th>
+                  <th className="py-2.5">Certificates</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--mw-border)]">
+                {learners.map((l) => (
+                  <tr key={l.id}>
+                    <td className="py-3 pr-4">
+                      <p className="font-medium text-[var(--mw-ink)]">
+                        {l.displayName ?? l.certificateName ?? "Unnamed learner"}
+                      </p>
+                      <p className="font-mono text-[11.5px] text-[var(--mw-ink-subtle)]">{l.id}</p>
+                    </td>
+                    <td className="py-3 pr-4 text-[var(--mw-ink-muted)]">
+                      {l.handle ? `@${l.handle}` : "—"}
+                    </td>
+                    <td className="py-3 pr-4 text-[var(--mw-ink-muted)]">
+                      {[l.college, l.city, l.state].filter(Boolean).join(" · ") || "—"}
+                    </td>
+                    <td className="py-3 pr-4 tabular">{l.enrollmentsCount}</td>
+                    <td className="py-3 pr-4 tabular">{l.ordersCount}</td>
+                    <td className="py-3 tabular">{l.credentialsCount}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
     );
   }
@@ -390,8 +552,8 @@ export function AdminOperationsPanels({
               Support &amp; Grievance Inbox
             </h2>
             <p className="text-[13.5px] text-[var(--mw-ink-muted)] max-w-2xl">
-              In-app ticket triage for payments, media issues, name corrections, fraud reports, and
-              privacy/grievance requests (48-hour acknowledgement / 1-month redress targets).
+              Live queue from <code>public.support_tickets</code> (48-hour acknowledgement / 1-month
+              redress targets).
             </p>
           </div>
           <div className="flex gap-1.5">
@@ -412,11 +574,68 @@ export function AdminOperationsPanels({
             ))}
           </div>
         </div>
-        <div className="rounded-[16px] border border-[var(--mw-border)] p-6 text-[14px] text-[var(--mw-ink-muted)]">
-          No {ticketFilter === "all" ? "" : `${ticketFilter} `}tickets in queue. Incoming requests
-          submitted via <code>/support</code>, <code>/grievance</code>, and{" "}
-          <code>/report-fraud</code> persist to <code>public.support_tickets</code>.
-        </div>
+
+        {ticketsError && (
+          <div className="rounded-[14px] border border-[var(--mw-danger)]/30 bg-[var(--mw-danger-bg)] p-4 text-[13.5px] text-[var(--mw-danger)]">
+            {ticketsError}
+          </div>
+        )}
+
+        {ticketsLoading ? (
+          <div className="rounded-[16px] border border-[var(--mw-border)] p-6 text-[14px] text-[var(--mw-ink-muted)]">
+            Loading support tickets…
+          </div>
+        ) : tickets.length === 0 ? (
+          <div className="rounded-[16px] border border-[var(--mw-border)] p-6 text-[14px] text-[var(--mw-ink-muted)]">
+            No {ticketFilter === "all" ? "" : `${ticketFilter} `}tickets in queue. Incoming
+            requests submitted via <code>/support</code> and <code>/help</code> appear here
+            automatically.
+          </div>
+        ) : (
+          <div className="divide-y divide-[var(--mw-border)] border-y border-[var(--mw-border)]">
+            {tickets.map((t) => (
+              <article key={t.id} className="py-4 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                <div className="space-y-1 max-w-2xl">
+                  <div className="flex flex-wrap items-center gap-2 text-[12px]">
+                    <span className="font-mono text-[var(--mw-ink-subtle)]">{t.reference_code}</span>
+                    <span className="capitalize px-2 py-0.5 rounded-full bg-[var(--mw-surface-muted)] text-[var(--mw-ink-muted)]">
+                      {t.category}
+                    </span>
+                    <span className="text-[var(--mw-ink-subtle)]">
+                      {new Intl.DateTimeFormat("en-IN", {
+                        timeZone: "Asia/Kolkata",
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                      }).format(new Date(t.created_at))}
+                    </span>
+                  </div>
+                  <p className="text-[15px] font-medium text-[var(--mw-ink)]">{t.subject}</p>
+                  <p className="text-[13.5px] text-[var(--mw-ink-muted)] whitespace-pre-line">
+                    {t.description}
+                  </p>
+                  {(t.requester_name || t.reply_contact) && (
+                    <p className="text-[12.5px] text-[var(--mw-ink-subtle)]">
+                      {[t.requester_name, t.reply_contact].filter(Boolean).join(" · ")}
+                    </p>
+                  )}
+                </div>
+                <select
+                  aria-label={`Status for ${t.reference_code}`}
+                  value={t.status}
+                  onChange={(e) => updateTicketStatus(t.id, e.target.value)}
+                  className="h-[38px] px-3 rounded-[10px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] text-[13px] capitalize shrink-0"
+                >
+                  <option value="open">Open</option>
+                  <option value="in_progress">In progress</option>
+                  <option value="waiting">Waiting</option>
+                  <option value="resolved">Resolved</option>
+                  <option value="closed">Closed</option>
+                </select>
+              </article>
+            ))}
+          </div>
+        )}
       </section>
     );
   }
