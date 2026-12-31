@@ -2,7 +2,6 @@ import React from "react";
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
 import { StudentShell } from "@/components/layout/StudentShell";
-import { PrintPageButton } from "@/components/public/PrintPageButton";
 import { createServerSupabaseClient, getCurrentUser } from "@/lib/supabase/server";
 import { formatINR } from "@/lib/format";
 
@@ -165,7 +164,14 @@ export default async function PurchasesPage() {
                       Open course
                     </Link>
                   )}
-                  <PrintPageButton />
+                  <a
+                    href={`/api/orders/${encodeURIComponent(order.order_number)}/receipt`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-4 rounded-full border border-[var(--mw-border-strong)] text-[13px] font-medium hover:bg-[var(--mw-bg-alt)] transition-colors"
+                  >
+                    Print / Save PDF
+                  </a>
                   <Link
                     href={`/purchases/${encodeURIComponent(order.order_number)}`}
                     className="inline-flex items-center justify-center min-h-[40px] px-4 rounded-full border border-[var(--mw-border-strong)] text-[13px] font-medium"
