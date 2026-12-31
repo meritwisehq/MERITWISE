@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/constants";
 
 /**
- * Public crawling allowed for Googlebot, Bingbot, and OAI-SearchBot.
+ * Public crawling allowed for search and AI answer/discovery engines.
  * Excludes private learner workspaces, admin, checkout, exams, APIs, and individual /verify/[code] results.
  */
 export default function robots(): MetadataRoute.Robots {
@@ -28,13 +28,25 @@ export default function robots(): MetadataRoute.Robots {
     "/verify/",
   ];
 
+  const allowBots = [
+    "Googlebot",
+    "Bingbot",
+    "OAI-SearchBot",
+    "GPTBot",
+    "PerplexityBot",
+    "ClaudeBot",
+    "Google-Extended",
+    "Applebot-Extended",
+    "*",
+  ];
+
   return {
-    rules: [
-      { userAgent: "Googlebot", allow: "/", disallow },
-      { userAgent: "Bingbot", allow: "/", disallow },
-      { userAgent: "OAI-SearchBot", allow: "/", disallow },
-      { userAgent: "*", allow: "/", disallow },
-    ],
+    rules: allowBots.map((userAgent) => ({
+      userAgent,
+      allow: "/",
+      disallow,
+    })),
     sitemap: `${SITE_URL}/sitemap.xml`,
+    host: SITE_URL,
   };
 }

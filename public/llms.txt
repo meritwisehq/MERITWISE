@@ -1,0 +1,38 @@
+# MERITWISE
+
+> MERITWISE is a digital learning and professional certification platform owned and operated by AXIOMIS TECHNOLOGIES (India). It offers one-time paid, self-paced courses in INR with structured curriculum, included graded assessments, and permanent QR-verifiable digital certificates.
+
+## Core Pages
+- [Home](https://meritwise.in/): Platform overview, featured courses, academic schools, and certification standards.
+- [Courses](https://meritwise.in/courses): Full catalogue of published self-paced courses with transparent INR pricing.
+- [How It Works](https://meritwise.in/how-it-works): Enrollment, self-paced study, assessment, and certificate issuance flow.
+- [Certification](https://meritwise.in/certification): Assessment criteria, digital certificate format, and verification details.
+- [Verify a Certificate](https://meritwise.in/verify): Public, no-login credential verifier supporting IDs in `MW-XXXX-XXXX-XXXX` format.
+- [For Employers](https://meritwise.in/for-employers): How recruiters and institutions confirm issued MERITWISE credentials.
+- [Academic Schools](https://meritwise.in/schools): Core disciplines organizing the MERITWISE curriculum.
+- [Help Centre](https://meritwise.in/help): FAQs, contact details, fraud reporting, and grievance redressal.
+- [About](https://meritwise.in/about): Background on MERITWISE and operator AXIOMIS TECHNOLOGIES.
+
+## Key Facts
+- Operator: AXIOMIS TECHNOLOGIES (https://axiomis.in)
+- Primary Domain: https://meritwise.in
+- Region / Currency: India (`en-IN`), INR (`₹`)
+- Time Zone: Asia/Kolkata (IST)
+- Pricing Model: One-time all-inclusive course fee; reassessments included at no extra cost after cooldown.
+- Verification Format: Ambiguity-free Base32 public Credential ID (`MW-XXXX-XXXX-XXXX`) with embedded QR code on issued A4 landscape PDF certificates.
+- Contact: support@meritwise.in | hello@meritwise.in
+
+## MERITWISE Journal (Editorial)
+- [Journal Index](https://meritwise.in/blog): Essays on careers, technology, design, data analysis, and verifiable credentials.
+- [Proof Over Paper: How Hiring Managers Actually Evaluate Self-Taught Talent](https://meritwise.in/blog/proof-over-paper-how-hiring-managers-evaluate-skills): How verifiable assessments and practical artefacts outweigh generic completion badges.
+- [Interface Typography That Reads Like a Modern Broadsheet](https://meritwise.in/blog/interface-typography-that-reads-like-a-broadsheet): Editorial hierarchy, line-length discipline, and light/dark mode contrast.
+- [Accessibility Is Craft, Not a Post-Launch Checklist](https://meritwise.in/blog/accessibility-is-craft-not-a-checklist): Keyboard shortcuts, focus trapping, and semantic ARIA roles.
+- [Five SQL Habits That Separate Analysts From Query Writers](https://meritwise.in/blog/sql-habits-that-separate-analysts-from-query-writers): Grain awareness, readable CTEs, and join validation.
+- [Inside QR-Verifiable Credentials: Anatomy of a Trustworthy Certificate](https://meritwise.in/blog/inside-qr-verifiable-credentials): Base32 codes, server-generated vector PDFs, and public verification.
+- [Building a Sustainable Self-Paced Study Rhythm](https://meritwise.in/blog/building-a-sustainable-self-paced-study-rhythm): Repeatable daily focused sessions and active recall.
+
+## Policies
+- [Terms of Use](https://meritwise.in/terms)
+- [Privacy Policy](https://meritwise.in/privacy)
+- [Refund Policy](https://meritwise.in/refund-policy)
+- [Copyright](https://meritwise.in/copyright)

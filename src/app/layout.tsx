@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter_Tight, Instrument_Serif, Bodoni_Moda, Playfair_Display } from "next/font/google";
-import { PRODUCTION_ORIGIN } from "@/lib/constants";
+import { BRAND, OPERATOR_ORIGIN, PRODUCTION_ORIGIN } from "@/lib/constants";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
@@ -52,7 +52,30 @@ export const metadata: Metadata = {
   description:
     "MERITWISE is a digital learning and professional certification platform owned and operated by AXIOMIS TECHNOLOGIES. One-time paid courses with included assessments and verifiable credentials.",
   applicationName: "MERITWISE",
+  authors: [{ name: BRAND.operator, url: OPERATOR_ORIGIN }],
+  creator: BRAND.operator,
+  publisher: BRAND.operator,
+  keywords: [
+    "MERITWISE",
+    "AXIOMIS TECHNOLOGIES",
+    "online certification courses India",
+    "verifiable digital certificates",
+    "QR verifiable credentials",
+    "self-paced professional courses",
+    "skill assessment certification",
+  ],
   alternates: { canonical: "/" },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
   icons: {
     icon: [
       { url: "/brand/favicon.ico", sizes: "48x48" },
@@ -70,6 +93,49 @@ export const metadata: Metadata = {
     description:
       "All-inclusive professional certification courses with structured curriculum, assessments, and verifiable credentials.",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "MERITWISE — A Product of AXIOMIS TECHNOLOGIES",
+    description:
+      "All-inclusive professional certification courses with structured curriculum, assessments, and verifiable credentials.",
+  },
+};
+
+const rootJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${PRODUCTION_ORIGIN}/#organization`,
+      name: BRAND.name,
+      url: PRODUCTION_ORIGIN,
+      logo: `${PRODUCTION_ORIGIN}/brand/icon-512.png`,
+      email: "support@meritwise.in",
+      parentOrganization: {
+        "@type": "Organization",
+        name: BRAND.operator,
+        url: OPERATOR_ORIGIN,
+      },
+      areaServed: {
+        "@type": "Country",
+        name: "India",
+      },
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${PRODUCTION_ORIGIN}/#website`,
+      url: PRODUCTION_ORIGIN,
+      name: BRAND.name,
+      description: BRAND.description,
+      inLanguage: "en-IN",
+      publisher: { "@id": `${PRODUCTION_ORIGIN}/#organization` },
+      potentialAction: {
+        "@type": "SearchAction",
+        target: `${PRODUCTION_ORIGIN}/courses?q={search_term_string}`,
+        "query-input": "required name=search_term_string",
+      },
+    },
+  ],
 };
 
 export const viewport: Viewport = {
@@ -99,6 +165,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(rootJsonLd) }}
+        />
       </head>
       <body className="antialiased bg-[var(--mw-bg)] text-[var(--mw-ink)]">
         <LiquidGlassFilters />

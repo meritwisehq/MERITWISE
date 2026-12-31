@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Clock } from "lucide-react";
+import { BRAND, PRODUCTION_ORIGIN } from "@/lib/constants";
 import {
   BLOG_POSTS,
   formatJournalDate,
@@ -25,16 +26,33 @@ export async function generateMetadata({
   if (!post) {
     return { title: "Article not found" };
   }
+  const canonicalUrl = `${PRODUCTION_ORIGIN}/blog/${post.slug}`;
+  const ogImages = post.coverImage
+    ? [{ url: `${PRODUCTION_ORIGIN}${post.coverImage}`, alt: post.coverAlt ?? post.title }]
+    : undefined;
+
   return {
     title: post.title,
     description: post.standfirst,
     alternates: { canonical: `/blog/${post.slug}` },
     openGraph: {
       type: "article",
+      locale: "en_IN",
+      url: canonicalUrl,
+      siteName: BRAND.name,
       title: post.title,
       description: post.standfirst,
       publishedTime: post.publishedAt,
+      modifiedTime: post.publishedAt,
+      section: post.desk,
       authors: [post.author],
+      images: ogImages,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: post.title,
+      description: post.standfirst,
+      images: post.coverImage ? [`${PRODUCTION_ORIGIN}${post.coverImage}`] : undefined,
     },
   };
 }
@@ -49,9 +67,61 @@ export default async function BlogArticlePage({
   if (!post) notFound();
 
   const related = getRelatedPosts(post.slug, post.desk, 3);
+  const articleUrl = `${PRODUCTION_ORIGIN}/blog/${post.slug}`;
+  const wordCount = post.sections
+    .flatMap((s) => s.paragraphs)
+    .join(" ")
+    .split(/\s+/)
+    .filter(Boolean).length;
+
+  const articleJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "@id": `${articleUrl}#article`,
+        headline: post.title,
+        description: post.standfirst,
+        url: articleUrl,
+        mainEntityOfPage: articleUrl,
+        datePublished: post.publishedAt,
+        dateModified: post.publishedAt,
+        articleSection: post.desk,
+        inLanguage: "en-IN",
+        wordCount,
+        timeRequired: `PT${post.readTimeMinutes}M`,
+        image: post.coverImage ? [`${PRODUCTION_ORIGIN}${post.coverImage}`] : undefined,
+        author: {
+          "@type": "Organization",
+          name: post.author,
+        },
+        publisher: {
+          "@type": "Organization",
+          "@id": `${PRODUCTION_ORIGIN}/#organization`,
+          name: BRAND.name,
+          logo: {
+            "@type": "ImageObject",
+            url: `${PRODUCTION_ORIGIN}/brand/icon-512.png`,
+          },
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: PRODUCTION_ORIGIN },
+          { "@type": "ListItem", position: 2, name: "Journal", item: `${PRODUCTION_ORIGIN}/blog` },
+          { "@type": "ListItem", position: 3, name: post.title, item: articleUrl },
+        ],
+      },
+    ],
+  };
 
   return (
     <article className="bg-[var(--mw-bg)] text-[var(--mw-ink)] min-h-screen">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+      />
       {/* Top editorial breadcrumb bar */}
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 pt-8 sm:pt-12">
         <div className="border-t-2 border-[var(--mw-ink)] pt-4 pb-4 border-b border-b-[var(--mw-border)] flex items-center justify-between gap-4">
