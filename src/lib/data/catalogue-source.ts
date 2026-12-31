@@ -617,9 +617,10 @@ export async function getCourseBySlug(slug: string): Promise<CourseDTO | null> {
     dto.stages = stages;
     dto.modules = modules;
 
-    // For anonymous/unpaid visitors, RLS blocks private submodules/resources tables.
-    // Load the safe public locked outline projection (titles & counts ONLY — ZERO URLs/transcripts).
-    if (modules.length === 0) {
+    // For anonymous/unpaid visitors (including signed-in learners without entitlement),
+    // RLS blocks private submodules/resources tables. Load the safe public locked
+    // outline projection (titles & counts ONLY — ZERO URLs/transcripts).
+    if (modules.length === 0 || modules.every((m) => m.submodules.length === 0)) {
       const { data: outline } = await supabase.rpc("mw_get_public_course_outline", {
         p_course_slug: slug,
       });
@@ -651,26 +652,49 @@ export async function getCourseBySlug(slug: string): Promise<CourseDTO | null> {
           title: String(s.title),
           description: "",
         }));
-        dto.modules = (o.modules ?? []).map((m) => ({
-          id: String(m.id),
-          stageId: m.stage_id ? String(m.stage_id) : null,
-          position: Number(m.position),
-          title: String(m.title),
-          description: "",
-          lessons: [],
-          submodules: (m.submodules ?? []).map((sm) => ({
+        dto.modules = (o.modules ?? []).map((m) => {
+          const mId = String(m.id);
+          const mTitle = String(m.title);
+          const lockedSubmodules: SubmoduleDTO[] = (m.submodules ?? []).map((sm) => ({
             id: String(sm.id),
             courseId,
-            moduleId: String(m.id),
+            moduleId: mId,
             position: Number(sm.position),
             title: String(sm.title),
             description: "",
             durationSeconds: Number(sm.duration_seconds ?? 0),
             videoUrl: null,
             pdfUrl: null,
-          })),
-          quizzes: [],
-        }));
+          }));
+          const lockedLessons: LessonDTO[] = lockedSubmodules.map((sm) => ({
+            id: sm.id,
+            externalId: sm.id,
+            moduleId: mId,
+            moduleTitle: mTitle,
+            position: sm.position,
+            title: sm.title,
+            kind: "reading",
+            required: true,
+            durationSeconds: sm.durationSeconds,
+            youtubeVideoId: null,
+            r2AudioKey: null,
+            notesDriveFileId: null,
+            slidesDriveFileId: null,
+            topic: mTitle,
+            summary: "",
+            transcript: null,
+          }));
+          return {
+            id: mId,
+            stageId: m.stage_id ? String(m.stage_id) : null,
+            position: Number(m.position),
+            title: mTitle,
+            description: "",
+            lessons: lockedLessons,
+            submodules: lockedSubmodules,
+            quizzes: [],
+          };
+        });
         if (o.stats) {
           dto.stats = {
             stagesCount: Number(o.stats.stages_count ?? 0),
@@ -696,7 +720,7 @@ export async function getCourseBySlug(slug: string): Promise<CourseDTO | null> {
       position: Number(r.position ?? 1),
       isPremium: Boolean(r.is_premium ?? true),
     }));
-    dto.lessonCount = modules.reduce((acc, m) => acc + m.submodules.length, 0);
+    dto.lessonCount = dto.modules.reduce((acc, m) => acc + m.submodules.length, 0);
 
     return dto;
   } catch {
