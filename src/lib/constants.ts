@@ -34,11 +34,13 @@ export type AllowedMailEvent = (typeof ALLOWED_MAIL_EVENTS)[number];
 
 export const DEFAULT_ASSESSMENT_POLICY = {
   questionsPerAttempt: 25,
-  recommendedBankSize: 100,
+  recommendedBankSize: 25,
   passPercent: 70,
   durationMinutes: 30,
   cooldownMinutes: 30,
   maxChoices: 4,
+  correctChoicesPerQuestion: 1,
+  unlimitedAttempts: true,
   negativeMarking: false,
   completionThreshold: 0.9,
 } as const;
