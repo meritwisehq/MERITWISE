@@ -19,13 +19,15 @@ interface SubjectExplorerProps {
  * in both light and dark modes (zero cool slate or blue-grey tints).
  */
 export function SubjectExplorer({ categories, courses }: SubjectExplorerProps) {
-  const populated = categories.map((cat) => {
-    const matching = courses.filter((c) => c.categorySlug === cat.slug);
-    return {
-      category: cat,
-      count: matching.length,
-    };
-  });
+  const populated = categories
+    .map((cat) => {
+      const matching = courses.filter((c) => c.categorySlug === cat.slug);
+      return {
+        category: cat,
+        count: matching.length,
+      };
+    })
+    .filter((item) => item.count > 0);
 
   if (populated.length === 0) return null;
 
@@ -78,11 +80,12 @@ export function SubjectExplorer({ categories, courses }: SubjectExplorerProps) {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.42, delay: idx * 0.05, ease: [0.22, 1, 0.36, 1] }}
+            className="h-full"
           >
             <Link
               href={`/courses?category=${encodeURIComponent(category.slug)}`}
               className={cn(
-                "group relative flex flex-col justify-between overflow-hidden rounded-[26px]",
+                "group relative flex h-full flex-col justify-between overflow-hidden rounded-[26px]",
                 "border border-[var(--mw-border)] bg-[var(--mw-surface)]",
                 "dark:bg-[var(--mw-bg-alt)] dark:border-[var(--mw-border)]",
                 "shadow-[0_18px_48px_-32px_rgba(17,17,17,0.12)]",
