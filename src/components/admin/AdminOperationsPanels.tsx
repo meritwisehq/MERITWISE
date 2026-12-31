@@ -54,7 +54,7 @@ const SCHEDULED_JOBS = [
     name: "Analytics daily IST rollups",
     endpoint: "/admin/analytics",
     cadence: "Daily 00:30 IST",
-    status: "Awaiting live Supabase traffic",
+    status: "Awaiting live traffic",
   },
 ] as const;
 
@@ -451,7 +451,7 @@ export function AdminOperationsPanels({
               </h2>
               <p className="text-[13.5px] text-[var(--mw-ink-muted)] max-w-2xl">
                 Review question banks, pass thresholds, timers, and reassessment cooldowns per
-                course. Answer keys remain strictly isolated in <code>mw_private.question_keys</code>.
+                course. Answer keys remain strictly private and never reach learner browsers.
               </p>
             </div>
             <span className="text-[12px] px-3 py-1 rounded-full bg-[var(--mw-surface-muted)] text-[var(--mw-ink-muted)]">
@@ -592,7 +592,7 @@ export function AdminOperationsPanels({
                     <input
                       value={qExplanation}
                       onChange={(e) => setQExplanation(e.target.value)}
-                      placeholder="Optional private explanation (stored in mw_private.question_keys)"
+                      placeholder="Optional private explanation (never shown to learners)"
                       className="w-full h-[40px] px-3 rounded-[10px] border border-[var(--mw-border-strong)] bg-[var(--mw-surface)] text-[13.5px]"
                     />
                     <button
@@ -741,8 +741,8 @@ export function AdminOperationsPanels({
             </div>
           ) : credentials.length === 0 ? (
             <div className="rounded-[16px] border border-[var(--mw-border)] p-6 text-[14px] text-[var(--mw-ink-muted)]">
-              No {credFilter === "all" ? "" : `${credFilter} `}credentials found in{" "}
-              <code>public.credentials</code> yet. Issued certificates appear here automatically
+              No {credFilter === "all" ? "" : `${credFilter} `}credentials found yet. Issued
+              certificates appear here automatically
               after learners pass their final MCQ assessment.
             </div>
           ) : (
@@ -881,7 +881,7 @@ export function AdminOperationsPanels({
             People &amp; Learner Records
           </h2>
           <p className="text-[13.5px] text-[var(--mw-ink-muted)] max-w-2xl">
-            Live directory from <code>public.profiles</code> with enrollment, order, and credential
+            Live learner directory with enrollment, order, and credential
             counts. Search by ID, name, or handle.
           </p>
         </div>
@@ -1004,7 +1004,7 @@ export function AdminOperationsPanels({
               Support &amp; Grievance Inbox
             </h2>
             <p className="text-[13.5px] text-[var(--mw-ink-muted)] max-w-2xl">
-              Live queue from <code>public.support_tickets</code> (48-hour acknowledgement / 1-month
+              Live support &amp; grievance queue (48-hour acknowledgement / 1-month
               redress targets).
             </p>
           </div>
@@ -1138,9 +1138,8 @@ export function AdminOperationsPanels({
             Platform Settings &amp; Safeguards
           </h2>
           <p className="text-[13.5px] text-[var(--mw-ink-muted)] max-w-2xl">
-            Persisted in Supabase (<code>public.site_settings</code>). Changes take effect
-            immediately across checkout and the global header. Secrets are never displayed in the
-            browser.
+            Changes take effect immediately across checkout and the global header. Secrets are
+            never displayed in the browser.
           </p>
         </div>
         {flagsStatus !== "idle" && (
@@ -1157,7 +1156,7 @@ export function AdminOperationsPanels({
           >
             {flagsStatus === "loading" && "Loading…"}
             {flagsStatus === "saving" && "Saving…"}
-            {flagsStatus === "saved" && "Saved to Supabase"}
+            {flagsStatus === "saved" && "Saved"}
             {flagsStatus === "error" && (flagsError ?? "Error")}
           </span>
         )}
