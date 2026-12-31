@@ -134,6 +134,122 @@ export function AdminOperationsPanels({
   const [credsLoading, setCredsLoading] = useState(false);
   const [credsError, setCredsError] = useState<string | null>(null);
 
+  // Live Assessment Question Bank state
+  const [questions, setQuestions] = useState<
+    Array<{
+      id: string;
+      topic: string;
+      difficulty: string;
+      prompt: string;
+      choices: Array<{ id: string; text: string }>;
+      approved: boolean;
+    }>
+  >([]);
+  const [qLoading, setQLoading] = useState(false);
+  const [qError, setQError] = useState<string | null>(null);
+  const [qSaving, setQSaving] = useState(false);
+  const [qPrompt, setQPrompt] = useState("");
+  const [qTopic, setQTopic] = useState("");
+  const [qDifficulty, setQDifficulty] = useState<"beginner" | "intermediate" | "advanced">("intermediate");
+  const [qChoices, setQChoices] = useState(["", "", "", ""]);
+  const [qCorrectIdx, setQCorrectIdx] = useState(0);
+  const [qExplanation, setQExplanation] = useState("");
+
+  const selectedCourse = courses.find((c) => c.id === selectedCourseId) ?? courses[0] ?? null;
+
+  useEffect(() => {
+    if (section !== "assessments") return;
+    const versionId = selectedCourse?.publishedVersionId;
+    if (!versionId) {
+      setQuestions([]);
+      setQLoading(false);
+      return;
+    }
+    let active = true;
+    setQLoading(true);
+    setQError(null);
+    fetch(`/api/admin/questions?courseVersionId=${encodeURIComponent(versionId)}`)
+      .then((res) => res.json())
+      .then((json) => {
+        if (!active) return;
+        if (json?.ok && Array.isArray(json.data)) {
+          setQuestions(json.data);
+        } else {
+          setQError(json?.error?.message ?? "Could not load questions.");
+        }
+        setQLoading(false);
+      })
+      .catch(() => {
+        if (!active) return;
+        setQError("Network error while loading questions.");
+        setQLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [section, selectedCourse?.publishedVersionId]);
+
+  const addQuestion = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const versionId = selectedCourse?.publishedVersionId;
+    if (!versionId) {
+      setQError("Publish a course version first before adding exam questions.");
+      return;
+    }
+    const ids = ["A", "B", "C", "D"];
+    setQSaving(true);
+    setQError(null);
+    try {
+      const res = await fetch("/api/admin/questions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          courseVersionId: versionId,
+          topic: qTopic.trim() || "General",
+          difficulty: qDifficulty,
+          prompt: qPrompt.trim(),
+          choices: qChoices.map((text, idx) => ({ id: ids[idx]!, text: text.trim() })),
+          correctId: ids[qCorrectIdx]!,
+          explanation: qExplanation.trim(),
+          approved: true,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json?.ok) {
+        setQError(json?.error?.message ?? "Failed to save question.");
+        setQSaving(false);
+        return;
+      }
+      setQuestions((prev) => [json.data, ...prev]);
+      setQPrompt("");
+      setQChoices(["", "", "", ""]);
+      setQCorrectIdx(0);
+      setQExplanation("");
+      setQSaving(false);
+    } catch {
+      setQError("Network error while saving question.");
+      setQSaving(false);
+    }
+  };
+
+  const deleteQuestion = async (id: string) => {
+    try {
+      const res = await fetch("/api/admin/questions", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json?.ok) {
+        setQError(json?.error?.message ?? "Failed to delete question.");
+        return;
+      }
+      setQuestions((prev) => prev.filter((q) => q.id !== id));
+    } catch {
+      setQError("Network error while deleting question.");
+    }
+  };
+
   useEffect(() => {
     if (section !== "credentials") return;
     let active = true;
@@ -323,8 +439,6 @@ export function AdminOperationsPanels({
     }
   };
 
-  const selectedCourse = courses.find((c) => c.id === selectedCourseId) ?? courses[0] ?? null;
-
   if (section === "assessments") {
     return (
       <section className="space-y-5">
@@ -362,30 +476,171 @@ export function AdminOperationsPanels({
                   {c.title}
                 </p>
                 <p className="text-[12.5px] text-[var(--mw-ink-muted)] mt-1 tabular">
-                  Pass {c.minPassPercent ?? c.assessment.passPercent}% · {c.assessment.questions} Q ·{" "}
-                  {c.assessment.durationMinutes} min
+                  Pass {c.minPassPercent ?? c.assessment?.passPercent ?? 70}% ·{" "}
+                  {c.assessment?.questions ?? 25} Q · {c.assessment?.durationMinutes ?? 30} min
                 </p>
               </button>
             ))}
           </div>
 
           {selectedCourse && (
-            <div className="border-t border-[var(--mw-border)] pt-5 flex flex-wrap items-center justify-between gap-4">
-              <div className="space-y-1">
-                <p className="text-[15px] font-semibold text-[var(--mw-ink)]">
-                  {selectedCourse.title}
-                </p>
-                <p className="text-[13px] text-[var(--mw-ink-muted)]">
-                  Cooldown: {selectedCourse.assessment.cooldownMinutes} min · Negative marking: off
-                  · Reassessment: included free with paid enrollment
-                </p>
+            <div className="border-t border-[var(--mw-border)] pt-5 space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <p className="text-[15px] font-semibold text-[var(--mw-ink)]">
+                    {selectedCourse.title}
+                  </p>
+                  <p className="text-[13px] text-[var(--mw-ink-muted)]">
+                    {questions.length} / 25 questions loaded · Cooldown:{" "}
+                    {selectedCourse.assessment?.cooldownMinutes ?? 30} min · Unlimited attempts ·
+                    70% pass default
+                  </p>
+                </div>
+                <Link
+                  href={`/assessments/${selectedCourse.slug}/instructions`}
+                  className="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-full border border-[var(--mw-border-strong)] text-[13px] font-medium"
+                >
+                  Preview instructions <ExternalLink className="w-3.5 h-3.5" />
+                </Link>
               </div>
-              <Link
-                href={`/assessments/${selectedCourse.slug}/instructions`}
-                className="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-full border border-[var(--mw-border-strong)] text-[13px] font-medium"
-              >
-                Preview instructions <ExternalLink className="w-3.5 h-3.5" />
-              </Link>
+
+              {qError && (
+                <div className="rounded-[14px] border border-[var(--mw-danger)]/30 bg-[var(--mw-danger-bg)] p-4 text-[13.5px] text-[var(--mw-danger)]">
+                  {qError}
+                </div>
+              )}
+
+              {!selectedCourse.publishedVersionId ? (
+                <div className="rounded-[16px] border border-[var(--mw-border)] p-5 text-[14px] text-[var(--mw-ink-muted)]">
+                  This course does not have a published version snapshot yet. Publish a version
+                  from Catalogue to start adding MCQ exam questions.
+                </div>
+              ) : (
+                <>
+                  <form
+                    onSubmit={addQuestion}
+                    className="rounded-[18px] border border-[var(--mw-border)] bg-[var(--mw-bg)] p-5 space-y-4"
+                  >
+                    <p className="text-[14.5px] font-semibold text-[var(--mw-ink)]">
+                      Add MCQ Question (4 options, 1 correct)
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <input
+                        value={qTopic}
+                        onChange={(e) => setQTopic(e.target.value)}
+                        placeholder="Topic (e.g. Unit economics)"
+                        required
+                        className="h-[40px] px-3 rounded-[10px] border border-[var(--mw-border-strong)] bg-[var(--mw-surface)] text-[13.5px]"
+                      />
+                      <select
+                        value={qDifficulty}
+                        onChange={(e) =>
+                          setQDifficulty(e.target.value as "beginner" | "intermediate" | "advanced")
+                        }
+                        className="h-[40px] px-3 rounded-[10px] border border-[var(--mw-border-strong)] bg-[var(--mw-surface)] text-[13.5px]"
+                      >
+                        <option value="beginner">Beginner</option>
+                        <option value="intermediate">Intermediate</option>
+                        <option value="advanced">Advanced</option>
+                      </select>
+                    </div>
+                    <textarea
+                      value={qPrompt}
+                      onChange={(e) => setQPrompt(e.target.value)}
+                      placeholder="Enter the question prompt (min 8 characters)…"
+                      required
+                      minLength={8}
+                      rows={2}
+                      className="w-full p-3 rounded-[10px] border border-[var(--mw-border-strong)] bg-[var(--mw-surface)] text-[13.5px]"
+                    />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {["A", "B", "C", "D"].map((letter, idx) => (
+                        <label
+                          key={letter}
+                          className={cn(
+                            "flex items-center gap-2 p-2.5 rounded-[10px] border bg-[var(--mw-surface)]",
+                            qCorrectIdx === idx
+                              ? "border-[var(--mw-gold)]"
+                              : "border-[var(--mw-border-strong)]"
+                          )}
+                        >
+                          <input
+                            type="radio"
+                            name="correct-choice"
+                            checked={qCorrectIdx === idx}
+                            onChange={() => setQCorrectIdx(idx)}
+                            aria-label={`Mark option ${letter} as correct`}
+                            className="accent-[var(--mw-gold)] shrink-0"
+                          />
+                          <span className="font-mono text-[12px] text-[var(--mw-ink-subtle)]">
+                            {letter}
+                          </span>
+                          <input
+                            value={qChoices[idx] ?? ""}
+                            onChange={(e) =>
+                              setQChoices((prev) =>
+                                prev.map((v, i) => (i === idx ? e.target.value : v))
+                              )
+                            }
+                            placeholder={`Option ${letter}`}
+                            required
+                            className="w-full bg-transparent text-[13.5px] focus:outline-none"
+                          />
+                        </label>
+                      ))}
+                    </div>
+                    <input
+                      value={qExplanation}
+                      onChange={(e) => setQExplanation(e.target.value)}
+                      placeholder="Optional private explanation (stored in mw_private.question_keys)"
+                      className="w-full h-[40px] px-3 rounded-[10px] border border-[var(--mw-border-strong)] bg-[var(--mw-surface)] text-[13.5px]"
+                    />
+                    <button
+                      type="submit"
+                      disabled={qSaving}
+                      className="min-h-[40px] px-5 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[13.5px] font-medium disabled:opacity-50"
+                    >
+                      {qSaving ? "Saving…" : "Save question"}
+                    </button>
+                  </form>
+
+                  {qLoading ? (
+                    <p className="text-[13.5px] text-[var(--mw-ink-muted)]">Loading questions…</p>
+                  ) : questions.length === 0 ? (
+                    <p className="text-[13.5px] text-[var(--mw-ink-muted)]">
+                      No MCQ questions added yet for this course version.
+                    </p>
+                  ) : (
+                    <div className="divide-y divide-[var(--mw-border)] border-y border-[var(--mw-border)]">
+                      {questions.map((q, idx) => (
+                        <div key={q.id} className="py-3.5 flex items-start justify-between gap-4">
+                          <div className="space-y-1">
+                            <p className="text-[12px] text-[var(--mw-ink-subtle)]">
+                              Q{idx + 1} · {q.topic} · <span className="capitalize">{q.difficulty}</span>
+                              {q.approved && (
+                                <span className="ml-2 text-[var(--mw-success)]">Approved</span>
+                              )}
+                            </p>
+                            <p className="text-[14px] font-medium text-[var(--mw-ink)]">{q.prompt}</p>
+                            <p className="text-[12.5px] text-[var(--mw-ink-muted)]">
+                              {Array.isArray(q.choices)
+                                ? q.choices.map((c) => `${c.id}: ${c.text}`).join(" · ")
+                                : ""}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => deleteQuestion(q.id)}
+                            className="text-[12.5px] text-[var(--mw-danger)] hover:underline shrink-0"
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </>
+              )}
             </div>
           )}
         </div>
