@@ -1305,7 +1305,7 @@ export function CatalogueStudio({
       {editingCourse && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
           <div className="w-full max-w-[920px] max-h-[92vh] rounded-[20px] border border-[var(--mw-border)] bg-[var(--mw-surface)] flex flex-col overflow-hidden">
-            <div className="px-6 py-4 border-b border-[var(--mw-border)] flex items-center justify-between gap-4">
+            <div className="shrink-0 px-6 py-4 border-b border-[var(--mw-border)] flex items-center justify-between gap-4">
               <div>
                 <h2 className="text-[18px] font-medium text-[var(--mw-ink)]">
                   {isNewCourse ? "Create course" : `Edit · ${editingCourse.courseCode ?? ""} ${editingCourse.title}`}
@@ -1324,7 +1324,7 @@ export function CatalogueStudio({
               </button>
             </div>
 
-            <div className="px-6 pt-3 border-b border-[var(--mw-border)] flex items-center gap-1 overflow-x-auto">
+            <div className="shrink-0 px-6 pt-2 border-b border-[var(--mw-border)] bg-[var(--mw-surface)] flex items-center gap-1.5 overflow-x-auto">
               {(
                 [
                   ["basic", "Basic"],
@@ -1340,7 +1340,7 @@ export function CatalogueStudio({
                   type="button"
                   onClick={() => setEditorTab(id)}
                   className={cn(
-                    "px-4 py-2.5 text-[13.5px] font-medium border-b-2 whitespace-nowrap transition-colors",
+                    "shrink-0 px-4 py-3 text-[13.5px] font-medium border-b-2 -mb-px whitespace-nowrap transition-colors",
                     editorTab === id
                       ? "border-[var(--mw-gold)] text-[var(--mw-ink)]"
                       : "border-transparent text-[var(--mw-ink-muted)] hover:text-[var(--mw-ink)]"
