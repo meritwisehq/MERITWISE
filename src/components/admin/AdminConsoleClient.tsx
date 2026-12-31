@@ -5,10 +5,8 @@ import Link from "next/link";
 import {
   BarChart3,
   BookOpen,
-  CheckCircle2,
   ClipboardCheck,
   FileCheck2,
-  FileJson,
   LayoutDashboard,
   LifeBuoy,
   Menu,
@@ -18,8 +16,6 @@ import {
   Wallet,
   X,
   ArrowLeft,
-  Globe,
-  Clock,
 } from "lucide-react";
 import { BrandMark } from "@/components/glass/BrandMark";
 import { CatalogueStudio } from "@/components/admin/CatalogueStudio";
@@ -32,15 +28,12 @@ import { cn } from "@/lib/utils";
 const ADMIN_SECTIONS = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "catalogue", label: "Catalogue", icon: BookOpen },
-  { id: "import", label: "Import centre", icon: FileJson },
   { id: "assessments", label: "Assessment studio", icon: ClipboardCheck },
   { id: "credentials", label: "Certificate studio", icon: FileCheck2 },
   { id: "finance", label: "Finance & ledger", icon: Wallet },
   { id: "people", label: "People", icon: Users },
-  { id: "cms", label: "CMS & SEO", icon: Globe },
   { id: "support", label: "Support inbox", icon: LifeBuoy },
   { id: "staff", label: "Staff & RBAC", icon: Shield },
-  { id: "automations", label: "Automations", icon: Clock },
   { id: "settings", label: "Settings", icon: Settings },
 ] as const;
 
@@ -63,75 +56,6 @@ export function AdminConsoleClient({
 }) {
   const [section, setSection] = useState<SectionId>("catalogue");
   const [sidebarOpen, setSidebarOpen] = useState(false);
-
-  // Import Centre dry-run validator state
-  const [importKind, setImportKind] = useState<"course_draft" | "course_publish" | "question_bank">("course_draft");
-  const [importJson, setImportJson] = useState(
-    JSON.stringify(
-      {
-        schemaVersion: 1,
-        status: "draft",
-        externalId: "course-code-placeholder",
-        title: "Course Title",
-        slug: "course-url-slug",
-        language: "English",
-        level: "beginner_to_advanced",
-        category: "Category Name",
-        learningFeePaise: 29900,
-        certificationFeePaise: 0,
-        currency: "INR",
-        assessment: { questions: 25, passPercent: 70, durationMinutes: 30, cooldownMinutes: 30 },
-        modules: [
-          {
-            title: "Keyboard navigation",
-            position: 1,
-            lessons: [
-              {
-                externalId: "web-01a",
-                position: 1,
-                title: "Focus order",
-                kind: "video",
-                required: true,
-                youtubeUrl: null,
-                audioKey: null,
-                notesDrivePdf: null,
-                slidesDrivePdf: null,
-                topic: "focus",
-              },
-            ],
-          },
-        ],
-      },
-      null,
-      2
-    )
-  );
-  const [importResult, setImportResult] = useState<{
-    ok: boolean;
-    issues?: Array<{ path: string; message: string }>;
-    duplicateIds?: string[];
-  } | null>(null);
-
-  const runDryValidation = async () => {
-    setImportResult(null);
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(importJson);
-    } catch {
-      setImportResult({
-        ok: false,
-        issues: [{ path: "(root)", message: "Invalid JSON syntax." }],
-      });
-      return;
-    }
-    const res = await fetch("/api/admin/import/validate", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ kind: importKind, payload: parsed }),
-    });
-    const json = (await res.json()) as { ok: boolean; data?: typeof importResult };
-    if (json.ok && json.data) setImportResult(json.data);
-  };
 
   return (
     <div className="min-h-screen flex bg-[var(--mw-bg)]">
@@ -281,94 +205,6 @@ export function AdminConsoleClient({
             />
           )}
 
-          {section === "import" && (
-            <section className="mw-surface rounded-[22px] p-6 space-y-5">
-              <div className="space-y-1">
-                <h2 className="text-[18px] font-semibold text-[var(--mw-ink)]">
-                  JSON Import Dry-Run Validator
-                </h2>
-                <p className="text-[13.5px] text-[var(--mw-ink-muted)]">
-                  Honours the exact schema of <code>course.draft.json</code> and{" "}
-                  <code>questions.private.json</code>. Empty media fields pass{" "}
-                  <strong>draft</strong> validation and fail <strong>publish</strong> validation
-                  with exact field paths.
-                </p>
-              </div>
-
-              <div className="flex flex-wrap gap-2">
-                {(
-                  [
-                    { id: "course_draft", label: "Course (Draft)" },
-                    { id: "course_publish", label: "Course (Publish Gate)" },
-                    { id: "question_bank", label: "Question Bank" },
-                  ] as const
-                ).map((mode) => (
-                  <button
-                    key={mode.id}
-                    type="button"
-                    onClick={() => setImportKind(mode.id)}
-                    className={cn(
-                      "min-h-[38px] px-4 rounded-full text-[13px] font-medium border",
-                      importKind === mode.id
-                        ? "bg-[var(--mw-ink)] text-[var(--mw-bg)] border-transparent"
-                        : "border-[var(--mw-border-strong)] text-[var(--mw-ink-muted)]"
-                    )}
-                  >
-                    {mode.label}
-                  </button>
-                ))}
-              </div>
-
-              <textarea
-                value={importJson}
-                onChange={(e) => setImportJson(e.target.value)}
-                rows={14}
-                aria-label="JSON payload to validate"
-                className="w-full p-4 rounded-[14px] border border-[var(--mw-border-strong)] bg-[var(--mw-bg)] font-mono text-[12.5px]"
-              />
-
-              <button
-                type="button"
-                onClick={runDryValidation}
-                className="min-h-[44px] px-6 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] font-semibold text-[14px]"
-              >
-                Run dry validation
-              </button>
-
-              {importResult && (
-                <div
-                  role="status"
-                  className={cn(
-                    "p-4 rounded-[14px] border text-[13.5px] space-y-2",
-                    importResult.ok
-                      ? "bg-[var(--mw-success-bg)] border-[var(--mw-success)]/30"
-                      : "bg-[var(--mw-danger-bg)] border-[var(--mw-danger)]/30"
-                  )}
-                >
-                  <p className="font-semibold flex items-center gap-2">
-                    {importResult.ok ? (
-                      <>
-                        <CheckCircle2 className="w-4 h-4 text-[var(--mw-success)]" /> Validation
-                        passed
-                      </>
-                    ) : (
-                      <>Validation blocked ({importResult.issues?.length ?? 0} issue(s))</>
-                    )}
-                  </p>
-                  {importResult.issues && importResult.issues.length > 0 && (
-                    <ul className="list-disc pl-5 space-y-1 font-mono text-[12px]">
-                      {importResult.issues.map((i, idx) => (
-                        <li key={idx}>
-                          <strong>{i.path}:</strong> {i.message}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              )}
-            </section>
-          )}
-
           {section === "staff" && (
             <section className="mw-surface rounded-[22px] p-6 space-y-4 overflow-x-auto">
               <h2 className="text-[18px] font-semibold text-[var(--mw-ink)]">
@@ -410,7 +246,7 @@ export function AdminConsoleClient({
             </section>
           )}
 
-          {!["overview", "catalogue", "import", "staff"].includes(section) && (
+          {!["overview", "catalogue", "staff"].includes(section) && (
             <AdminOperationsPanels
               section={
                 section as
@@ -418,9 +254,7 @@ export function AdminConsoleClient({
                   | "credentials"
                   | "finance"
                   | "people"
-                  | "cms"
                   | "support"
-                  | "automations"
                   | "settings"
               }
               courses={initialCourses}
