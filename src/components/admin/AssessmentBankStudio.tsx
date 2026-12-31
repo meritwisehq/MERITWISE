@@ -98,7 +98,7 @@ export function AssessmentBankStudio({ courses }: { courses: CourseDTO[] }) {
         <div>
           <h2 className="text-[20px] font-medium text-[var(--mw-ink)]">Assessment Question Bank</h2>
           <p className="text-[13.5px] text-[var(--mw-ink-muted)]">
-            Answer keys live strictly in <code>mw_private.question_keys</code> and never reach learner browsers.
+            Answer keys are kept strictly private on the server and never reach learner browsers.
           </p>
         </div>
         <select

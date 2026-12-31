@@ -347,7 +347,7 @@ export function CatalogueStudio({
         showMsg("err", json.error?.message ?? "Could not save course.");
         return;
       }
-      showMsg("ok", isNewCourse ? "Course created in Supabase." : "Course changes persisted.");
+      showMsg("ok", isNewCourse ? "Course created." : "Course changes saved.");
       setEditingCourse(null);
       await refreshCatalogue();
     } finally {
@@ -368,7 +368,7 @@ export function CatalogueStudio({
         return;
       }
       setDraft((d) => ({ ...d, [targetField]: json.data.publicUrl }));
-      showMsg("ok", "File uploaded to Supabase Storage.");
+      showMsg("ok", "File uploaded successfully.");
     } finally {
       setBusy(false);
     }
@@ -1311,7 +1311,7 @@ export function CatalogueStudio({
                   {isNewCourse ? "Create course" : `Edit · ${editingCourse.courseCode ?? ""} ${editingCourse.title}`}
                 </h2>
                 <p className="text-[12.5px] text-[var(--mw-ink-subtle)]">
-                  Saved directly to Supabase with administrator audit logging.
+                  Changes are saved automatically with administrator audit logging.
                 </p>
               </div>
               <button
