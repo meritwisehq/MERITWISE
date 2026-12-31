@@ -11,7 +11,6 @@ import {
   LifeBuoy,
   Menu,
   Settings,
-  Shield,
   Users,
   Wallet,
   X,
@@ -21,7 +20,6 @@ import { BrandMark } from "@/components/glass/BrandMark";
 import { CatalogueStudio } from "@/components/admin/CatalogueStudio";
 import { AdminOperationsPanels } from "@/components/admin/AdminOperationsPanels";
 import type { CategoryDTO, CourseDTO, SchoolDTO } from "@/lib/data/catalogue-source";
-import { ROLE_CAPABILITIES, STAFF_ROLE_LABELS, type StaffRole } from "@/lib/constants";
 import type { ProviderStatus } from "@/lib/env";
 import { cn } from "@/lib/utils";
 
@@ -33,7 +31,6 @@ const ADMIN_SECTIONS = [
   { id: "finance", label: "Finance & ledger", icon: Wallet },
   { id: "people", label: "People", icon: Users },
   { id: "support", label: "Support inbox", icon: LifeBuoy },
-  { id: "staff", label: "Staff & RBAC", icon: Shield },
   { id: "settings", label: "Settings", icon: Settings },
 ] as const;
 
@@ -205,48 +202,7 @@ export function AdminConsoleClient({
             />
           )}
 
-          {section === "staff" && (
-            <section className="mw-surface rounded-[22px] p-6 space-y-4 overflow-x-auto">
-              <h2 className="text-[18px] font-semibold text-[var(--mw-ink)]">
-                Staff Role Capability Matrix (10 roles)
-              </h2>
-              <p className="text-[13.5px] text-[var(--mw-ink-muted)]">
-                Permissions are verified strictly server-side from <code>public.staff_roles</code>{" "}
-                — never from editable user metadata.
-              </p>
-              <table className="w-full text-left text-[13px] border-collapse">
-                <thead>
-                  <tr className="border-b border-[var(--mw-border)] text-[var(--mw-ink-subtle)]">
-                    <th className="py-2 pr-4">Role</th>
-                    <th className="py-2">Capabilities</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[var(--mw-border)]/60">
-                  {(Object.keys(ROLE_CAPABILITIES) as StaffRole[]).map((role) => (
-                    <tr key={role}>
-                      <td className="py-3 pr-4 font-semibold whitespace-nowrap align-top">
-                        {STAFF_ROLE_LABELS[role]}
-                      </td>
-                      <td className="py-3">
-                        <div className="flex flex-wrap gap-1.5">
-                          {ROLE_CAPABILITIES[role].map((cap) => (
-                            <span
-                              key={cap}
-                              className="font-mono text-[11px] px-2 py-0.5 rounded bg-[var(--mw-surface-muted)] text-[var(--mw-ink-muted)]"
-                            >
-                              {cap}
-                            </span>
-                          ))}
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </section>
-          )}
-
-          {!["overview", "catalogue", "staff"].includes(section) && (
+          {!["overview", "catalogue"].includes(section) && (
             <AdminOperationsPanels
               section={
                 section as
