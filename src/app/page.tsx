@@ -180,7 +180,7 @@ export default async function HomePage() {
                       </p>
                       <p className="text-[12.5px] text-[var(--mw-ink-subtle)] tabular">
                         {featured.stats.modulesCount > 0
-                          ? `${featured.stats.modulesCount} modules · All-inclusive`
+                          ? `${featured.stats.modulesCount} ${featured.stats.modulesCount === 1 ? "module" : "modules"} · All-inclusive`
                           : "Self-paced · All-inclusive"}
                       </p>
                     </div>
@@ -201,13 +201,17 @@ export default async function HomePage() {
             className={
               courses.length === 2
                 ? "grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-10"
-                : "flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 overflow-x-auto md:overflow-visible snap-x snap-mandatory pb-4 md:pb-0 -mx-5 px-5 md:mx-0 md:px-0"
+                : "flex gap-6 sm:gap-8 overflow-x-auto snap-x snap-mandatory pb-4 -mx-5 px-5 sm:-mx-8 sm:px-8 lg:-mx-12 lg:px-12 scroll-pl-5 sm:scroll-pl-8 lg:scroll-pl-12"
             }
           >
             {courses.map((course) => (
               <article
                 key={course.id}
-                className="group min-w-[84vw] sm:min-w-[62vw] md:min-w-0 snap-start flex flex-col"
+                className={
+                  courses.length === 2
+                    ? "group flex flex-col"
+                    : "group shrink-0 w-[84vw] sm:w-[62vw] md:w-[46%] lg:w-[42%] max-w-[620px] snap-start flex flex-col"
+                }
               >
                 <Link
                   href={`/course/${course.slug}`}
@@ -266,7 +270,7 @@ export default async function HomePage() {
                     </span>
                     <span className="text-[var(--mw-ink-subtle)] tabular">
                       {course.stats.modulesCount > 0
-                        ? `${course.stats.modulesCount} modules`
+                        ? `${course.stats.modulesCount} ${course.stats.modulesCount === 1 ? "module" : "modules"}`
                         : "Self-paced"}
                     </span>
                   </div>
