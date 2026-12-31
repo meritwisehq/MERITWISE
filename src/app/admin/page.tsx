@@ -1,7 +1,6 @@
 import React from "react";
 import Link from "next/link";
 import { AdminConsoleClient } from "@/components/admin/AdminConsoleClient";
-import { getIntegrationDiagnostics } from "@/lib/env";
 import { getAdminCatalogue } from "@/lib/data/catalogue-source";
 import { LEGAL_DOCUMENTS } from "@/lib/data/legal-docs";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
@@ -66,12 +65,10 @@ export default async function AdminPage() {
     );
   }
 
-  const diagnostics = getIntegrationDiagnostics();
   const { schools, categories, courses } = await getAdminCatalogue();
 
   return (
     <AdminConsoleClient
-      diagnostics={diagnostics}
       courseCount={courses.length}
       legalCount={LEGAL_DOCUMENTS.length}
       initialSchools={schools}

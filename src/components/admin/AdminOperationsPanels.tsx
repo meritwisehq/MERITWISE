@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  CheckCircle2,
   ClipboardCheck,
   Clock,
   ExternalLink,
@@ -12,12 +11,10 @@ import {
   LifeBuoy,
   Search,
   Settings,
-  ShieldCheck,
   Users,
   Wallet,
 } from "lucide-react";
 import type { CourseDTO } from "@/lib/data/catalogue-source";
-import type { ProviderStatus } from "@/lib/env";
 import { formatINR } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -61,12 +58,10 @@ const SCHEDULED_JOBS = [
 export function AdminOperationsPanels({
   section,
   courses,
-  diagnostics,
   legalCount,
 }: {
   section: OperationsSection;
   courses: CourseDTO[];
-  diagnostics: readonly ProviderStatus[];
   legalCount: number;
 }) {
   const [search, setSearch] = useState("");
@@ -1195,28 +1190,6 @@ export function AdminOperationsPanels({
             className="mt-1 h-4 w-4 accent-[var(--mw-gold)]"
           />
         </label>
-      </div>
-
-      <div className="border-t border-[var(--mw-border)] pt-5 space-y-2">
-        <p className="text-[13px] font-semibold uppercase tracking-wider text-[var(--mw-ink-subtle)] flex items-center gap-1.5">
-          <ShieldCheck className="w-4 h-4 text-[var(--mw-gold)]" /> Integration Health Summary
-        </p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[13px]">
-          {diagnostics.map((d) => (
-            <div key={d.id} className="flex items-center justify-between gap-2 py-1.5">
-              <span className="text-[var(--mw-ink)]">{d.label}</span>
-              <span
-                className={cn(
-                  "inline-flex items-center gap-1 text-[11.5px] font-medium",
-                  d.configured ? "text-[var(--mw-success)]" : "text-[var(--mw-warning)]"
-                )}
-              >
-                {d.configured && <CheckCircle2 className="w-3.5 h-3.5" />}
-                {d.mode}
-              </span>
-            </div>
-          ))}
-        </div>
       </div>
     </section>
   );

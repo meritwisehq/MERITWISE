@@ -20,7 +20,6 @@ import { BrandMark } from "@/components/glass/BrandMark";
 import { CatalogueStudio } from "@/components/admin/CatalogueStudio";
 import { AdminOperationsPanels } from "@/components/admin/AdminOperationsPanels";
 import type { CategoryDTO, CourseDTO, SchoolDTO } from "@/lib/data/catalogue-source";
-import type { ProviderStatus } from "@/lib/env";
 import { cn } from "@/lib/utils";
 
 const ADMIN_SECTIONS = [
@@ -37,14 +36,12 @@ const ADMIN_SECTIONS = [
 type SectionId = (typeof ADMIN_SECTIONS)[number]["id"];
 
 export function AdminConsoleClient({
-  diagnostics,
   courseCount,
   legalCount,
   initialSchools,
   initialCategories,
   initialCourses,
 }: {
-  diagnostics: readonly ProviderStatus[];
   courseCount: number;
   legalCount: number;
   initialSchools: SchoolDTO[];
@@ -143,55 +140,20 @@ export function AdminConsoleClient({
 
         <div className="p-5 sm:p-8 space-y-6 max-w-[1280px]">
           {section === "overview" && (
-            <>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {[
-                  { label: "Database courses", value: String(courseCount) },
-                  { label: "Active schools", value: String(initialSchools.length) },
-                  {
-                    label: "Configured providers",
-                    value: `${diagnostics.filter((d) => d.configured).length}/${diagnostics.length}`,
-                  },
-                  { label: "Legal draft docs", value: String(legalCount) },
-                ].map((stat) => (
-                  <div key={stat.label} className="mw-surface rounded-[18px] p-5">
-                    <p className="text-[12px] text-[var(--mw-ink-subtle)]">{stat.label}</p>
-                    <p className="text-[28px] font-semibold tabular text-[var(--mw-ink)] mt-1">
-                      {stat.value}
-                    </p>
-                  </div>
-                ))}
-              </div>
-
-              <section className="mw-surface rounded-[22px] p-6 space-y-4">
-                <h2 className="text-[17px] font-semibold text-[var(--mw-ink)]">
-                  Integration Health Diagnostics (values never exposed)
-                </h2>
-                <div className="divide-y divide-[var(--mw-border)]">
-                  {diagnostics.map((d) => (
-                    <div
-                      key={d.id}
-                      className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
-                    >
-                      <div>
-                        <p className="text-[14.5px] font-medium text-[var(--mw-ink)]">{d.label}</p>
-                        <p className="text-[12.5px] text-[var(--mw-ink-muted)]">{d.setupHint}</p>
-                      </div>
-                      <span
-                        className={cn(
-                          "text-[11.5px] font-semibold uppercase tracking-wider px-3 py-1 rounded-full shrink-0 self-start sm:self-center",
-                          d.configured
-                            ? "bg-[var(--mw-success-bg)] text-[var(--mw-success)]"
-                            : "bg-[var(--mw-warning-bg)] text-[var(--mw-warning)]"
-                        )}
-                      >
-                        {d.mode}
-                      </span>
-                    </div>
-                  ))}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {[
+                { label: "Total courses", value: String(courseCount) },
+                { label: "Active schools", value: String(initialSchools.length) },
+                { label: "Legal draft docs", value: String(legalCount) },
+              ].map((stat) => (
+                <div key={stat.label} className="mw-surface rounded-[18px] p-5">
+                  <p className="text-[12px] text-[var(--mw-ink-subtle)]">{stat.label}</p>
+                  <p className="text-[28px] font-semibold tabular text-[var(--mw-ink)] mt-1">
+                    {stat.value}
+                  </p>
                 </div>
-              </section>
-            </>
+              ))}
+            </div>
           )}
 
           {section === "catalogue" && (
@@ -214,7 +176,6 @@ export function AdminConsoleClient({
                   | "settings"
               }
               courses={initialCourses}
-              diagnostics={diagnostics}
               legalCount={legalCount}
             />
           )}
