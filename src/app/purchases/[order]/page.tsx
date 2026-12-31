@@ -190,6 +190,14 @@ export default async function PurchaseOrderDetailPage({
               <ShieldCheck className="w-4 h-4 text-[var(--mw-gold)]" /> Verified references only. No GST invoice implied until operator tax details are published.
             </p>
             <div className="flex flex-wrap gap-2">
+              <a
+                href={`/api/orders/${encodeURIComponent(order.order_number)}/receipt`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center justify-center min-h-[40px] px-5 rounded-full border border-[var(--mw-border-strong)] text-[13.5px] font-medium hover:bg-[var(--mw-bg-alt)] transition-colors"
+              >
+                Download A4 PDF
+              </a>
               {courseSlug && order.status === "captured" && (
                 <Link
                   href={`/course/${courseSlug}`}
