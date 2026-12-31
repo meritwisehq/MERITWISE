@@ -249,53 +249,55 @@ export async function generateCorporateReceiptPdf(
     }
 
     const topY = A4_HEIGHT - 19 * MM;
+    const headerBottomY = topY - 58; // Shared baseline for BOTH left & right lockups
 
-    // LEFT: Dominant AXIOMIS TECHNOLOGIES stacked lockup
+    // LEFT: Dominant AXIOMIS TECHNOLOGIES stacked lockup (vertically locked to headerBottomY)
     let leftX = MARGIN_X;
     if (axiomisLogo) {
-      const symH = 13.5 * MM;
+      const symH = 12.2 * MM;
       const symW = (axiomisLogo.width / axiomisLogo.height) * symH;
+      // Optical center aligned between top of AXIOMIS and bottom of TECHNOLOGIES/axiomis.in
       page.drawImage(axiomisLogo, {
         x: MARGIN_X,
-        y: topY - symH - 2,
+        y: headerBottomY + 4,
         width: symW,
         height: symH,
       });
-      leftX = MARGIN_X + symW + 4.5 * MM;
+      leftX = MARGIN_X + symW + 4.2 * MM;
     }
     page.drawText("AXIOMIS", {
       x: leftX,
-      y: topY - 13,
+      y: headerBottomY + 29,
       size: 16.5,
       font: fontBold,
       color: COLORS.carbon,
     });
-    drawTrackedText(page, "TECHNOLOGIES", leftX, topY - 26, 8.2, fontMedium, COLORS.carbon, 2.2);
+    drawTrackedText(page, "TECHNOLOGIES", leftX, headerBottomY + 15.5, 8.2, fontMedium, COLORS.carbon, 2.2);
     page.drawText("axiomis.in", {
       x: leftX,
-      y: topY - 40,
-      size: 8.5,
+      y: headerBottomY,
+      size: 8.2,
       font: fontRegular,
       color: COLORS.stone,
     });
 
-    // RIGHT: Secondary stacked Meritwise lockup
+    // RIGHT: Secondary stacked Meritwise lockup (shares exact headerBottomY baseline!)
     const rightEdge = A4_WIDTH - MARGIN_X;
     if (!isContinuation) {
+      const pName = product.name;
       if (productLogo) {
-        const logoH = 11 * MM;
+        const logoH = 8.8 * MM;
         const logoW = (productLogo.width / productLogo.height) * logoH;
         page.drawImage(productLogo, {
           x: rightEdge - logoW,
-          y: topY - logoH + 2,
+          y: headerBottomY + 38,
           width: logoW,
           height: logoH,
         });
       }
-      const pName = product.name;
       page.drawText(pName, {
         x: rightEdge - fontSemiBold.widthOfTextAtSize(pName, 11.5),
-        y: topY - 41,
+        y: headerBottomY + 23.5,
         size: 11.5,
         font: fontSemiBold,
         color: COLORS.carbon,
@@ -303,15 +305,15 @@ export async function generateCorporateReceiptPdf(
       const pTag = "A product of AXIOMIS TECHNOLOGIES";
       page.drawText(pTag, {
         x: rightEdge - fontRegular.widthOfTextAtSize(pTag, 7.6),
-        y: topY - 53,
+        y: headerBottomY + 11.5,
         size: 7.6,
         font: fontRegular,
         color: COLORS.stone,
       });
       page.drawText(product.domain, {
-        x: rightEdge - fontRegular.widthOfTextAtSize(product.domain, 7.8),
-        y: topY - 64,
-        size: 7.8,
+        x: rightEdge - fontRegular.widthOfTextAtSize(product.domain, 8.2),
+        y: headerBottomY,
+        size: 8.2,
         font: fontRegular,
         color: COLORS.stone,
       });
@@ -319,15 +321,15 @@ export async function generateCorporateReceiptPdf(
       const cont = `Receipt no. ${input.receiptNumber} (continued)`;
       page.drawText(cont, {
         x: rightEdge - fontRegular.widthOfTextAtSize(cont, 8.5),
-        y: topY - 14,
+        y: headerBottomY,
         size: 8.5,
         font: fontRegular,
         color: COLORS.stone,
       });
     }
 
-    // Header bottom rule
-    const divY = topY - 82;
+    // Header bottom rule with generous breathing space
+    const divY = headerBottomY - 22;
     page.drawLine({
       start: { x: MARGIN_X, y: divY },
       end: { x: rightEdge, y: divY },
@@ -407,46 +409,51 @@ export async function generateCorporateReceiptPdf(
     color: COLORS.divider,
   });
 
-  // Two-column Issued To / Payment Date
+  // Two-column Issued To (left) / Payment Date (flush right-aligned to grid)
   y -= 28;
-  const colRightX = MARGIN_X + CONTENT_W * 0.54;
   drawTrackedText(page, "ISSUED TO", MARGIN_X, y, 7.8, fontSemiBold, COLORS.stone, 0.8);
-  drawTrackedText(page, "PAYMENT DATE", colRightX, y, 7.8, fontSemiBold, COLORS.stone, 0.8);
+  const pdLabel = "PAYMENT DATE";
+  const pdTracking = 0.8;
+  const pdW =
+    pdLabel.split("").reduce((acc, ch) => acc + fontSemiBold.widthOfTextAtSize(ch, 7.8), 0) +
+    pdTracking * (pdLabel.length - 1);
+  drawTrackedText(page, pdLabel, rightEdge - pdW, y, 7.8, fontSemiBold, COLORS.stone, pdTracking);
 
   y -= 20;
   let leftY = y;
-  for (const ln of wrapText(input.customerName || "Customer", fontSemiBold, 12.8, CONTENT_W * 0.48)) {
-    page.drawText(ln, { x: MARGIN_X, y: leftY, size: 12.8, font: fontSemiBold, color: COLORS.carbon });
+  for (const ln of wrapText(input.customerName || "Customer", fontSemiBold, 12, CONTENT_W * 0.52)) {
+    page.drawText(ln, { x: MARGIN_X, y: leftY, size: 12, font: fontSemiBold, color: COLORS.carbon });
     leftY -= 16;
   }
   if (input.customerEmail) {
     page.drawText(input.customerEmail, {
       x: MARGIN_X,
       y: leftY,
-      size: 9.8,
+      size: 9.5,
       font: fontRegular,
       color: COLORS.stone,
     });
     leftY -= 14;
   }
   if (input.billingAddress) {
-    for (const ln of wrapText(input.billingAddress, fontRegular, 9.2, CONTENT_W * 0.48)) {
+    for (const ln of wrapText(input.billingAddress, fontRegular, 9.2, CONTENT_W * 0.52)) {
       page.drawText(ln, { x: MARGIN_X, y: leftY, size: 9.2, font: fontRegular, color: COLORS.stone });
       leftY -= 13;
     }
   }
 
+  // Exact matching size (12 pt SemiBold / 9.5 pt Regular) and exact matching baselines
   page.drawText(payDate, {
-    x: colRightX,
+    x: rightEdge - fontSemiBold.widthOfTextAtSize(payDate, 12),
     y,
-    size: 11.2,
+    size: 12,
     font: fontSemiBold,
     color: COLORS.carbon,
   });
   page.drawText(payTime, {
-    x: colRightX,
+    x: rightEdge - fontRegular.widthOfTextAtSize(payTime, 9.5),
     y: y - 16,
-    size: 9.8,
+    size: 9.5,
     font: fontRegular,
     color: COLORS.stone,
   });
