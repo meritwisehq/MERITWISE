@@ -48,4 +48,4 @@ Status legend: **Implemented** | **Partially implemented** | **Blocked (external
 2. Configure Google OAuth inside Supabase and nominate the first `super_admin` in `public.staff_roles`.
 3. Attach `meritwise.in` and `www.meritwise.in` redirect in Vercel Domains.
 4. Create a **separate production Supabase project** before enabling real learner payments.
-5. Complete qualified Indian legal review of all 19 policy drafts and replace dev-fixture courses with owner-approved content & 100-question banks.
+5. Complete qualified Indian legal review of all 19 policy drafts and replace dev-fixture courses with owner-approved content & 25-question MCQ final tests (4 options, 1 correct, 70% pass, unlimited attempts).
