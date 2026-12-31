@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { PRODUCTION_ORIGIN } from "@/lib/constants";
+import { SITE_URL } from "@/lib/constants";
 
 /**
  * Public crawling allowed for Googlebot, Bingbot, and OAI-SearchBot.
@@ -35,6 +35,6 @@ export default function robots(): MetadataRoute.Robots {
       { userAgent: "OAI-SearchBot", allow: "/", disallow },
       { userAgent: "*", allow: "/", disallow },
     ],
-    sitemap: `${PRODUCTION_ORIGIN}/sitemap.xml`,
+    sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { PRODUCTION_ORIGIN } from "@/lib/constants";
+import { SITE_URL } from "@/lib/constants";
 import { getCategories, getPublishedCourses } from "@/lib/data/catalogue-source";
 
 export const dynamic = "force-dynamic";
@@ -41,21 +41,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...corePaths.map((p) => ({
-      url: `${PRODUCTION_ORIGIN}${p}`,
+      url: `${SITE_URL}${p}`,
       changeFrequency: "weekly" as const,
       priority: p === "/" ? 1 : p === "/courses" ? 0.9 : 0.7,
     })),
     ...categories
       .filter((c) => activeCategorySlugs.has(c.slug))
       .map((c) => ({
-        url: `${PRODUCTION_ORIGIN}/courses/${c.slug}`,
+        url: `${SITE_URL}/courses/${c.slug}`,
         changeFrequency: "weekly" as const,
         priority: 0.7,
       })),
     ...courses
       .filter((c) => c.status === "published")
       .map((c) => ({
-        url: `${PRODUCTION_ORIGIN}/course/${c.slug}`,
+        url: `${SITE_URL}/course/${c.slug}`,
         changeFrequency: "weekly" as const,
         priority: 0.8,
       })),

@@ -27,7 +27,7 @@ export default function CopyrightPage() {
           body: "Verified complaints are logged with a tracking reference and reviewed promptly in accordance with applicable Indian copyright and intermediary rules. Counter-notices from content owners are reviewed under the same audited process.",
         },
       ]}
-      cta={{ label: "Submit a notice", href: "/grievance" }}
+      cta={{ label: "Submit a notice", href: "/help#grievance" }}
     />
   );
 }
