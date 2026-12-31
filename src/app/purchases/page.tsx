@@ -167,6 +167,12 @@ export default async function PurchasesPage() {
                   )}
                   <PrintPageButton />
                   <Link
+                    href={`/purchases/${encodeURIComponent(order.order_number)}`}
+                    className="inline-flex items-center justify-center min-h-[40px] px-4 rounded-full border border-[var(--mw-border-strong)] text-[13px] font-medium"
+                  >
+                    Receipt
+                  </Link>
+                  <Link
                     href="/help#contact"
                     className="inline-flex items-center justify-center min-h-[40px] px-3 text-[12.5px] underline text-[var(--mw-ink-muted)] hover:text-[var(--mw-ink)]"
                   >

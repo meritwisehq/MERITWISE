@@ -31,6 +31,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/terms",
     "/privacy",
     "/refund-policy",
+    "/copyright",
+    "/blog",
+    "/tutorials",
+    "/interview-preparation",
+    "/career-guides",
+    "/practice",
   ];
 
   return [
