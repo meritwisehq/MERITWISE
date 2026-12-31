@@ -1,10 +1,21 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
-import { Moon, Search, Sun, Monitor, Menu, X, LogOut } from "lucide-react";
+import {
+  Award,
+  BookOpen,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Moon,
+  Search,
+  Settings,
+  Sun,
+  X,
+} from "lucide-react";
 import { SignatureLogo } from "@/components/brand/SignatureLogo";
 import { MeritwiseAccent } from "@/components/brand/MeritwiseAccent";
 import { createClient } from "@/lib/supabase/client";
@@ -13,41 +24,119 @@ import { CommandPalette } from "./CommandPalette";
 import { ScrollProgressBar } from "./ScrollProgressBar";
 import { cn } from "@/lib/utils";
 
+interface HeaderUserInfo {
+  initials: string;
+  name: string;
+  email: string;
+}
+
+function getInitialsFromUser(rawUser: unknown): HeaderUserInfo {
+  const user = rawUser as {
+    email?: string | null;
+    user_metadata?: { full_name?: string | null; name?: string | null } | null;
+  } | null;
+  const email = user?.email?.trim() ?? "";
+  const fullName =
+    user?.user_metadata?.full_name?.trim() ||
+    user?.user_metadata?.name?.trim() ||
+    "";
+  if (fullName) {
+    const parts = fullName.split(/\s+/).filter(Boolean);
+    const initials = parts
+      .slice(0, 2)
+      .map((p) => p[0]?.toUpperCase() ?? "")
+      .join("");
+    return { initials: initials || "ME", name: fullName, email };
+  }
+  if (email) {
+    const prefix = email.split("@")[0] ?? "ME";
+    const initials = prefix
+      .replace(/[^a-zA-Z0-9]/g, "")
+      .slice(0, 2)
+      .toUpperCase();
+    return { initials: initials || "ME", name: prefix, email };
+  }
+  return { initials: "ME", name: "Account", email: "" };
+}
+
 const NAV_LINKS = [
   { href: "/courses", label: "Courses" },
   { href: "/how-it-works", label: "How it works" },
   { href: "/certification", label: "Certification" },
   { href: "/verify", label: "Verify" },
+  { href: "/blog", label: "Journal" },
 ] as const;
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const { preference, resolved, cycleTheme } = useTheme();
+  const { resolved, setPreference } = useTheme();
   const [compact, setCompact] = useState(false);
   const [elevated, setElevated] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [isSignedIn, setIsSignedIn] = useState(false);
+  const [userInfo, setUserInfo] = useState<HeaderUserInfo>({
+    initials: "ME",
+    name: "Account",
+    email: "",
+  });
   const [hoveredHref, setHoveredHref] = useState<string | null>(null);
+  const accountMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const supabase = createClient();
     if (!supabase) return;
     supabase.auth.getUser().then(({ data }: { data: { user: unknown } }) => {
       setIsSignedIn(Boolean(data.user));
+      if (data.user) {
+        setUserInfo(getInitialsFromUser(data.user));
+      }
     });
-    const { data: sub } = supabase.auth.onAuthStateChange((_evt: unknown, session: unknown) => {
-      setIsSignedIn(Boolean(session));
-    });
+    const { data: sub } = supabase.auth.onAuthStateChange(
+      (_evt: unknown, session: unknown) => {
+        const s = session as { user?: unknown } | null;
+        setIsSignedIn(Boolean(s));
+        if (s?.user) {
+          setUserInfo(getInitialsFromUser(s.user));
+        } else {
+          setAccountMenuOpen(false);
+          setUserInfo({ initials: "ME", name: "Account", email: "" });
+        }
+      }
+    );
     return () => sub.subscription.unsubscribe();
   }, []);
+
+  useEffect(() => {
+    if (!accountMenuOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (!accountMenuRef.current?.contains(e.target as Node)) {
+        setAccountMenuOpen(false);
+      }
+    };
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setAccountMenuOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    window.addEventListener("keydown", onEsc);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      window.removeEventListener("keydown", onEsc);
+    };
+  }, [accountMenuOpen]);
 
   const handleSignOut = async () => {
     const supabase = createClient();
     if (!supabase) return;
+    setAccountMenuOpen(false);
     await supabase.auth.signOut();
     setIsSignedIn(false);
     window.location.href = "/";
+  };
+
+  const toggleTheme = () => {
+    setPreference(resolved === "dark" ? "light" : "dark");
   };
 
   useEffect(() => {
@@ -78,6 +167,21 @@ export function SiteHeader() {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setPaletteOpen((o) => !o);
+        return;
+      }
+
+      if (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey) {
+        const target = e.target as HTMLElement | null;
+        const tag = target?.tagName;
+        const isEditable =
+          tag === "INPUT" ||
+          tag === "TEXTAREA" ||
+          tag === "SELECT" ||
+          target?.isContentEditable === true;
+        if (!isEditable) {
+          e.preventDefault();
+          setPaletteOpen(true);
+        }
       }
     };
     window.addEventListener("keydown", onKey);
@@ -105,7 +209,7 @@ export function SiteHeader() {
       >
         <div
           className={cn(
-            "mx-auto max-w-[1440px] flex items-center justify-between gap-3 px-4 sm:px-5 rounded-full transition-all duration-300 ease-out",
+            "mx-auto max-w-[1440px] flex items-center justify-between gap-3 pl-4 sm:pl-5 pr-2 sm:pr-2.5 rounded-full transition-all duration-300 ease-out",
             compact ? "h-[48px]" : "h-[54px]",
             elevated
               ? "mw-glass mw-glass-elevated"
@@ -160,23 +264,23 @@ export function SiteHeader() {
             })}
           </nav>
 
-          {/* Right: Search, theme, account */}
+          {/* Right: Search pill, 2-state theme toggle, divider, account avatar dropdown */}
           <div className="flex items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={() => setPaletteOpen(true)}
               aria-label="Search courses and pages"
-              title="Search (⌘K)"
+              title="Search (⌘K or /)"
               className={cn(
-                "min-w-[36px] min-h-[36px] rounded-full inline-flex items-center justify-center gap-2 text-[var(--mw-ink-muted)] hover:text-[var(--mw-ink)] hover:bg-[var(--mw-ink)]/[0.05] dark:hover:bg-white/[0.08] transition-colors mw-press",
-                compact ? "px-2" : "px-2.5 lg:pr-2"
+                "min-w-[36px] min-h-[36px] rounded-full inline-flex items-center justify-center gap-2 border border-[var(--mw-border)] bg-[var(--mw-ink)]/[0.03] dark:bg-white/[0.05] text-[var(--mw-ink-muted)] hover:text-[var(--mw-ink)] hover:border-[var(--mw-border-strong)] hover:bg-[var(--mw-ink)]/[0.055] dark:hover:bg-white/[0.08] transition-colors mw-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mw-gold)]/55",
+                compact ? "px-2" : "px-2.5 lg:pl-3 lg:pr-2"
               )}
             >
-              <Search className="w-[16px] h-[16px]" strokeWidth={1.75} />
+              <Search className="w-[15px] h-[15px]" strokeWidth={1.75} />
               {!compact && (
                 <>
-                  <span className="hidden lg:inline text-[13.5px] font-medium">Search</span>
-                  <kbd className="hidden lg:inline-flex items-center justify-center h-[20px] px-1.5 rounded-[5px] border border-[var(--mw-border-strong)] bg-[var(--mw-surface)]/80 text-[10.5px] font-medium text-[var(--mw-ink-subtle)] leading-none">
+                  <span className="hidden lg:inline text-[13px] font-medium">Search</span>
+                  <kbd className="hidden lg:inline-flex items-center justify-center h-[20px] px-1.5 rounded-[6px] border border-[var(--mw-border-strong)] bg-[var(--mw-surface)]/90 text-[10px] font-medium text-[var(--mw-ink-subtle)] leading-none">
                     ⌘K
                   </kbd>
                 </>
@@ -185,46 +289,117 @@ export function SiteHeader() {
 
             <button
               type="button"
-              onClick={cycleTheme}
-              title={`Theme: ${preference} (${resolved})`}
-              aria-label={`Switch theme. Current: ${preference}`}
-              className="min-w-[36px] min-h-[36px] rounded-full flex items-center justify-center text-[var(--mw-ink-muted)] hover:text-[var(--mw-ink)] hover:bg-[var(--mw-ink)]/[0.05] dark:hover:bg-white/[0.08] transition-colors mw-press"
+              onClick={toggleTheme}
+              title={`Switch to ${resolved === "dark" ? "light" : "dark"} mode`}
+              aria-label={`Switch to ${resolved === "dark" ? "light" : "dark"} mode`}
+              className="min-w-[36px] min-h-[36px] rounded-full flex items-center justify-center text-[var(--mw-ink-muted)] hover:text-[var(--mw-ink)] hover:bg-[var(--mw-ink)]/[0.05] dark:hover:bg-white/[0.08] transition-colors mw-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mw-gold)]/55"
             >
-              {preference === "system" ? (
-                <Monitor className="w-[17px] h-[17px]" strokeWidth={1.75} />
-              ) : resolved === "dark" ? (
-                <Moon className="w-[17px] h-[17px]" strokeWidth={1.75} />
+              {resolved === "dark" ? (
+                <Moon className="w-[16.5px] h-[16.5px]" strokeWidth={1.75} />
               ) : (
-                <Sun className="w-[17px] h-[17px]" strokeWidth={1.75} />
+                <Sun className="w-[16.5px] h-[16.5px]" strokeWidth={1.75} />
               )}
             </button>
 
+            <span
+              aria-hidden="true"
+              className="hidden sm:inline-block h-4 w-px bg-[var(--mw-border-strong)] mx-0.5"
+            />
+
             {isSignedIn ? (
-              <div className="hidden sm:inline-flex items-center gap-1.5 ml-1">
-                <Link
-                  href="/dashboard"
-                  className={cn(
-                    "inline-flex items-center justify-center rounded-full border border-[var(--mw-border-strong)] text-[var(--mw-ink)] text-[13.5px] font-medium hover:bg-[var(--mw-ink)]/[0.04] dark:hover:bg-white/[0.06] transition-colors whitespace-nowrap mw-press",
-                    compact ? "h-[34px] px-3.5" : "h-[36px] px-4"
-                  )}
-                >
-                  Dashboard
-                </Link>
+              <div ref={accountMenuRef} className="relative hidden sm:inline-flex">
                 <button
                   type="button"
-                  onClick={handleSignOut}
-                  aria-label="Sign out"
-                  title="Sign out"
-                  className="min-w-[36px] min-h-[36px] rounded-full flex items-center justify-center text-[var(--mw-ink-muted)] hover:text-[var(--mw-ink)] hover:bg-[var(--mw-ink)]/[0.05] dark:hover:bg-white/[0.08] transition-colors"
+                  onClick={() => setAccountMenuOpen((o) => !o)}
+                  aria-label="Open account menu"
+                  aria-expanded={accountMenuOpen}
+                  aria-haspopup="menu"
+                  className={cn(
+                    "rounded-full flex items-center justify-center border border-[var(--mw-border-strong)] bg-[var(--mw-surface)] text-[var(--mw-ink)] text-[12px] font-semibold tracking-[0.03em] hover:border-[var(--mw-gold)] hover:bg-[var(--mw-gold-soft)]/50 transition-colors mw-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mw-gold)]/60",
+                    compact ? "w-[34px] h-[34px]" : "w-[36px] h-[36px]"
+                  )}
                 >
-                  <LogOut className="w-4 h-4" strokeWidth={1.75} />
+                  {userInfo.initials}
                 </button>
+
+                <AnimatePresence>
+                  {accountMenuOpen && (
+                    <motion.div
+                      role="menu"
+                      initial={{ opacity: 0, y: 8, scale: 0.97 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 6, scale: 0.97 }}
+                      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute right-0 top-[calc(100%+10px)] w-[232px] rounded-[18px] mw-glass mw-glass-elevated p-1.5 z-50"
+                    >
+                      <div className="px-3 py-2.5 border-b border-[var(--mw-border)] mb-1">
+                        <p className="text-[13px] font-semibold text-[var(--mw-ink)] truncate">
+                          {userInfo.name}
+                        </p>
+                        {userInfo.email && (
+                          <p className="text-[11.5px] text-[var(--mw-ink-subtle)] truncate">
+                            {userInfo.email}
+                          </p>
+                        )}
+                      </div>
+
+                      <Link
+                        role="menuitem"
+                        href="/dashboard"
+                        onClick={() => setAccountMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-3 min-h-[38px] rounded-[10px] text-[13.5px] font-medium text-[var(--mw-ink)] hover:bg-[var(--mw-ink)]/[0.05] dark:hover:bg-white/[0.08] transition-colors"
+                      >
+                        <LayoutDashboard className="w-4 h-4 text-[var(--mw-ink-muted)]" strokeWidth={1.75} />
+                        Dashboard
+                      </Link>
+                      <Link
+                        role="menuitem"
+                        href="/my-learning"
+                        onClick={() => setAccountMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-3 min-h-[38px] rounded-[10px] text-[13.5px] text-[var(--mw-ink-muted)] hover:text-[var(--mw-ink)] hover:bg-[var(--mw-ink)]/[0.05] dark:hover:bg-white/[0.08] transition-colors"
+                      >
+                        <BookOpen className="w-4 h-4" strokeWidth={1.75} />
+                        My learning
+                      </Link>
+                      <Link
+                        role="menuitem"
+                        href="/certificates"
+                        onClick={() => setAccountMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-3 min-h-[38px] rounded-[10px] text-[13.5px] text-[var(--mw-ink-muted)] hover:text-[var(--mw-ink)] hover:bg-[var(--mw-ink)]/[0.05] dark:hover:bg-white/[0.08] transition-colors"
+                      >
+                        <Award className="w-4 h-4" strokeWidth={1.75} />
+                        Certificates
+                      </Link>
+                      <Link
+                        role="menuitem"
+                        href="/settings"
+                        onClick={() => setAccountMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-3 min-h-[38px] rounded-[10px] text-[13.5px] text-[var(--mw-ink-muted)] hover:text-[var(--mw-ink)] hover:bg-[var(--mw-ink)]/[0.05] dark:hover:bg-white/[0.08] transition-colors"
+                      >
+                        <Settings className="w-4 h-4" strokeWidth={1.75} />
+                        Settings
+                      </Link>
+
+                      <div className="border-t border-[var(--mw-border)] my-1" />
+
+                      <button
+                        role="menuitem"
+                        type="button"
+                        onClick={handleSignOut}
+                        className="w-full flex items-center gap-2.5 px-3 min-h-[38px] rounded-[10px] text-[13.5px] text-[var(--mw-ink-muted)] hover:text-[var(--mw-ink)] hover:bg-[var(--mw-ink)]/[0.05] dark:hover:bg-white/[0.08] transition-colors text-left"
+                      >
+                        <LogOut className="w-4 h-4" strokeWidth={1.75} />
+                        Sign out
+                      </button>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             ) : (
               <Link
                 href="/login"
                 className={cn(
-                  "hidden sm:inline-flex items-center justify-center ml-1 rounded-full border border-[var(--mw-border-strong)] text-[var(--mw-ink)] text-[13.5px] font-medium hover:bg-[var(--mw-ink)]/[0.04] dark:hover:bg-white/[0.06] transition-colors whitespace-nowrap mw-press",
+                  "hidden sm:inline-flex items-center justify-center rounded-full border border-[var(--mw-border-strong)] bg-[var(--mw-surface)] text-[var(--mw-ink)] text-[13px] font-medium hover:border-[var(--mw-gold)] hover:bg-[var(--mw-gold-soft)]/50 transition-colors whitespace-nowrap mw-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mw-gold)]/55",
                   compact ? "h-[34px] px-3.5" : "h-[36px] px-4"
                 )}
               >

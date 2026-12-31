@@ -1,4 +1,48 @@
+import crypto from "node:crypto";
 import { apiError, apiSuccess, AppError } from "@/lib/errors";
+
+const MAX_TIMESTAMP_DRIFT_SECONDS = 5 * 60;
+
+/**
+ * Verifies Resend (Svix) webhook HMAC-SHA256 signatures per Svix spec:
+ * - Signed content: `${svix-id}.${svix-timestamp}.${rawBody}`
+ * - Secret: strip optional `whsec_` prefix and base64-decode
+ * - Header `svix-signature`: space-separated list of `v1,<base64-signature>`
+ */
+function verifySvixSignature(params: {
+  rawBody: string;
+  secret: string;
+  svixId: string;
+  svixTimestamp: string;
+  svixSignature: string;
+}): boolean {
+  const ts = Number(params.svixTimestamp);
+  if (!Number.isFinite(ts)) return false;
+  const nowSec = Math.floor(Date.now() / 1000);
+  if (Math.abs(nowSec - ts) > MAX_TIMESTAMP_DRIFT_SECONDS) {
+    return false;
+  }
+
+  const secretRaw = params.secret.startsWith("whsec_")
+    ? params.secret.slice("whsec_".length)
+    : params.secret;
+  const key = Buffer.from(secretRaw, "base64");
+  if (key.length === 0) return false;
+
+  const signedContent = `${params.svixId}.${params.svixTimestamp}.${params.rawBody}`;
+  const expected = crypto.createHmac("sha256", key).update(signedContent, "utf8").digest();
+
+  const candidates = params.svixSignature.split(/\s+/).filter(Boolean);
+  for (const entry of candidates) {
+    const [version, sigB64] = entry.split(",");
+    if (version !== "v1" || !sigB64) continue;
+    const provided = Buffer.from(sigB64, "base64");
+    if (provided.length === expected.length && crypto.timingSafeEqual(provided, expected)) {
+      return true;
+    }
+  }
+  return false;
+}
 
 /**
  * Resend Webhook Endpoint — https://meritwise.in/api/webhooks/resend
@@ -14,11 +58,28 @@ export async function POST(request: Request) {
         503
       );
     }
-    const svixSig = request.headers.get("svix-signature");
-    if (!svixSig) {
-      throw new AppError("UNAUTHORIZED", "Missing webhook signature header.", 401);
+
+    const svixId = request.headers.get("svix-id")?.trim() ?? "";
+    const svixTimestamp = request.headers.get("svix-timestamp")?.trim() ?? "";
+    const svixSignature = request.headers.get("svix-signature")?.trim() ?? "";
+
+    if (!svixId || !svixTimestamp || !svixSignature) {
+      throw new AppError("UNAUTHORIZED", "Missing webhook signature headers.", 401);
     }
+
     const rawBody = await request.text();
+    const isValid = verifySvixSignature({
+      rawBody,
+      secret,
+      svixId,
+      svixTimestamp,
+      svixSignature,
+    });
+
+    if (!isValid) {
+      throw new AppError("UNAUTHORIZED", "Invalid webhook signature.", 401);
+    }
+
     const payload = JSON.parse(rawBody) as { type?: string };
     return apiSuccess({ received: true, eventType: payload.type ?? "unknown" });
   } catch (err) {

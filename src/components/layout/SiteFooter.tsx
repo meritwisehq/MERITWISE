@@ -12,6 +12,7 @@ const FOOTER_GROUPS = [
     title: "Explore",
     links: [
       { href: "/courses", label: "Courses" },
+      { href: "/blog", label: "Journal" },
       { href: "/schools", label: "Academic schools" },
       { href: "/instructors", label: "Instructors" },
       { href: "/how-it-works", label: "How it works" },

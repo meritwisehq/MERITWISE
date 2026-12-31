@@ -28,9 +28,20 @@ import { cn } from "@/lib/utils";
 interface LessonStudioClientProps {
   course: CourseDTO;
   currentLesson: LessonDTO;
+  initialCompletedIds?: string[];
+  initialCoverageMap?: Record<string, number>;
+  initialCourseCompleted?: boolean;
+  hasEnrollment?: boolean;
 }
 
-export function LessonStudioClient({ course, currentLesson }: LessonStudioClientProps) {
+export function LessonStudioClient({
+  course,
+  currentLesson,
+  initialCompletedIds = [],
+  initialCoverageMap = {},
+  initialCourseCompleted = false,
+  hasEnrollment = false,
+}: LessonStudioClientProps) {
   const allLessons = useMemo(
     () => course.modules.flatMap((m) => m.lessons),
     [course.modules]
@@ -41,17 +52,20 @@ export function LessonStudioClient({ course, currentLesson }: LessonStudioClient
     currentIndex >= 0 && currentIndex < allLessons.length - 1 ? allLessons[currentIndex + 1] : null;
 
   const storageKey = `mw-progress:${course.slug}`;
-  const [completedIds, setCompletedIds] = useState<string[]>([]);
+  const [completedIds, setCompletedIds] = useState<string[]>(initialCompletedIds);
+  const [coverageMap, setCoverageMap] = useState<Record<string, number>>(initialCoverageMap);
   const [justCompleted, setJustCompleted] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [splitView, setSplitView] = useState(false);
   const [activeTab, setActiveTab] = useState("overview");
-  const [saveState, setSaveState] = useState<"saved" | "saving" | "local">("local");
+  const [saveState, setSaveState] = useState<"saved" | "saving" | "local">(
+    hasEnrollment ? "saved" : "local"
+  );
   const [noteInput, setNoteInput] = useState("");
   const [notes, setNotes] = useState<Array<{ id: string; text: string; at: string }>>([]);
   const [bookmarks, setBookmarks] = useState<Array<{ id: string; label: string }>>([]);
-  const [courseCompleted, setCourseCompleted] = useState(false);
+  const [courseCompleted, setCourseCompleted] = useState(initialCourseCompleted);
 
   // Audio player state for real R2/HTML5 audio lessons
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -59,30 +73,118 @@ export function LessonStudioClient({ course, currentLesson }: LessonStudioClient
   const [audioTime, setAudioTime] = useState(0);
   const [audioDuration, setAudioDuration] = useState(currentLesson.durationSeconds);
 
-  // Restore saved progress on mount so progress persists across reloads
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(storageKey);
-      if (saved) {
-        const parsed = JSON.parse(saved) as { completedIds?: string[]; courseCompleted?: boolean };
-        if (Array.isArray(parsed.completedIds)) setCompletedIds(parsed.completedIds);
-        if (parsed.courseCompleted) setCourseCompleted(true);
-      }
-    } catch {
-      // Ignore storage read errors
-    }
-  }, [storageKey]);
-
-  const persistLocal = (nextIds: string[], nextCourseDone: boolean) => {
+  const persistLocal = (
+    nextIds: string[],
+    nextCourseDone: boolean,
+    nextCoverage: Record<string, number>
+  ) => {
     try {
       localStorage.setItem(
         storageKey,
-        JSON.stringify({ completedIds: nextIds, courseCompleted: nextCourseDone })
+        JSON.stringify({
+          completedIds: nextIds,
+          courseCompleted: nextCourseDone,
+          coverageMap: nextCoverage,
+        })
       );
     } catch {
       // Ignore quota errors
     }
   };
+
+  // Mirror server-hydrated progress into localStorage; only fall back to localStorage when previewing without an enrollment
+  useEffect(() => {
+    if (hasEnrollment) {
+      persistLocal(initialCompletedIds, initialCourseCompleted, initialCoverageMap);
+      return;
+    }
+    try {
+      const saved = localStorage.getItem(storageKey);
+      if (saved) {
+        const parsed = JSON.parse(saved) as {
+          completedIds?: string[];
+          courseCompleted?: boolean;
+          coverageMap?: Record<string, number>;
+        };
+        if (Array.isArray(parsed.completedIds)) setCompletedIds(parsed.completedIds);
+        if (parsed.courseCompleted) setCourseCompleted(true);
+        if (parsed.coverageMap && typeof parsed.coverageMap === "object") {
+          setCoverageMap(parsed.coverageMap);
+        }
+      }
+    } catch {
+      // Ignore storage read errors
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storageKey, hasEnrollment]);
+
+  // Cross-tab & cross-device live progress refresh
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== storageKey || !e.newValue) return;
+      try {
+        const parsed = JSON.parse(e.newValue) as {
+          completedIds?: string[];
+          courseCompleted?: boolean;
+          coverageMap?: Record<string, number>;
+        };
+        if (Array.isArray(parsed.completedIds)) setCompletedIds(parsed.completedIds);
+        if (typeof parsed.courseCompleted === "boolean") setCourseCompleted(parsed.courseCompleted);
+        if (parsed.coverageMap && typeof parsed.coverageMap === "object") {
+          setCoverageMap(parsed.coverageMap);
+        }
+      } catch {
+        // Ignore malformed storage updates
+      }
+    };
+
+    const syncFromServer = async () => {
+      if (!hasEnrollment) return;
+      try {
+        const res = await fetch(`/api/courses/${encodeURIComponent(course.slug)}/progress`, {
+          cache: "no-store",
+        });
+        if (!res.ok) return;
+        const json = (await res.json()) as {
+          ok?: boolean;
+          data?: {
+            hasEnrollment?: boolean;
+            completedLessonIds?: string[];
+            coverageByLessonId?: Record<string, number>;
+            courseCompleted?: boolean;
+          };
+        };
+        const snap = json.data;
+        if (!snap?.hasEnrollment) return;
+        const nextIds = Array.isArray(snap.completedLessonIds) ? snap.completedLessonIds : [];
+        const nextCov = snap.coverageByLessonId ?? {};
+        const nextDone = Boolean(snap.courseCompleted);
+        setCompletedIds(nextIds);
+        setCoverageMap(nextCov);
+        setCourseCompleted(nextDone);
+        setSaveState("saved");
+        persistLocal(nextIds, nextDone, nextCov);
+      } catch {
+        // Keep current client state on transient offline errors
+      }
+    };
+
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") {
+        void syncFromServer();
+      }
+    };
+
+    window.addEventListener("storage", onStorage);
+    window.addEventListener("focus", syncFromServer);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("focus", syncFromServer);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storageKey, course.slug, hasEnrollment]);
 
   const isLessonComplete = completedIds.includes(currentLesson.id);
 
@@ -92,26 +194,33 @@ export function LessonStudioClient({ course, currentLesson }: LessonStudioClient
         id: l.id,
         required: l.required,
         completed: completedIds.includes(l.id),
-        coverageFraction: completedIds.includes(l.id) ? 1 : 0,
+        coverageFraction: completedIds.includes(l.id) ? 1 : coverageMap[l.id] ?? 0,
       }))
     );
-  }, [allLessons, completedIds]);
+  }, [allLessons, completedIds, coverageMap]);
 
   const markComplete = async () => {
     if (isLessonComplete) return;
     setSaveState("saving");
-    const nextIds = [...completedIds, currentLesson.id];
+    const nextIds = Array.from(new Set([...completedIds, currentLesson.id]));
+    const nextCoverage = { ...coverageMap, [currentLesson.id]: 1 };
     setCompletedIds(nextIds);
+    setCoverageMap(nextCoverage);
     setJustCompleted(true);
     setTimeout(() => setJustCompleted(false), 600);
-    persistLocal(nextIds, courseCompleted);
+    persistLocal(nextIds, courseCompleted, nextCoverage);
     try {
       const res = await fetch(`/api/lessons/${encodeURIComponent(currentLesson.id)}/complete`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ courseSlug: course.slug }),
       });
-      setSaveState(res.ok ? "saved" : "local");
+      if (!res.ok) {
+        setSaveState("local");
+        return;
+      }
+      const json = (await res.json()) as { data?: { persisted?: boolean } };
+      setSaveState(json.data?.persisted === true ? "saved" : "local");
     } catch {
       setSaveState("local");
     }
@@ -121,12 +230,17 @@ export function LessonStudioClient({ course, currentLesson }: LessonStudioClient
     if (!courseProgress.canCompleteCourse) return;
     setCourseCompleted(true);
     setSaveState("saving");
-    persistLocal(completedIds, true);
+    persistLocal(completedIds, true, coverageMap);
     try {
       const res = await fetch(`/api/courses/${encodeURIComponent(course.slug)}/complete`, {
         method: "POST",
       });
-      setSaveState(res.ok ? "saved" : "local");
+      if (!res.ok) {
+        setSaveState("local");
+        return;
+      }
+      const json = (await res.json()) as { data?: { persisted?: boolean } };
+      setSaveState(json.data?.persisted === true ? "saved" : "local");
     } catch {
       setSaveState("local");
     }

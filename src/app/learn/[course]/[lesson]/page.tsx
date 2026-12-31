@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Lock, ArrowRight } from "lucide-react";
 import { getCourseBySlug } from "@/lib/data/catalogue-source";
+import { getCourseLessonProgress } from "@/lib/data/lesson-progress";
 import { verifyCourseAccess } from "@/lib/auth/course-access";
 import { LessonStudioClient } from "@/components/learn/LessonStudioClient";
 import { formatINR } from "@/lib/format";
@@ -74,5 +75,25 @@ export default async function LessonPage({
   const currentLesson = allLessons.find((l) => l.id === lessonId || l.externalId === lessonId);
   if (!currentLesson) notFound();
 
-  return <LessonStudioClient course={course} currentLesson={currentLesson} />;
+  const progressSnapshot = access.userId
+    ? await getCourseLessonProgress({ userId: access.userId, courseId: course.id })
+    : {
+        enrollmentId: null,
+        courseCompleted: false,
+        completedLessonIds: [],
+        coverageByLessonId: {},
+        resumeByLessonId: {},
+        hasEnrollment: false,
+      };
+
+  return (
+    <LessonStudioClient
+      course={course}
+      currentLesson={currentLesson}
+      initialCompletedIds={progressSnapshot.completedLessonIds}
+      initialCoverageMap={progressSnapshot.coverageByLessonId}
+      initialCourseCompleted={progressSnapshot.courseCompleted}
+      hasEnrollment={progressSnapshot.hasEnrollment}
+    />
+  );
 }
