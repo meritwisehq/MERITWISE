@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { MeritwiseAccent } from "@/components/brand/MeritwiseAccent";
 import { MeritHero } from "@/components/home/MeritHero";
 import { SubjectExplorer } from "@/components/home/SubjectExplorer";
+import { DomainCourseCarousels } from "@/components/home/DomainCourseCarousels";
 import { LearningPreview } from "@/components/home/LearningPreview";
 import { EditorialFaq } from "@/components/home/EditorialFaq";
 import { getCategories, getPublishedCourses, getSchools } from "@/lib/data/catalogue-source";
@@ -283,6 +284,9 @@ export default async function HomePage() {
 
       {/* 4 — Dynamic Subject Exploration */}
       <SubjectExplorer categories={categories} courses={courses} />
+
+      {/* 4b — Separate Horizontal Scrolling Section Per Domain */}
+      <DomainCourseCarousels categories={categories} courses={courses} />
 
       {/* 5 — Interactive Learning Workspace Preview */}
       <LearningPreview />
