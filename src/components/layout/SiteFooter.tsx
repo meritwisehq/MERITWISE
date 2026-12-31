@@ -17,6 +17,7 @@ const FOOTER_GROUPS = [
       { label: "How it works", href: "/how-it-works" },
       { label: "Certification", href: "/certification" },
       { label: "Verify certificate", href: "/verify" },
+      { label: "Blog & notes", href: "/blog" },
     ],
   },
   {
@@ -26,6 +27,7 @@ const FOOTER_GROUPS = [
       { label: "AXIOMIS TECHNOLOGIES", href: "https://www.axiomis.in", external: true },
       { label: "Contact us", href: "/help#contact" },
       { label: "Legal Centre", href: "/terms#legal-information" },
+      { label: "Copyright", href: "/copyright" },
     ],
   },
   {
