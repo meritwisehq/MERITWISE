@@ -37,6 +37,23 @@ export async function POST(request: Request) {
       throw new AppError("NOT_FOUND", "Course not found.", 404);
     }
 
+    // Enforce persisted admin circuit breaker (pause_new_sales)
+    const adminDbCheck = createAdminSupabaseClient();
+    if (adminDbCheck) {
+      const { data: salesFlag } = await adminDbCheck
+        .from("site_settings")
+        .select("value")
+        .eq("key", "pause_new_sales")
+        .maybeSingle();
+      if (salesFlag?.value === true) {
+        throw new AppError(
+          "INTEGRATION_UNCONFIGURED",
+          "New course enrollments are temporarily paused. Existing enrollments, webhooks, and earned certificates continue normally.",
+          503
+        );
+      }
+    }
+
     if (course.status !== "published" || !course.enrollmentEnabled) {
       throw new AppError("VALIDATION_ERROR", "Enrollment is not open for this course.", 400);
     }

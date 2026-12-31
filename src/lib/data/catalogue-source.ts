@@ -350,7 +350,7 @@ function mapCourseRow(
     resources: [],
     stats,
     totalDurationSeconds,
-    lessonCount: stats.submodulesCount + stats.videoLecturesCount,
+    lessonCount: stats.submodulesCount,
     createdAt: String(row.created_at ?? ""),
     updatedAt: String(row.updated_at ?? ""),
   };

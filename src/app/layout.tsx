@@ -10,6 +10,7 @@ import { MainFrame } from "@/components/layout/MainFrame";
 import { CookieConsentProvider } from "@/components/public/CookieConsentProvider";
 import { ScrollProgressRail } from "@/components/motion/ScrollProgressRail";
 import { EdgeNotifications } from "@/components/notifications/EdgeNotifications";
+import { MaintenanceBanner } from "@/components/layout/MaintenanceBanner";
 import "./globals.css";
 
 const interTight = Inter_Tight({
@@ -107,6 +108,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ThemeProvider>
           <CookieConsentProvider>
             <ScrollProgressRail />
+            <MaintenanceBanner />
             <SiteHeader />
             <MainFrame>{children}</MainFrame>
             <SiteFooter />
