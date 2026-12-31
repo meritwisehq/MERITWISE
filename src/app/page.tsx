@@ -2,7 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { MeritwiseAccent } from "@/components/brand/MeritwiseAccent";
-import { SignatureHero } from "@/components/home/SignatureHero";
+import { MeritHero } from "@/components/home/MeritHero";
 import { SubjectExplorer } from "@/components/home/SubjectExplorer";
 import { LearningPreview } from "@/components/home/LearningPreview";
 import { EditorialFaq } from "@/components/home/EditorialFaq";
@@ -43,8 +43,11 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* 1 & 2 — Floating Liquid Glass Nav + Signature Optical Crystal Hero */}
-      <SignatureHero variant="crystal" />
+      {/* 1 — Centered architectural MERITWISE hero */}
+      <MeritHero />
+
+      {/* Sliding porcelain sheet transition into the course catalogue & remaining sections */}
+      <div className="relative z-10 -mt-7 sm:-mt-10 rounded-t-[24px] sm:rounded-t-[36px] lg:rounded-t-[48px] bg-[var(--mw-bg)] border-t border-white/75 dark:border-white/10 shadow-[0_-18px_48px_-24px_rgba(17,16,14,0.12)] dark:shadow-[0_-18px_48px_-20px_rgba(0,0,0,0.65)]">
 
       {/* 3 — Dynamic Course Discovery (strictly from Supabase — zero hardcoded courses) */}
       <section
@@ -566,6 +569,7 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+      </div>
     </>
   );
 }
