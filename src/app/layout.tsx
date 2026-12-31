@@ -80,12 +80,11 @@ export const viewport: Viewport = {
   ],
 };
 
-// Default to light theme on first visit; respect explicit user preference thereafter.
+// Default to light theme; only light and dark modes are supported.
 const themeInitScript = `
 (function(){try{
-  var p = localStorage.getItem('mw-theme') || 'light';
-  var d = window.matchMedia('(prefers-color-scheme: dark)').matches;
-  var r = p === 'system' ? (d ? 'dark' : 'light') : p;
+  var p = localStorage.getItem('mw-theme');
+  var r = p === 'dark' ? 'dark' : 'light';
   document.documentElement.setAttribute('data-theme', r);
 }catch(e){}})();
 `;

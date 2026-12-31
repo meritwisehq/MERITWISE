@@ -44,7 +44,6 @@ const FOOTER_GROUPS = [
 const THEME_OPTIONS: { value: ThemePreference; label: string }[] = [
   { value: "light", label: "Light" },
   { value: "dark", label: "Dark" },
-  { value: "system", label: "System" },
 ];
 
 export function SiteFooter() {
