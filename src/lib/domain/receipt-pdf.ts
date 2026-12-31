@@ -11,8 +11,9 @@ import fontkit from "@pdf-lib/fontkit";
  * - Dominant AXIOMIS TECHNOLOGIES dual-brand header on left, Meritwise stacked lockup right.
  * - Full-edge flowing champagne-gold parallel contour ribbon along the right margin.
  * - Left-dominant TOTAL AMOUNT PAID (₹399.00) with discreet right-aligned INR label.
- * - Drop-in auto-activation for official AXIOMIS symbol (public/brand/axiomis-symbol.png)
- *   in both header and oversized lower-right 3.6% watermark once supplied.
+ * - Official AXIOMIS colour symbol (public/brand/axiomis-logo-color.png) in header
+ *   and isolated monochrome symbol (public/brand/axiomis-symbol.png) for the
+ *   oversized lower-right 3.6% watermark.
  */
 
 export interface ReceiptLineItem {
@@ -194,9 +195,15 @@ export async function generateCorporateReceiptPdf(
   const productLogoBytes = product.logoPngPath ? readPublicAsset(product.logoPngPath) : null;
   const productLogo = productLogoBytes ? await pdfDoc.embedPng(productLogoBytes) : null;
 
-  // Auto-activates once official isolated carbon-black symbol is placed at public/brand/axiomis-symbol.png
+  // Monochrome carbon-black symbol for the oversized lower-right watermark
   const axiomisLogoBytes = readPublicAsset("brand/axiomis-symbol.png");
   const axiomisLogo = axiomisLogoBytes ? await pdfDoc.embedPng(axiomisLogoBytes) : null;
+
+  // Full-colour AXIOMIS symbol for the corporate header lockup (fallback to monochrome)
+  const axiomisHeaderLogoBytes = readPublicAsset("brand/axiomis-logo-color.png");
+  const axiomisHeaderLogo = axiomisHeaderLogoBytes
+    ? await pdfDoc.embedPng(axiomisHeaderLogoBytes)
+    : axiomisLogo;
 
   const { date: payDate, time: payTime } = formatReceiptDateIST(input.issuedAtIso);
   const statusNorm = input.paymentStatus.toLowerCase();
@@ -253,11 +260,11 @@ export async function generateCorporateReceiptPdf(
 
     // LEFT: Dominant AXIOMIS TECHNOLOGIES stacked lockup (vertically locked to headerBottomY)
     let leftX = MARGIN_X;
-    if (axiomisLogo) {
+    if (axiomisHeaderLogo) {
       const symH = 12.2 * MM;
-      const symW = (axiomisLogo.width / axiomisLogo.height) * symH;
+      const symW = (axiomisHeaderLogo.width / axiomisHeaderLogo.height) * symH;
       // Optical center aligned between top of AXIOMIS and bottom of TECHNOLOGIES/axiomis.in
-      page.drawImage(axiomisLogo, {
+      page.drawImage(axiomisHeaderLogo, {
         x: MARGIN_X,
         y: headerBottomY + 4,
         width: symW,
