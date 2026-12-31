@@ -128,10 +128,10 @@ export function BlogIndexClient({ posts }: { posts: readonly BlogPost[] }) {
         </div>
 
         {/* Desk navigation & inline search bar */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 py-3.5 border-b border-[var(--mw-border-strong)]">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 md:gap-4 border-b border-[var(--mw-border-strong)]">
           <nav
             aria-label="Journal desks"
-            className="flex items-center gap-1 overflow-x-auto pb-1 md:pb-0 -mx-1 px-1"
+            className="flex items-center gap-1 overflow-x-auto overflow-y-hidden -mx-1 px-1"
           >
             {(["All", ...BLOG_DESKS] as const).map((desk) => {
               const active = activeDesk === desk;
@@ -141,7 +141,7 @@ export function BlogIndexClient({ posts }: { posts: readonly BlogPost[] }) {
                   type="button"
                   onClick={() => setActiveDesk(desk)}
                   className={cn(
-                    "relative px-3.5 py-1.5 text-[12px] font-semibold uppercase tracking-[0.11em] whitespace-nowrap transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mw-gold)]/60",
+                    "relative h-[48px] px-3.5 inline-flex items-center text-[12px] leading-none font-semibold uppercase tracking-[0.11em] whitespace-nowrap transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--mw-gold)]/60",
                     active
                       ? "text-[var(--mw-ink)]"
                       : "text-[var(--mw-ink-subtle)] hover:text-[var(--mw-ink)]"
@@ -151,7 +151,7 @@ export function BlogIndexClient({ posts }: { posts: readonly BlogPost[] }) {
                   {active && (
                     <span
                       aria-hidden="true"
-                      className="block absolute left-3.5 right-3.5 -bottom-[15px] h-[2px] bg-[var(--mw-gold)]"
+                      className="block absolute left-3.5 right-3.5 bottom-0 h-[2px] bg-[var(--mw-gold)]"
                     />
                   )}
                 </button>
@@ -159,26 +159,28 @@ export function BlogIndexClient({ posts }: { posts: readonly BlogPost[] }) {
             })}
           </nav>
 
-          <div className="relative w-full md:w-[260px] shrink-0">
-            <Search className="w-3.5 h-3.5 text-[var(--mw-ink-subtle)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search articles…"
-              aria-label="Search journal articles"
-              className="w-full h-[36px] pl-9 pr-8 border border-[var(--mw-border-strong)] bg-[var(--mw-surface)] text-[13px] text-[var(--mw-ink)] placeholder:text-[var(--mw-ink-subtle)] focus:outline-none focus:border-[var(--mw-gold)] transition-colors"
-            />
-            {query.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setQuery("")}
-                aria-label="Clear article search"
-                className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center text-[var(--mw-ink-subtle)] hover:text-[var(--mw-ink)]"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
+          <div className="w-full md:w-[260px] shrink-0 pb-3 md:pb-0">
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-[var(--mw-ink-subtle)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search articles…"
+                aria-label="Search journal articles"
+                className="w-full h-[36px] pl-9 pr-8 border border-[var(--mw-border-strong)] bg-[var(--mw-surface)] text-[13px] text-[var(--mw-ink)] placeholder:text-[var(--mw-ink-subtle)] focus:outline-none focus:border-[var(--mw-gold)] transition-colors"
+              />
+              {query.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  aria-label="Clear article search"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center text-[var(--mw-ink-subtle)] hover:text-[var(--mw-ink)]"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </section>
