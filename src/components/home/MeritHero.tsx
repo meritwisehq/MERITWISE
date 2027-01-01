@@ -39,11 +39,11 @@ export function MeritHero() {
 
       {/* Centered luxury brand installation */}
       <div className="mwBrandHeroInner">
-        <p className="mwHeroLabel">ONLINE COURSES &amp; CERTIFICATION</p>
+        <p className="mwHeroLabel">COURSES &amp; CERTIFICATION</p>
 
         <h1
           id="mw-hero-title"
-          aria-label="MERITWISE — Online Courses and Certification"
+          aria-label="MERITWISE — Courses and Certification"
           className="mwWordmarkStage"
         >
           <span className="sr-only">MERITWISE.</span>
