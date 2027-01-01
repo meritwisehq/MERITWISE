@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
@@ -40,17 +40,20 @@ const WORKSPACE_ITEMS = [
 ] as const;
 
 /**
- * Floating WWDC25 Liquid Glass mobile bottom navigation bar.
- * - Distinct background track vs. lifted inverted active droplet:
- *   Light mode: warm frosted stone track + obsidian active capsule (gold icon)
- *   Dark mode:  smoked obsidian frosted track + warm ivory active capsule (deep-gold icon)
- * - Real squash-and-stretch spring physics matching SquashToggle across the site.
+ * Floating Liquid Glass mobile bottom navigation bar.
+ * - Monochromatic two-layer optical stack: the bottom track is a darker
+ *   translucent glass version of the lighter, luminous active droplet above it.
+ * - Light mode: warm frosted taupe/stone track + luminous ivory glass lens (deep-gold icon).
+ * - Dark mode:  deep smoked obsidian track + lighter graphite glass lens (champagne-gold icon).
+ * - Pointer-tracked specular sheen via rAF CSS vars + squash-and-stretch spring physics.
  */
 export function GlassDock() {
   const pathname = usePathname();
   const [compact, setCompact] = useState(false);
   const [isSignedIn, setIsSignedIn] = useState(false);
   const [squashing, setSquashing] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
+  const rafRef = useRef<number | null>(null);
   const prevPathRef = useRef<string>(pathname);
   const squashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -71,6 +74,34 @@ export function GlassDock() {
       if (squashTimerRef.current) clearTimeout(squashTimerRef.current);
     };
   }, [pathname]);
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
+
+  const handlePointerMove = useCallback((e: React.PointerEvent<HTMLElement>) => {
+    const el = navRef.current;
+    if (!el) return;
+    const { clientX, clientY } = e;
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(() => {
+      const rect = el.getBoundingClientRect();
+      const x = ((clientX - rect.left) / Math.max(1, rect.width)) * 100;
+      const y = ((clientY - rect.top) / Math.max(1, rect.height)) * 100;
+      el.style.setProperty("--mw-dock-mx", `${x.toFixed(1)}%`);
+      el.style.setProperty("--mw-dock-my", `${y.toFixed(1)}%`);
+      el.style.setProperty("--mw-dock-spot", "0.85");
+    });
+  }, []);
+
+  const handlePointerLeave = useCallback(() => {
+    const el = navRef.current;
+    if (!el) return;
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    el.style.setProperty("--mw-dock-spot", "0.38");
+  }, []);
 
   useEffect(() => {
     const supabase = createClient();
@@ -125,19 +156,17 @@ export function GlassDock() {
 
   return (
     <nav
+      ref={navRef}
       aria-label={useWorkspaceNav ? "Learner navigation" : "Mobile navigation"}
       onFocus={() => setCompact(false)}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
       className={cn(
-        "md:hidden fixed bottom-[max(12px,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 rounded-full px-1.5 w-max max-w-[calc(100vw-24px)] transition-all duration-300 no-print",
-        // Distinct frosted outer layer so the lifted active pill pops unmistakably
-        "bg-[#E8E3D9]/86 backdrop-blur-2xl backdrop-saturate-[180%] border border-[#141311]/[0.12]",
-        "shadow-[0_18px_42px_-16px_rgba(17,16,14,0.28),inset_0_1px_0_rgba(255,255,255,0.68),inset_0_-1px_0_rgba(17,16,14,0.06)]",
-        "dark:bg-[#191917]/88 dark:border-white/[0.14]",
-        "dark:shadow-[0_22px_48px_-16px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.16),inset_0_-1px_0_rgba(0,0,0,0.5)]",
+        "mw-dock-track md:hidden fixed bottom-[max(12px,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 isolate overflow-hidden rounded-full px-1.5 w-max max-w-[calc(100vw-24px)] transition-all duration-300 no-print",
         compact ? "py-1 scale-[0.94]" : "py-1.5 scale-100"
       )}
     >
-      <ul className="flex items-center justify-center gap-0.5">
+      <ul className="relative z-10 flex items-center justify-center gap-0.5">
         {items.map(({ href, label, icon: Icon }) => {
           const active =
             href === "/"
@@ -157,40 +186,42 @@ export function GlassDock() {
                   }
                 }}
                 className={cn(
-                  "relative flex flex-col items-center justify-center min-h-[44px] rounded-full text-[11px] font-medium transition-transform duration-150 active:scale-[0.92] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mw-gold)]/60",
-                  compact ? "w-[50px] px-0" : "min-w-[70px] px-3.5",
+                  "relative flex flex-col items-center justify-center min-h-[44px] rounded-full text-[11px] font-medium tracking-[-0.01em] transition-[color,transform] duration-200 active:scale-[0.93] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mw-gold)]/70",
+                  compact ? "w-[52px] px-0" : "min-w-[74px] px-4",
                   active
-                    ? "text-[#F8F6F1] dark:text-[#141311]"
-                    : "text-[#4D4A43] hover:text-[#141311] dark:text-[#B5B2AA] dark:hover:text-[#F8F6F1]"
+                    ? "text-[#171512] dark:text-[#F8F6F1] font-semibold"
+                    : "text-[#3B362E] hover:text-[#171512] dark:text-[#B4AFA5] dark:hover:text-[#F8F6F1]"
                 )}
               >
                 {active && (
                   <motion.span
                     layoutId="mw-mobile-dock-active"
                     animate={{
-                      scaleX: squashing ? 1.16 : 1,
-                      scaleY: squashing ? 0.82 : 1,
+                      scaleX: squashing ? 1.15 : 1,
+                      scaleY: squashing ? 0.84 : 1,
                     }}
                     transition={{
-                      layout: { type: "spring", stiffness: 520, damping: 28, mass: 0.72 },
+                      layout: { type: "spring", stiffness: 520, damping: 30, mass: 0.72 },
                       scaleX: { type: "spring", stiffness: 640, damping: 20 },
                       scaleY: { type: "spring", stiffness: 640, damping: 20 },
                     }}
-                    className={cn(
-                      "absolute inset-0 rounded-full -z-10",
-                      "bg-[#161614] shadow-[0_6px_16px_-4px_rgba(17,16,14,0.42),inset_0_1px_0_rgba(255,255,255,0.18)]",
-                      "dark:bg-[#F3EFE6] dark:shadow-[0_6px_18px_-4px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.9)]"
-                    )}
+                    className="mw-dock-droplet absolute inset-0 rounded-full -z-10 overflow-hidden"
                     aria-hidden="true"
                   />
                 )}
-                <Icon
-                  className={cn(
-                    "w-[17px] h-[17px] transition-colors",
-                    active && "text-[#E8D5A3] dark:text-[#8A692F]"
-                  )}
-                  strokeWidth={active ? 2 : 1.75}
-                />
+                <motion.span
+                  animate={{ scale: active ? 1.05 : 1 }}
+                  transition={{ type: "spring", stiffness: 500, damping: 24 }}
+                  className="relative flex items-center justify-center"
+                >
+                  <Icon
+                    className={cn(
+                      "w-[17px] h-[17px] transition-colors duration-200",
+                      active && "text-[#8A692F] dark:text-[#E8D5A3]"
+                    )}
+                    strokeWidth={active ? 2.1 : 1.75}
+                  />
+                </motion.span>
                 {!compact && <span className="mt-0.5 leading-none">{label}</span>}
               </Link>
             </li>
