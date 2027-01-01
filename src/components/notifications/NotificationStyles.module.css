@@ -39,6 +39,8 @@
     inset 0 -1px 0 0 var(--edge-glass-rim-bot);
   --edge-w: min(326px, calc(100vw - 104px));
   --edge-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --edge-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --edge-squash: cubic-bezier(0.2, 1.45, 0.4, 1);
 
   position: absolute;
   right: 0;
@@ -89,12 +91,14 @@
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-right: 0;
   box-shadow: var(--edge-shadow-rail);
+  transform-origin: right center;
   transition:
-    width 320ms var(--edge-ease),
-    height 340ms var(--edge-ease),
-    border-radius 320ms var(--edge-ease),
+    width 460ms var(--edge-spring),
+    height 500ms var(--edge-spring),
+    border-radius 420ms var(--edge-spring),
+    transform 340ms var(--edge-spring),
     background 260ms ease;
-  will-change: width, height;
+  will-change: width, height, transform;
 }
 
 /* Subtle diagonal glass reflection sheen on the rail */
@@ -144,7 +148,7 @@
 }
 
 .trigger:active {
-  transform: scale(0.92);
+  transform: scale(0.86, 1.12);
 }
 
 .trigger:focus-visible,
@@ -216,8 +220,8 @@
     background 220ms var(--edge-ease),
     border-color 220ms var(--edge-ease),
     color 220ms var(--edge-ease),
-    transform 180ms var(--edge-ease),
-    box-shadow 220ms var(--edge-ease);
+    transform 360ms var(--edge-spring),
+    box-shadow 240ms var(--edge-ease);
 }
 
 .catRing svg {
@@ -231,7 +235,11 @@
   border-color: rgba(230, 201, 135, 0.72);
   background: rgba(230, 201, 135, 0.12);
   color: var(--edge-gold);
-  transform: scale(1.04);
+  transform: scale(1.08, 0.94);
+}
+
+.catBtn:active .catRing {
+  transform: scale(0.88, 1.08);
 }
 
 .catUnread .catRing {
@@ -277,11 +285,11 @@
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transform: translateX(14px) scale(0.965);
+  transform: translateX(20px) scaleX(0.84) scaleY(1.08);
   transform-origin: right center;
   transition:
-    top 300ms var(--edge-ease),
-    transform 320ms var(--edge-ease),
+    top 380ms var(--edge-spring),
+    transform 460ms var(--edge-squash),
     opacity 200ms ease,
     visibility 200ms ease;
 }
@@ -314,7 +322,7 @@
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  transform: translateX(0) scale(1);
+  transform: translateX(0) scaleX(1) scaleY(1);
 }
 
 .wingInner {
