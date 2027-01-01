@@ -155,11 +155,11 @@ export function LearningPreview() {
 
   return (
     <section
-      className="mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-12 py-16 sm:py-24 lg:py-28 border-t border-[var(--mw-border)]"
+      className="mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-12 py-12 sm:py-14 lg:py-16 border-t border-[var(--mw-border)]"
       aria-labelledby="learning-experience-heading"
     >
       {/* Editorial Section Header */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-end mb-10 sm:mb-14">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-end mb-8 sm:mb-10">
         <div className="lg:col-span-7 space-y-3">
           <p className="text-[12px] font-medium uppercase tracking-[0.22em] text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)]">
             Connected workspace

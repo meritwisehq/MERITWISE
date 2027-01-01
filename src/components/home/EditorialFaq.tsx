@@ -33,7 +33,7 @@ export function EditorialFaq() {
 
   return (
     <section
-      className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 py-14 sm:py-20 lg:py-24 border-t border-[var(--mw-border)]"
+      className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 py-12 sm:py-14 lg:py-16 border-t border-[var(--mw-border)]"
       aria-labelledby="faq-heading"
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">

@@ -52,10 +52,10 @@ export default async function HomePage() {
 
       {/* 3 — Dynamic Course Discovery (strictly from Supabase — zero hardcoded courses) */}
       <section
-        className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 py-20 sm:py-28 lg:py-32 border-t border-[var(--mw-border)]"
+        className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 py-12 sm:py-14 lg:py-16 border-t border-[var(--mw-border)]"
         aria-labelledby="discover-heading"
       >
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 sm:mb-16">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 sm:mb-10">
           <h2
             id="discover-heading"
             className="font-medium tracking-[-0.04em] leading-[1.03] text-[var(--mw-ink)] max-w-[660px]"
@@ -294,7 +294,7 @@ export default async function HomePage() {
       {/* 6 — How It Works */}
       <section
         id="how-it-works"
-        className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 py-20 sm:py-28 lg:py-32 border-t border-[var(--mw-border)] scroll-mt-24"
+        className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 py-12 sm:py-14 lg:py-16 border-t border-[var(--mw-border)] scroll-mt-24"
         aria-labelledby="how-heading"
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
@@ -316,7 +316,7 @@ export default async function HomePage() {
             {HOW_IT_WORKS_STEPS.map((step) => (
               <li
                 key={step.num}
-                className="py-9 sm:py-11 grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-8 items-baseline"
+                className="py-7 sm:py-8 grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-8 items-baseline"
               >
                 <span className="sm:col-span-2 text-[14px] font-medium tabular text-[var(--mw-gold)]">
                   {step.num}
@@ -340,7 +340,7 @@ export default async function HomePage() {
 
       {/* 7 — Contrasting Obsidian Certification Band (zero sample certificate graphic) */}
       <section
-        className="relative w-full bg-[#090909] text-[#F7F7F5] py-24 sm:py-32 lg:py-36 overflow-hidden"
+        className="relative w-full bg-[#090909] text-[#F7F7F5] py-16 sm:py-20 lg:py-24 overflow-hidden"
         aria-labelledby="certification-showcase-heading"
       >
         <div
@@ -420,10 +420,10 @@ export default async function HomePage() {
       {/* 9 — Academic Schools Overview */}
       {schools.length > 0 && (
         <section
-          className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 py-20 sm:py-24 border-t border-[var(--mw-border)]"
+          className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 py-12 sm:py-14 lg:py-16 border-t border-[var(--mw-border)]"
           aria-labelledby="schools-heading"
         >
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 sm:mb-14">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 sm:mb-10">
             <div className="space-y-3">
               <p className="inline-flex items-center gap-2.5 text-[12.5px] font-medium uppercase tracking-[0.12em] text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)]">
                 <MeritwiseAccent className="h-[6.5px] w-auto" />
@@ -480,7 +480,7 @@ export default async function HomePage() {
 
       {/* 10 — The MERITWISE Standard */}
       <section
-        className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 py-20 sm:py-24 border-t border-[var(--mw-border)]"
+        className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 py-12 sm:py-14 lg:py-16 border-t border-[var(--mw-border)]"
         aria-labelledby="standards-heading"
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
@@ -542,7 +542,7 @@ export default async function HomePage() {
 
       {/* 11 — Quiet Closing CTA Band */}
       <section
-        className="w-full bg-[#F8F6F1] dark:bg-[#0D0D0C] mw-paper-grain border-t border-[var(--mw-border)] py-24 sm:py-32"
+        className="w-full bg-[#F8F6F1] dark:bg-[#0D0D0C] mw-paper-grain border-t border-[var(--mw-border)] py-16 sm:py-20 lg:py-24"
         aria-labelledby="closing-cta-heading"
       >
         <div className="mx-auto max-w-[920px] px-5 sm:px-8 text-center flex flex-col items-center space-y-6">

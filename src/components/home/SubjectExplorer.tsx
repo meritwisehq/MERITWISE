@@ -35,11 +35,11 @@ export function SubjectExplorer({ categories, courses }: SubjectExplorerProps) {
 
   return (
     <section
-      className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 py-20 sm:py-28 lg:py-32 border-t border-[var(--mw-border)]"
+      className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 py-12 sm:py-14 lg:py-16 border-t border-[var(--mw-border)]"
       aria-labelledby="subjects-heading"
     >
       {/* Header matching the editorial eyebrow + serif heading rhythm */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 sm:mb-16">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 sm:mb-10">
         <div className="space-y-3.5 max-w-[660px]">
           <p className="text-[12px] font-medium uppercase tracking-[0.16em] text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)]">
             Discover your interests

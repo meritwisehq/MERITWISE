@@ -36,11 +36,11 @@ function DomainRail({
   return (
     <section
       id={`domain-${category.slug}`}
-      className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 py-16 sm:py-20 border-t border-[var(--mw-border)] scroll-mt-24"
+      className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 py-11 sm:py-14 border-t border-[var(--mw-border)] scroll-mt-24"
       aria-labelledby={`domain-heading-${category.slug}`}
     >
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5 mb-9 sm:mb-11">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5 mb-7 sm:mb-8">
         <div className="space-y-2.5 max-w-[640px]">
           <p className="inline-flex items-center gap-2.5 text-[11.5px] font-medium uppercase tracking-[0.15em] text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)]">
             <span className="tabular">{String(index + 1).padStart(2, "0")}</span>
