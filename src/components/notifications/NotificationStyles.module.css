@@ -43,11 +43,13 @@
   position: absolute;
   right: 0;
   top: 50%;
-  transform: translateY(-50%);
+  transform: translateY(calc(-50% + var(--mw-scroll-p, 0) * 160px));
+  opacity: calc(1 - var(--mw-scroll-p, 0) * 0.85);
   z-index: 30;
   color: var(--edge-ink);
   font-family: var(--font-sans);
   pointer-events: auto;
+  will-change: transform, opacity;
 }
 
 :global(:is(.dark, [data-theme="dark"])) .host {
@@ -450,7 +452,7 @@
   }
 
   .wing {
-    right: 72px;
+    right: 80px;
     padding: 18px 18px 16px;
     border-radius: 22px;
   }
