@@ -7,14 +7,13 @@ import {
   ArrowRight,
   ChevronLeft,
   ChevronRight,
-  LayoutGrid,
-  Rows3,
   Search,
   SlidersHorizontal,
   X,
 } from "lucide-react";
 import type { CategoryDTO, CourseDTO, SchoolDTO } from "@/lib/data/catalogue-source";
 import { AdaptiveSheet } from "@/components/glass/AdaptiveSheet";
+import { SquashToggle } from "@/components/glass/SquashToggle";
 import { CourseArtwork } from "@/components/courses/CourseArtwork";
 import { CourseCard } from "@/components/courses/CourseCard";
 import { RECENTLY_VIEWED_STORAGE_KEY } from "@/components/courses/RecentlyViewedTracker";
@@ -520,40 +519,18 @@ export function CourseCatalogClient({
           </div>
 
           {categories.length > 1 && (
-            <div
-              className="hidden sm:inline-flex items-center p-1 rounded-full border border-[var(--mw-border)] bg-[var(--mw-bg-alt)]/70 shrink-0"
-              role="group"
-              aria-label="Course view mode"
-            >
-              <button
-                type="button"
-                onClick={() => setViewMode("grid")}
-                aria-pressed={viewMode === "grid"}
-                title="Grid view"
-                className={`inline-flex items-center gap-1.5 h-[32px] px-3 rounded-full text-[12.5px] font-medium transition-colors ${
-                  viewMode === "grid"
-                    ? "bg-[var(--mw-surface)] text-[var(--mw-ink)] shadow-sm"
-                    : "text-[var(--mw-ink-muted)] hover:text-[var(--mw-ink)]"
-                }`}
-              >
-                <LayoutGrid className="w-3.5 h-3.5" />
-                Grid
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode("domain")}
-                aria-pressed={viewMode === "domain"}
-                title="Group by domain"
-                className={`inline-flex items-center gap-1.5 h-[32px] px-3 rounded-full text-[12.5px] font-medium transition-colors ${
-                  viewMode === "domain"
-                    ? "bg-[var(--mw-surface)] text-[var(--mw-ink)] shadow-sm"
-                    : "text-[var(--mw-ink-muted)] hover:text-[var(--mw-ink)]"
-                }`}
-              >
-                <Rows3 className="w-3.5 h-3.5" />
-                By domain
-              </button>
-            </div>
+            <SquashToggle<"grid" | "domain">
+              layoutId="mw-courses-view-squash"
+              ariaLabel="Course view mode"
+              size="sm"
+              value={viewMode}
+              onChange={setViewMode}
+              options={[
+                { value: "grid", label: "Grid" },
+                { value: "domain", label: "By domain" },
+              ]}
+              className="shrink-0"
+            />
           )}
 
           {showFilterButton && (

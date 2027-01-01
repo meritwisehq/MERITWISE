@@ -10,6 +10,7 @@ import {
   type BlogPost,
 } from "@/lib/data/blog-posts";
 import { MeritwiseAccent } from "@/components/brand/MeritwiseAccent";
+import { SquashToggle } from "@/components/glass/SquashToggle";
 import { cn } from "@/lib/utils";
 
 function EditorialCoverPlate({
@@ -128,36 +129,19 @@ export function BlogIndexClient({ posts }: { posts: readonly BlogPost[] }) {
         </div>
 
         {/* Desk navigation & inline search bar */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 md:gap-4 border-b border-[var(--mw-border-strong)]">
-          <nav
-            aria-label="Journal desks"
-            className="flex items-center gap-1 overflow-x-auto overflow-y-hidden -mx-1 px-1"
-          >
-            {(["All", ...BLOG_DESKS] as const).map((desk) => {
-              const active = activeDesk === desk;
-              return (
-                <button
-                  key={desk}
-                  type="button"
-                  onClick={() => setActiveDesk(desk)}
-                  className={cn(
-                    "relative h-[48px] px-3.5 inline-flex items-center text-[12px] leading-none font-semibold uppercase tracking-[0.11em] whitespace-nowrap transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--mw-gold)]/60",
-                    active
-                      ? "text-[var(--mw-ink)]"
-                      : "text-[var(--mw-ink-subtle)] hover:text-[var(--mw-ink)]"
-                  )}
-                >
-                  {desk}
-                  {active && (
-                    <span
-                      aria-hidden="true"
-                      className="block absolute left-3.5 right-3.5 bottom-0 h-[2px] bg-[var(--mw-gold)]"
-                    />
-                  )}
-                </button>
-              );
-            })}
-          </nav>
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 md:gap-4 py-3 border-b border-[var(--mw-border-strong)]">
+          <SquashToggle<BlogDesk | "All">
+            role="tablist"
+            layoutId="mw-blog-desk-squash"
+            ariaLabel="Journal desks"
+            size="sm"
+            value={activeDesk}
+            onChange={setActiveDesk}
+            options={(["All", ...BLOG_DESKS] as const).map((desk) => ({
+              value: desk,
+              label: desk,
+            }))}
+          />
 
           <div className="w-full md:w-[260px] shrink-0 pb-3 md:pb-0">
             <div className="relative">

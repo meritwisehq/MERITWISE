@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { Search, X } from "lucide-react";
+import { SquashToggle } from "@/components/glass/SquashToggle";
 import type { PublicPageSection } from "@/lib/content/public-pages";
 
 const SYNONYMS: Record<string, string[]> = {
@@ -89,23 +90,16 @@ export function FaqAccordionClient({ sections }: { sections: PublicPageSection[]
         </p>
       </div>
 
-      {/* Category filters */}
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by topic">
-        {categories.map((cat) => (
-          <button
-            key={cat}
-            type="button"
-            onClick={() => setActiveCategory(cat)}
-            aria-pressed={activeCategory === cat}
-            className={`min-h-[38px] px-4 rounded-full text-[13.5px] font-medium border transition-colors ${
-              activeCategory === cat
-                ? "bg-[var(--mw-ink)] text-[var(--mw-bg)] border-transparent"
-                : "border-[var(--mw-border-strong)] text-[var(--mw-ink-muted)] hover:text-[var(--mw-ink)]"
-            }`}
-          >
-            {cat}
-          </button>
-        ))}
+      {/* Category filters — SquashToggle */}
+      <div className="flex flex-wrap items-center gap-3">
+        <SquashToggle
+          layoutId="mw-faq-category-squash"
+          ariaLabel="Filter by topic"
+          size="sm"
+          value={activeCategory}
+          onChange={setActiveCategory}
+          options={categories.map((cat) => ({ value: cat, label: cat }))}
+        />
         {(query || activeCategory !== "All") && (
           <button
             type="button"
@@ -113,7 +107,7 @@ export function FaqAccordionClient({ sections }: { sections: PublicPageSection[]
               setQuery("");
               setActiveCategory("All");
             }}
-            className="min-h-[38px] px-3 text-[13px] underline text-[var(--mw-ink-muted)] hover:text-[var(--mw-ink)]"
+            className="min-h-[34px] px-2 text-[13px] underline text-[var(--mw-ink-muted)] hover:text-[var(--mw-ink)]"
           >
             Clear filters
           </button>
