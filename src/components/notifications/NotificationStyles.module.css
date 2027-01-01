@@ -7,13 +7,13 @@
 .host {
   --edge-glass-bg: linear-gradient(
     158deg,
-    rgba(24, 24, 22, 0.94) 0%,
-    rgba(14, 14, 13, 0.92) 100%
+    rgba(22, 22, 20, 0.97) 0%,
+    rgba(13, 13, 12, 0.96) 100%
   );
   --edge-glass-rail-bg: linear-gradient(
     180deg,
-    rgba(24, 24, 22, 0.92) 0%,
-    rgba(14, 14, 13, 0.90) 100%
+    rgba(22, 22, 20, 0.96) 0%,
+    rgba(13, 13, 12, 0.95) 100%
   );
   --edge-glass-border: rgba(255, 255, 255, 0.16);
   --edge-glass-rim-top: rgba(255, 255, 255, 0.24);
@@ -451,16 +451,20 @@
 /* Mobile & Landscape adjustments */
 @media (max-width: 650px) {
   .host {
-    top: 66%;
-    --edge-w: min(296px, calc(100vw - 84px));
+    top: 62%;
+    --edge-w: min(286px, calc(100vw - 92px));
   }
 
   .rail {
     width: 42px;
   }
 
+  .railOpen {
+    width: 68px;
+  }
+
   .wing {
-    right: 80px;
+    right: 78px;
     padding: 18px 18px 16px;
     border-radius: 22px;
   }
