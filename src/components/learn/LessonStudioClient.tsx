@@ -380,7 +380,7 @@ export function LessonStudioClient({
       const embedUrl = buildYouTubeEmbedUrl(currentLesson.youtubeVideoId);
       if (embedUrl) {
         return (
-          <div className="relative w-full aspect-video rounded-[20px] overflow-hidden bg-black border border-[var(--mw-border)]">
+          <div className="relative w-full aspect-video rounded-[22px] overflow-hidden bg-black border border-[var(--mw-border)]">
             <iframe
               src={embedUrl}
               title={currentLesson.title}
@@ -613,26 +613,44 @@ export function LessonStudioClient({
             </h1>
           </div>
 
-          <div className={cn(splitView && "grid grid-cols-1 xl:grid-cols-2 gap-6 items-start")}>
-            <div>{renderMediaArea()}</div>
+          <div className={cn(splitView && "grid grid-cols-1 xl:grid-cols-2 gap-6 items-stretch")}>
+            <div className="min-w-0">{renderMediaArea()}</div>
 
             {splitView && (
-              <div className="mw-surface rounded-[22px] p-6 space-y-3 min-h-[300px]">
-                <h2 className="text-[15px] font-semibold text-[var(--mw-ink)]">
-                  Lesson Notes &amp; Slides
-                </h2>
+              <div className="mw-surface rounded-[22px] p-4 sm:p-5 flex flex-col gap-3 min-w-0 min-h-[300px] xl:min-h-0 h-full">
                 {(() => {
                   const notesPdf = resolveLessonPdf(currentLesson.notesDriveFileId, "notes");
-                  return notesPdf ? (
-                    <iframe
-                      src={notesPdf.previewUrl}
-                      title="Lesson PDF Notes"
-                      className="w-full h-[420px] rounded-[12px] border border-[var(--mw-border)]"
-                    />
-                  ) : (
-                    <p className="text-[14px] text-[var(--mw-ink-muted)]">
-                      No accompanying PDF notes are attached to this lesson yet.
-                    </p>
+                  return (
+                    <>
+                      <div className="flex items-center justify-between gap-3 shrink-0">
+                        <h2 className="text-[15px] font-semibold text-[var(--mw-ink)] truncate">
+                          Lesson Notes &amp; Slides
+                        </h2>
+                        {notesPdf && (
+                          <a
+                            href={notesPdf.openUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[var(--mw-deep-gold)] hover:underline shrink-0"
+                          >
+                            Open PDF <ExternalLink className="w-3.5 h-3.5" />
+                          </a>
+                        )}
+                      </div>
+                      {notesPdf ? (
+                        <div className="relative flex-1 min-h-[360px] xl:min-h-0 w-full rounded-[12px] overflow-hidden border border-[var(--mw-border)] bg-[var(--mw-surface-muted)]">
+                          <iframe
+                            src={notesPdf.previewUrl}
+                            title="Lesson PDF Notes"
+                            className="w-full h-full xl:absolute xl:inset-0 border-0"
+                          />
+                        </div>
+                      ) : (
+                        <p className="text-[14px] text-[var(--mw-ink-muted)]">
+                          No accompanying PDF notes are attached to this lesson yet.
+                        </p>
+                      )}
+                    </>
                   );
                 })()}
               </div>
