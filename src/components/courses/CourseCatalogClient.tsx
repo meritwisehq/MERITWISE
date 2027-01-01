@@ -523,13 +523,14 @@ export function CourseCatalogClient({
               layoutId="mw-courses-view-squash"
               ariaLabel="Course view mode"
               size="sm"
+              fullWidth
               value={viewMode}
               onChange={setViewMode}
               options={[
                 { value: "grid", label: "Grid" },
                 { value: "domain", label: "By domain" },
               ]}
-              className="shrink-0"
+              className="w-full sm:w-auto sm:min-w-[200px] shrink-0"
             />
           )}
 

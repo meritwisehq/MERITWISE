@@ -18,6 +18,8 @@ interface SquashToggleProps<T extends string = string> {
   ariaLabel: string;
   role?: "radiogroup" | "tablist";
   size?: "sm" | "md";
+  /** Equally divide options across the full container width */
+  fullWidth?: boolean;
   className?: string;
 }
 
@@ -35,6 +37,7 @@ export function SquashToggle<T extends string = string>({
   ariaLabel,
   role = "radiogroup",
   size = "md",
+  fullWidth = false,
   className,
 }: SquashToggleProps<T>) {
   const [squashing, setSquashing] = useState(false);
@@ -72,6 +75,7 @@ export function SquashToggle<T extends string = string>({
       aria-label={ariaLabel}
       className={cn(
         "relative inline-flex items-center gap-0.5 p-1 rounded-full mw-squash-track overflow-x-auto max-w-full",
+        fullWidth && "flex w-full",
         className
       )}
     >
@@ -88,7 +92,8 @@ export function SquashToggle<T extends string = string>({
             onClick={() => onChange(opt.value)}
             onKeyDown={(e) => handleKeyDown(e, idx)}
             className={cn(
-              "relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full font-medium whitespace-nowrap transition-colors duration-200 select-none shrink-0 cursor-pointer",
+              "relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full font-medium whitespace-nowrap transition-colors duration-200 select-none cursor-pointer",
+              fullWidth ? "flex-1 min-w-0" : "shrink-0",
               size === "sm"
                 ? "px-3 min-h-[32px] text-[12.5px]"
                 : "px-4 min-h-[38px] text-[13.5px]",
