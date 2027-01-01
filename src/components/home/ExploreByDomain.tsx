@@ -4,9 +4,9 @@ import React, { useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "motion/react";
+import { ArrowUpRight } from "lucide-react";
 import type { CategoryDTO, CourseDTO } from "@/lib/data/catalogue-source";
 import { GoldAccent } from "@/components/brand/GoldAccent";
-import { LiquidArrowButton } from "@/components/glass/LiquidArrowButton";
 import { cn } from "@/lib/utils";
 
 interface DomainThemeConfig {
@@ -222,7 +222,15 @@ function DomainCard({
                 <span className="text-[14px] font-medium text-[var(--mw-ink)] transition-opacity duration-300 opacity-85 group-hover:opacity-100">
                   Explore
                 </span>
-                <LiquidArrowButton tone="auto" size="md" />
+                <span
+                  className="w-11 h-11 rounded-full shrink-0 border border-black/10 dark:border-white/15 bg-white/70 dark:bg-white/10 backdrop-blur-md flex items-center justify-center text-[var(--mw-ink)] transition-all duration-300 group-hover:bg-[#E6C987] group-hover:border-[#BD9953]/70 group-hover:text-[#111111]"
+                  aria-hidden="true"
+                >
+                  <ArrowUpRight
+                    className="w-[18px] h-[18px] transition-transform duration-300 group-hover:translate-x-[2px] group-hover:-translate-y-[2px]"
+                    strokeWidth={1.75}
+                  />
+                </span>
               </div>
             </div>
           </div>
@@ -237,7 +245,15 @@ function DomainCard({
               </p>
             </div>
 
-            <LiquidArrowButton tone="auto" size="md" />
+            <span
+              className="w-11 h-11 rounded-full shrink-0 border border-black/10 dark:border-white/15 bg-white/70 dark:bg-white/10 backdrop-blur-md flex items-center justify-center text-[var(--mw-ink)] transition-all duration-300 group-hover:bg-[#E6C987] group-hover:border-[#BD9953]/70 group-hover:text-[#111111]"
+              aria-hidden="true"
+            >
+              <ArrowUpRight
+                className="w-[18px] h-[18px] transition-transform duration-300 group-hover:translate-x-[2px] group-hover:-translate-y-[2px]"
+                strokeWidth={1.75}
+              />
+            </span>
           </div>
         )}
       </Link>

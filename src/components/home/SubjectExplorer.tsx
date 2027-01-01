@@ -3,8 +3,8 @@
 import React from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
+import { ArrowUpRight } from "lucide-react";
 import { MeritwiseAccent } from "@/components/brand/MeritwiseAccent";
-import { LiquidArrowButton } from "@/components/glass/LiquidArrowButton";
 import type { CourseDTO, CategoryDTO } from "@/lib/data/catalogue-source";
 import { cn } from "@/lib/utils";
 
@@ -135,7 +135,12 @@ export function SubjectExplorer({ categories, courses }: SubjectExplorerProps) {
 
                 <span className="inline-flex items-center gap-2.5 text-[13.5px] font-medium text-[#F9F8F4] dark:text-[#111110]">
                   <span>Explore</span>
-                  <LiquidArrowButton tone="inverted" size="sm" />
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-white/[0.08] backdrop-blur-md dark:border-[#111110]/20 dark:bg-white/75 transition-all duration-250 ease-out group-hover:border-[#E8D5A3]/70 group-hover:bg-[#BD9953]/25 dark:group-hover:border-[#8A692F]/55 dark:group-hover:bg-[#BD9953]/20">
+                    <ArrowUpRight
+                      className="h-4 w-4 text-[#F9F8F4] dark:text-[#111110] transition-transform duration-250 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      strokeWidth={1.65}
+                    />
+                  </span>
                 </span>
               </div>
             </Link>
