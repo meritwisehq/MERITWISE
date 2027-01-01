@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Award, FileText, Play } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Bodoni_Moda } from "next/font/google";
 import markGeometry from "@/lib/brand/mark-geometry.json";
 import { MeritHeroInteractive } from "./MeritHeroInteractive";
@@ -147,24 +147,6 @@ export function MeritHero() {
             </span>
           </Link>
         </div>
-
-        {/* Minimal hairline-separated feature strip */}
-        <ul className="mwHeroFeatures" aria-label="Course highlights">
-          <li className="mwHeroFeatureItem">
-            <Play className="mwHeroFeatureIcon" strokeWidth={1.55} aria-hidden="true" />
-            <span>Self-paced learning</span>
-          </li>
-          <li className="mwHeroFeatureSep" aria-hidden="true" />
-          <li className="mwHeroFeatureItem">
-            <FileText className="mwHeroFeatureIcon" strokeWidth={1.55} aria-hidden="true" />
-            <span>Course materials</span>
-          </li>
-          <li className="mwHeroFeatureSep" aria-hidden="true" />
-          <li className="mwHeroFeatureItem">
-            <Award className="mwHeroFeatureIcon" strokeWidth={1.55} aria-hidden="true" />
-            <span>Verifiable certificates</span>
-          </li>
-        </ul>
       </div>
 
       {/* Edge updates rail scoped strictly inside the hero section */}
