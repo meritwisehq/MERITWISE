@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
@@ -41,20 +41,36 @@ const WORKSPACE_ITEMS = [
 
 /**
  * Floating WWDC25 Liquid Glass mobile bottom navigation bar.
- * - On authenticated workspace routes: Overview · Learning · Wallet · Profile
- * - On public routes: Home · Courses · Verify · Account/Sign in
- * - Hidden on focused flows (/admin, /attempt/, /learn/, /checkout/)
- * - Spring-animated active pill matching SquashToggle across the site.
+ * - Distinct background track vs. lifted inverted active droplet:
+ *   Light mode: warm frosted stone track + obsidian active capsule (gold icon)
+ *   Dark mode:  smoked obsidian frosted track + warm ivory active capsule (deep-gold icon)
+ * - Real squash-and-stretch spring physics matching SquashToggle across the site.
  */
 export function GlassDock() {
   const pathname = usePathname();
   const [compact, setCompact] = useState(false);
   const [isSignedIn, setIsSignedIn] = useState(false);
+  const [squashing, setSquashing] = useState(false);
+  const prevPathRef = useRef<string>(pathname);
+  const squashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const isHiddenRoute = HIDDEN_PREFIXES.some((prefix) => pathname.startsWith(prefix));
   const isWorkspaceRoute = WORKSPACE_PREFIXES.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
   );
+
+  // Trigger squash-and-stretch droplet physics on every tab navigation
+  useEffect(() => {
+    if (prevPathRef.current !== pathname) {
+      prevPathRef.current = pathname;
+      setSquashing(true);
+      if (squashTimerRef.current) clearTimeout(squashTimerRef.current);
+      squashTimerRef.current = setTimeout(() => setSquashing(false), 260);
+    }
+    return () => {
+      if (squashTimerRef.current) clearTimeout(squashTimerRef.current);
+    };
+  }, [pathname]);
 
   useEffect(() => {
     const supabase = createClient();
@@ -112,7 +128,12 @@ export function GlassDock() {
       aria-label={useWorkspaceNav ? "Learner navigation" : "Mobile navigation"}
       onFocus={() => setCompact(false)}
       className={cn(
-        "md:hidden fixed bottom-[max(12px,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 mw-glass mw-glass-elevated rounded-full px-1.5 w-max max-w-[calc(100vw-24px)] transition-all duration-250 no-print",
+        "md:hidden fixed bottom-[max(12px,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 rounded-full px-1.5 w-max max-w-[calc(100vw-24px)] transition-all duration-300 no-print",
+        // Distinct frosted outer layer so the lifted active pill pops unmistakably
+        "bg-[#E8E3D9]/86 backdrop-blur-2xl backdrop-saturate-[180%] border border-[#141311]/[0.12]",
+        "shadow-[0_18px_42px_-16px_rgba(17,16,14,0.28),inset_0_1px_0_rgba(255,255,255,0.68),inset_0_-1px_0_rgba(17,16,14,0.06)]",
+        "dark:bg-[#191917]/88 dark:border-white/[0.14]",
+        "dark:shadow-[0_22px_48px_-16px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.16),inset_0_-1px_0_rgba(0,0,0,0.5)]",
         compact ? "py-1 scale-[0.94]" : "py-1.5 scale-100"
       )}
     >
@@ -128,28 +149,47 @@ export function GlassDock() {
                 href={href}
                 aria-current={active ? "page" : undefined}
                 aria-label={label}
+                onClick={() => {
+                  if (!active) {
+                    setSquashing(true);
+                    if (squashTimerRef.current) clearTimeout(squashTimerRef.current);
+                    squashTimerRef.current = setTimeout(() => setSquashing(false), 260);
+                  }
+                }}
                 className={cn(
-                  "relative flex flex-col items-center justify-center min-h-[44px] rounded-full text-[11px] font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mw-gold)]/60",
-                  compact ? "w-[50px] px-0" : "min-w-[68px] px-3",
+                  "relative flex flex-col items-center justify-center min-h-[44px] rounded-full text-[11px] font-medium transition-transform duration-150 active:scale-[0.92] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mw-gold)]/60",
+                  compact ? "w-[50px] px-0" : "min-w-[70px] px-3.5",
                   active
-                    ? "text-[var(--mw-ink)]"
-                    : "text-[var(--mw-ink-muted)] hover:text-[var(--mw-ink)]"
+                    ? "text-[#F8F6F1] dark:text-[#141311]"
+                    : "text-[#4D4A43] hover:text-[#141311] dark:text-[#B5B2AA] dark:hover:text-[#F8F6F1]"
                 )}
               >
                 {active && (
                   <motion.span
                     layoutId="mw-mobile-dock-active"
-                    transition={{ type: "spring", stiffness: 520, damping: 28, mass: 0.72 }}
-                    className="mw-squash-droplet absolute inset-0 rounded-full -z-10"
+                    animate={{
+                      scaleX: squashing ? 1.16 : 1,
+                      scaleY: squashing ? 0.82 : 1,
+                    }}
+                    transition={{
+                      layout: { type: "spring", stiffness: 520, damping: 28, mass: 0.72 },
+                      scaleX: { type: "spring", stiffness: 640, damping: 20 },
+                      scaleY: { type: "spring", stiffness: 640, damping: 20 },
+                    }}
+                    className={cn(
+                      "absolute inset-0 rounded-full -z-10",
+                      "bg-[#161614] shadow-[0_6px_16px_-4px_rgba(17,16,14,0.42),inset_0_1px_0_rgba(255,255,255,0.18)]",
+                      "dark:bg-[#F3EFE6] dark:shadow-[0_6px_18px_-4px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.9)]"
+                    )}
                     aria-hidden="true"
                   />
                 )}
                 <Icon
                   className={cn(
                     "w-[17px] h-[17px] transition-colors",
-                    active && "text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)]"
+                    active && "text-[#E8D5A3] dark:text-[#8A692F]"
                   )}
-                  strokeWidth={1.8}
+                  strokeWidth={active ? 2 : 1.75}
                 />
                 {!compact && <span className="mt-0.5 leading-none">{label}</span>}
               </Link>
