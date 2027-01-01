@@ -164,7 +164,20 @@ export function CourseCatalogClient({
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [savedIds, setSavedIds] = useState<string[]>([]);
   const [recentSlugs, setRecentSlugs] = useState<string[]>([]);
+  const [shuffledCourses, setShuffledCourses] = useState<readonly CourseDTO[]>(courses);
   const searchInputRef = useRef<HTMLInputElement>(null);
+
+  // Shuffle "All courses" client-side on mount to avoid SSR hydration mismatches
+  useEffect(() => {
+    const copy = [...courses];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = copy[i]!;
+      copy[i] = copy[j]!;
+      copy[j] = tmp;
+    }
+    setShuffledCourses(copy);
+  }, [courses]);
 
   // Keep filter state synchronized when navigating between /courses?category=... links
   useEffect(() => {
@@ -860,6 +873,37 @@ export function CourseCatalogClient({
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {recentlyViewedCourses.map((course) => (
               <CourseCard key={`recent-${course.id}`} course={course} headingAs="h3" />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* All courses — randomly ordered grid, no horizontal scroller */}
+      {shuffledCourses.length > 0 && (
+        <section
+          className="pt-12 border-t border-[var(--mw-border)] space-y-6"
+          aria-labelledby="all-courses-heading"
+        >
+          <div className="flex items-end justify-between gap-4">
+            <h2
+              id="all-courses-heading"
+              className="text-[22px] sm:text-[26px] font-medium tracking-[-0.025em] text-[var(--mw-ink)]"
+            >
+              All courses
+            </h2>
+            <span className="text-[13.5px] text-[var(--mw-ink-subtle)] tabular">
+              {shuffledCourses.length} {shuffledCourses.length === 1 ? "course" : "courses"}
+            </span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 sm:gap-8">
+            {shuffledCourses.map((course) => (
+              <CourseCard
+                key={`all-${course.id}`}
+                course={course}
+                isSaved={savedIds.includes(course.id)}
+                onToggleSave={toggleSave}
+                headingAs="h3"
+              />
             ))}
           </div>
         </section>
