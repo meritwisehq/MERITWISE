@@ -194,11 +194,11 @@ export function LearningPreview() {
             options={MODES.map((m) => ({ value: m.id, label: m.label }))}
           />
 
-          <div className="flex items-center gap-3.5 shrink-0">
-            <span className="text-[12.5px] font-medium text-[var(--mw-ink-muted)] tabular">
+          <div className="flex items-center gap-3 w-full sm:w-auto shrink-0">
+            <span className="text-[12.5px] font-medium text-[var(--mw-ink-muted)] tabular whitespace-nowrap">
               {completedCount} of {lessons.length} complete
             </span>
-            <div className="w-28 sm:w-32 h-[6px] rounded-full bg-[var(--mw-border-strong)]/60 overflow-hidden">
+            <div className="flex-1 sm:flex-none sm:w-32 h-[6px] rounded-full bg-[var(--mw-border-strong)]/60 overflow-hidden">
               <motion.div
                 className="h-full mw-gold-fill rounded-full"
                 initial={false}
@@ -206,7 +206,7 @@ export function LearningPreview() {
                 transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
               />
             </div>
-            <span className="text-[12.5px] font-semibold text-[var(--mw-ink)] tabular w-9 text-right">
+            <span className="text-[12.5px] font-semibold text-[var(--mw-ink)] tabular w-9 text-right shrink-0">
               {progressPercent}%
             </span>
           </div>
@@ -215,7 +215,7 @@ export function LearningPreview() {
         {/* Workspace Body */}
         <div className="grid grid-cols-1 lg:grid-cols-12">
           {/* Active Format Stage */}
-          <div className="lg:col-span-8 p-5 sm:p-8 lg:p-9 min-h-[420px] flex flex-col justify-center border-b lg:border-b-0 lg:border-r border-[var(--mw-border)] bg-[radial-gradient(ellipse_at_top,rgba(232,213,163,0.14),transparent_65%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(189,153,83,0.08),transparent_65%)]">
+          <div className="lg:col-span-8 p-4 sm:p-8 lg:p-9 min-h-0 sm:min-h-[380px] lg:min-h-[420px] flex flex-col justify-center border-b lg:border-b-0 lg:border-r border-[var(--mw-border)] bg-[radial-gradient(ellipse_at_top,rgba(232,213,163,0.14),transparent_65%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(189,153,83,0.08),transparent_65%)]">
             <AnimatePresence mode="wait">
               {mode === "video" && (
                 <motion.div
@@ -227,7 +227,7 @@ export function LearningPreview() {
                   className="w-full"
                 >
                   <div
-                    className="group relative aspect-[16/9] w-full rounded-[20px] overflow-hidden flex flex-col justify-between p-4 sm:p-6 border border-white/10 shadow-[0_28px_60px_-24px_rgba(0,0,0,0.55)] select-none"
+                    className="group relative min-h-[250px] sm:min-h-0 sm:aspect-[16/9] w-full rounded-[18px] sm:rounded-[20px] overflow-hidden flex flex-col justify-between gap-4 sm:gap-0 p-3.5 sm:p-6 border border-white/10 shadow-[0_28px_60px_-24px_rgba(0,0,0,0.55)] select-none"
                     style={{
                       background:
                         "radial-gradient(75% 70% at 62% 28%, rgba(189,153,83,0.18) 0%, rgba(28,26,22,0.92) 48%, #0B0B0A 100%)",
@@ -245,47 +245,47 @@ export function LearningPreview() {
                     />
 
                     {/* Top overlay bar */}
-                    <div className="relative z-10 flex items-center justify-between gap-3">
-                      <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.08] backdrop-blur-md border border-white/10 text-[12px] font-medium text-white/90">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#BD9953]" />
-                        Module 02 · Focus order &amp; landmarks
+                    <div className="relative z-10 flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-white/[0.08] backdrop-blur-md border border-white/10 text-[11px] sm:text-[12px] font-medium text-white/90 min-w-0 truncate">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#BD9953] shrink-0" />
+                        <span className="truncate">Module 02 · Focus order &amp; landmarks</span>
                       </span>
-                      <div className="flex items-center gap-2">
-                        <span className="hidden sm:inline-flex px-2.5 py-1 rounded-full bg-white/[0.07] backdrop-blur-md border border-white/10 text-[11px] font-medium text-white/75">
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span className="hidden sm:inline-flex px-2.5 py-1 rounded-full bg-white/[0.07] backdrop-blur-md border border-white/10 text-[11px] font-medium text-white/75 whitespace-nowrap">
                           Chapter 2 of 4
                         </span>
-                        <span className="px-2.5 py-1 rounded-full bg-white/[0.08] backdrop-blur-md border border-white/10 text-[11px] font-semibold tabular text-[#E8D5A3]">
+                        <span className="px-2.5 py-1 rounded-full bg-white/[0.08] backdrop-blur-md border border-white/10 text-[10.5px] sm:text-[11px] font-semibold tabular text-[#E8D5A3] whitespace-nowrap">
                           1080p HD
                         </span>
                       </div>
                     </div>
 
                     {/* Center editorial title + tactile play control */}
-                    <div className="relative z-10 flex flex-col items-center justify-center text-center gap-4 px-4">
+                    <div className="relative z-10 flex flex-col items-center justify-center text-center gap-2.5 sm:gap-4 px-2">
                       <button
                         type="button"
                         onClick={() => setVideoPlaying((p) => !p)}
                         aria-label={videoPlaying ? "Pause video preview" : "Play video preview"}
-                        className="w-16 h-16 sm:w-[74px] sm:h-[74px] rounded-full bg-white/95 text-[#111110] flex items-center justify-center shadow-[0_18px_40px_-8px_rgba(0,0,0,0.65),0_0_0_9px_rgba(255,255,255,0.08)] hover:scale-105 active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8D5A3]"
+                        className="w-12 h-12 sm:w-[74px] sm:h-[74px] rounded-full bg-white/95 text-[#111110] flex items-center justify-center shadow-[0_14px_34px_-8px_rgba(0,0,0,0.65),0_0_0_6px_rgba(255,255,255,0.08)] sm:shadow-[0_18px_40px_-8px_rgba(0,0,0,0.65),0_0_0_9px_rgba(255,255,255,0.08)] hover:scale-105 active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8D5A3]"
                       >
                         {videoPlaying ? (
-                          <Pause className="w-6 h-6" fill="currentColor" />
+                          <Pause className="w-5 h-5 sm:w-6 sm:h-6" fill="currentColor" />
                         ) : (
-                          <Play className="w-6 h-6 ml-0.5" fill="currentColor" />
+                          <Play className="w-5 h-5 sm:w-6 sm:h-6 ml-0.5" fill="currentColor" />
                         )}
                       </button>
-                      <div className="space-y-1">
-                        <p className="font-editorial text-[20px] sm:text-[26px] leading-tight text-white/95 tracking-[-0.01em]">
+                      <div className="space-y-0.5 sm:space-y-1">
+                        <p className="font-editorial text-[19px] sm:text-[26px] leading-tight text-white/95 tracking-[-0.01em]">
                           Designing predictable focus flows
                         </p>
-                        <p className="text-[12px] text-white/55 tracking-[0.04em]">
-                          {videoPlaying ? "Playing interactive preview" : "Click play to preview chapter rhythm"}
+                        <p className="text-[11px] sm:text-[12px] text-white/55 tracking-[0.03em]">
+                          {videoPlaying ? "Playing interactive preview" : "Tap play to preview chapter rhythm"}
                         </p>
                       </div>
                     </div>
 
                     {/* Bottom frosted timeline & controls */}
-                    <div className="relative z-10 space-y-2.5 rounded-[14px] bg-black/45 backdrop-blur-md border border-white/10 px-4 py-3">
+                    <div className="relative z-10 space-y-2 sm:space-y-2.5 rounded-[12px] sm:rounded-[14px] bg-black/45 backdrop-blur-md border border-white/10 px-3 sm:px-4 py-2.5 sm:py-3">
                       {/* Progress bar with subtle chapter ticks */}
                       <div className="relative h-[4px] w-full rounded-full bg-white/18 overflow-hidden">
                         <motion.div
@@ -508,7 +508,7 @@ export function LearningPreview() {
                       </button>
                     </div>
                   </div>
-                  <div className="aspect-[16/9] rounded-[20px] border border-[var(--mw-border)] bg-[var(--mw-surface)] p-8 sm:p-12 flex flex-col justify-between shadow-[0_22px_50px_-26px_rgba(17,16,14,0.16)]">
+                  <div className="min-h-[220px] sm:min-h-0 sm:aspect-[16/9] rounded-[18px] sm:rounded-[20px] border border-[var(--mw-border)] bg-[var(--mw-surface)] p-5 sm:p-12 flex flex-col justify-between gap-6 sm:gap-0 shadow-[0_22px_50px_-26px_rgba(17,16,14,0.16)]">
                     <span className="text-[11.5px] font-semibold uppercase tracking-[0.18em] text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)]">
                       {activeSlide.kicker}
                     </span>
