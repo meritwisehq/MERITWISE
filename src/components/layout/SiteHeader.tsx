@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { Moon, Search, Sun, Menu, X, LogOut } from "lucide-react";
 import { SignatureLogo } from "@/components/brand/SignatureLogo";
 import { createClient } from "@/lib/supabase/client";
@@ -284,67 +284,86 @@ export function SiteHeader() {
           </div>
         </div>
 
-        {/* Mobile menu sheet */}
-        {mobileMenuOpen && (
-          <div className="md:hidden mt-2 mx-auto max-w-[1440px] mw-glass mw-glass-elevated rounded-[20px] p-3 flex flex-col gap-0.5">
-            {NAV_LINKS.map((item) => {
-              const active = activeNavHref === item.href;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={cn(
-                    "min-h-[46px] px-4 flex items-center justify-between rounded-[12px] text-[15px] font-medium transition-colors",
-                    active
-                      ? "bg-[var(--mw-ink)]/[0.06] dark:bg-white/[0.09] text-[var(--mw-ink)]"
-                      : "text-[var(--mw-ink-muted)] hover:text-[var(--mw-ink)] hover:bg-[var(--mw-ink)]/[0.04]"
-                  )}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-            <div className="border-t border-[var(--mw-border)] my-1.5" />
-            {isSignedIn ? (
-              <>
-                <Link
-                  href="/dashboard"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="min-h-[46px] px-4 flex items-center rounded-[12px] text-[15px] font-medium text-[var(--mw-ink)] hover:bg-[var(--mw-ink)]/[0.04]"
-                >
-                  Dashboard
-                </Link>
-                <Link
-                  href="/certificates"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="min-h-[46px] px-4 flex items-center rounded-[12px] text-[15px] text-[var(--mw-ink-muted)] hover:bg-[var(--mw-ink)]/[0.04]"
-                >
-                  Certificates
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    handleSignOut();
-                  }}
-                  className="min-h-[46px] mt-1.5 rounded-full border border-[var(--mw-border-strong)] text-[var(--mw-ink)] font-medium flex items-center justify-center gap-2 text-[14px]"
-                >
-                  <LogOut className="w-4 h-4" />
-                  Sign out
-                </button>
-              </>
-            ) : pathname !== "/login" ? (
-              <Link
-                href="/login"
+        {/* Mobile menu sheet — translucent forged glassmorphism */}
+        <AnimatePresence>
+          {mobileMenuOpen && (
+            <>
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.18 }}
                 onClick={() => setMobileMenuOpen(false)}
-                className="min-h-[46px] mt-1.5 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] font-medium flex items-center justify-center text-[14.5px]"
+                className="md:hidden fixed inset-0 bg-black/[0.08] dark:bg-black/30 backdrop-blur-[2px] -z-10"
+                aria-hidden="true"
+              />
+              <motion.div
+                initial={{ opacity: 0, y: -10, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -8, scale: 0.98 }}
+                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                className="md:hidden mt-2.5 mx-auto max-w-[1440px] rounded-[24px] p-3 flex flex-col gap-1 bg-white/50 dark:bg-[#111110]/52 backdrop-blur-2xl backdrop-saturate-[185%] border border-white/65 dark:border-white/[0.14] shadow-[0_22px_54px_-18px_rgba(17,17,16,0.18),inset_0_1px_0_rgba(255,255,255,0.88),inset_0_-1px_0_rgba(17,17,16,0.05)] dark:shadow-[0_24px_60px_-18px_rgba(0,0,0,0.68),inset_0_1px_0_rgba(255,255,255,0.18)]"
               >
-                Sign in
-              </Link>
-            ) : null}
-          </div>
-        )}
+                {NAV_LINKS.map((item) => {
+                  const active = activeNavHref === item.href;
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={cn(
+                        "min-h-[46px] px-4 flex items-center justify-between rounded-[14px] text-[15px] font-medium transition-colors",
+                        active
+                          ? "bg-[var(--mw-ink)]/[0.08] dark:bg-white/[0.12] text-[var(--mw-ink)] shadow-[inset_0_1px_0_rgba(255,255,255,0.5)]"
+                          : "text-[var(--mw-ink)]/80 hover:text-[var(--mw-ink)] hover:bg-[var(--mw-ink)]/[0.05] dark:hover:bg-white/[0.08]"
+                      )}
+                    >
+                      {item.label}
+                    </Link>
+                  );
+                })}
+                <div className="border-t border-[var(--mw-ink)]/[0.08] dark:border-white/[0.1] my-1.5" />
+                {isSignedIn ? (
+                  <>
+                    <Link
+                      href="/dashboard"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="min-h-[46px] px-4 flex items-center rounded-[14px] text-[15px] font-medium text-[var(--mw-ink)] hover:bg-[var(--mw-ink)]/[0.05] dark:hover:bg-white/[0.08]"
+                    >
+                      Dashboard
+                    </Link>
+                    <Link
+                      href="/certificates"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="min-h-[46px] px-4 flex items-center rounded-[14px] text-[15px] text-[var(--mw-ink)]/80 hover:text-[var(--mw-ink)] hover:bg-[var(--mw-ink)]/[0.05] dark:hover:bg-white/[0.08]"
+                    >
+                      Certificates
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        handleSignOut();
+                      }}
+                      className="min-h-[46px] mt-1.5 rounded-full border border-[var(--mw-ink)]/15 dark:border-white/20 bg-white/35 dark:bg-white/[0.06] text-[var(--mw-ink)] font-medium flex items-center justify-center gap-2 text-[14px] backdrop-blur-md"
+                    >
+                      <LogOut className="w-4 h-4" />
+                      Sign out
+                    </button>
+                  </>
+                ) : pathname !== "/login" ? (
+                  <Link
+                    href="/login"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="min-h-[46px] mt-1.5 rounded-full bg-[var(--mw-ink)]/92 text-[var(--mw-bg)] font-medium flex items-center justify-center text-[14.5px] shadow-[0_8px_22px_-8px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.22)]"
+                  >
+                    Sign in
+                  </Link>
+                ) : null}
+              </motion.div>
+            </>
+          )}
+        </AnimatePresence>
       </header>
 
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
