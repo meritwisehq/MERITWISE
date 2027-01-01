@@ -1,8 +1,9 @@
 import React from "react";
 import Link from "next/link";
-import { Award, Download, Eye, ShieldCheck } from "lucide-react";
+import { Award, Download, Eye, Share2, ShieldCheck } from "lucide-react";
 import { StudentShell } from "@/components/layout/StudentShell";
 import { createServerSupabaseClient, getCurrentUser } from "@/lib/supabase/server";
+import { buildLinkedInLicenseUrl, buildLinkedInPostUrl } from "@/lib/domain/linkedin";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Certificate Wallet" };
@@ -133,15 +134,28 @@ export default async function CertificatesWalletPage() {
                 >
                   <ShieldCheck className="w-3.5 h-3.5" /> Verify link
                 </Link>
+                {cred.status === "issued" && (
+                  <a
+                    href={buildLinkedInPostUrl({
+                      courseTitle: cred.course_title,
+                      publicCode: cred.public_code,
+                    })}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-full bg-[#0A66C2] text-white text-[13px] font-medium hover:bg-[#004182] transition-colors"
+                  >
+                    <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    Post on LinkedIn
+                  </a>
+                )}
                 <a
-                  href={`https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=${encodeURIComponent(
-                    cred.course_title
-                  )}&organizationName=${encodeURIComponent("MERITWISE")}&certId=${encodeURIComponent(
-                    cred.public_code
-                  )}&certUrl=${encodeURIComponent(`https://meritwise.in/verify/${cred.public_code}`)}`}
+                  href={buildLinkedInLicenseUrl({
+                    courseTitle: cred.course_title,
+                    publicCode: cred.public_code,
+                  })}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-full border border-[var(--mw-border-strong)] text-[13px] font-medium"
+                  className="inline-flex items-center gap-1.5 min-h-[40px] px-4 rounded-full border border-[var(--mw-border-strong)] text-[13px] font-medium hover:border-[var(--mw-gold)] transition-colors"
                 >
                   Add to LinkedIn ↗
                 </a>

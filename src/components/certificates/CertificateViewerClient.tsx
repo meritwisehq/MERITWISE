@@ -8,6 +8,7 @@ import {
   Copy,
   Download,
   Info,
+  Share2,
   ShieldAlert,
   AlertTriangle,
   ZoomIn,
@@ -15,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { CertificateArtwork } from "./CertificateArtwork";
+import { buildLinkedInPostUrl } from "@/lib/domain/linkedin";
 import type { QrLogoBox } from "@/lib/domain/qr";
 
 export interface CertificateViewerClientProps {
@@ -119,6 +121,22 @@ export function CertificateViewerClient({
               </>
             )}
           </button>
+
+          {isIssued && (
+            <a
+              href={buildLinkedInPostUrl({
+                courseTitle,
+                publicCode,
+                verifyUrl,
+              })}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="min-h-[44px] px-4 rounded-full bg-[#0A66C2] text-white text-[14px] font-medium inline-flex items-center gap-2 hover:bg-[#004182] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A66C2]"
+            >
+              <Share2 className="w-[16px] h-[16px]" aria-hidden="true" />
+              <span>Post on LinkedIn</span>
+            </a>
+          )}
 
           {isIssued && hasPdf ? (
             <a
