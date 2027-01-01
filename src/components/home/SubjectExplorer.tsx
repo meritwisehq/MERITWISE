@@ -88,25 +88,25 @@ export function SubjectExplorer({ categories, courses }: SubjectExplorerProps) {
                 "group relative flex h-full flex-col justify-between overflow-hidden rounded-[26px]",
                 // Inverted translucent matte forged foggy glass:
                 // Light mode -> smoked matte obsidian foggy card
-                // Dark mode  -> warm porcelain matte foggy card
+                // Dark mode  -> calm muted warm-stone matte foggy card (low glare)
                 "border border-white/[0.14] bg-[#161614]/88 text-[#F7F6F2] backdrop-blur-2xl backdrop-saturate-[165%]",
-                "dark:border-[#111110]/[0.1] dark:bg-[#F5F2EB]/92 dark:text-[#141412]",
+                "dark:border-white/[0.16] dark:bg-[#B7B2A7]/80 dark:text-[#141412]",
                 "shadow-[0_24px_56px_-26px_rgba(12,12,10,0.42),inset_0_1px_0_rgba(255,255,255,0.16),inset_0_-1px_0_rgba(0,0,0,0.45)]",
-                "dark:shadow-[0_24px_56px_-24px_rgba(0,0,0,0.58),inset_0_1px_0_rgba(255,255,255,0.92),inset_0_-1px_0_rgba(17,17,16,0.08)]",
+                "dark:shadow-[0_24px_56px_-26px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.34),inset_0_-1px_0_rgba(0,0,0,0.28)]",
                 "transition-all duration-300 ease-out",
-                "hover:-translate-y-0.5 hover:border-[#BD9953]/55 hover:bg-[#1A1A17]/92 dark:hover:border-[#8A692F]/45 dark:hover:bg-[#F8F6F0]/95",
+                "hover:-translate-y-0.5 hover:border-[#BD9953]/55 hover:bg-[#1A1A17]/92 dark:hover:border-[#E8D5A3]/45 dark:hover:bg-[#C2BDB2]/86",
                 isSingle ? "min-h-[290px] sm:min-h-[340px] p-8 sm:p-12" : "min-h-[260px] p-7 sm:p-9"
               )}
             >
               {/* Soft matte foggy mist + restrained antique-gold caustic */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(232,213,163,0.18),transparent_58%),radial-gradient(ellipse_at_bottom_left,rgba(255,255,255,0.07),transparent_62%)] dark:bg-[radial-gradient(ellipse_at_top_right,rgba(189,153,83,0.22),transparent_58%),radial-gradient(ellipse_at_bottom_left,rgba(255,255,255,0.65),transparent_62%)]"
+                className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(232,213,163,0.18),transparent_58%),radial-gradient(ellipse_at_bottom_left,rgba(255,255,255,0.07),transparent_62%)] dark:bg-[radial-gradient(ellipse_at_top_right,rgba(189,153,83,0.16),transparent_60%),radial-gradient(ellipse_at_bottom_left,rgba(255,255,255,0.12),transparent_65%)]"
               />
 
               <div className="relative z-10 space-y-5">
-                <p className="inline-flex items-center gap-2.5 text-[11.5px] font-medium uppercase tracking-[0.14em] text-[#C9C6BE] dark:text-[#57544D]">
-                  <span className="tabular text-[#E8D5A3] dark:text-[#8A692F]">
+                <p className="inline-flex items-center gap-2.5 text-[11.5px] font-medium uppercase tracking-[0.14em] text-[#C9C6BE] dark:text-[#2D2B27]">
+                  <span className="tabular text-[#E8D5A3] dark:text-[#5C4419]">
                     {String(idx + 1).padStart(2, "0")}
                   </span>
                   <MeritwiseAccent className="h-[5.5px] w-auto" />
@@ -115,29 +115,29 @@ export function SubjectExplorer({ categories, courses }: SubjectExplorerProps) {
 
                 <div className="space-y-3">
                   <h3
-                    className="font-serif font-normal tracking-[-0.025em] leading-[1.06] text-[#F9F8F4] dark:text-[#111110] transition-transform duration-300 ease-out group-hover:translate-x-0.5"
+                    className="font-serif font-normal tracking-[-0.025em] leading-[1.06] text-[#F9F8F4] dark:text-[#141311] transition-transform duration-300 ease-out group-hover:translate-x-0.5"
                     style={{ fontSize: isSingle ? "clamp(34px, 4vw, 52px)" : "clamp(28px, 2.8vw, 38px)" }}
                   >
                     {category.name}
                   </h3>
-                  <p className="text-[15px] sm:text-[16px] leading-[1.6] text-[#B9B6AE] dark:text-[#4F4C46] max-w-[460px]">
+                  <p className="text-[15px] sm:text-[16px] leading-[1.6] text-[#B9B6AE] dark:text-[#2B2925] max-w-[460px]">
                     {category.description}
                   </p>
                 </div>
               </div>
 
-              <div className="relative z-10 mt-10 flex items-center justify-between gap-4 pt-5 border-t border-white/[0.12] dark:border-[#111110]/[0.1]">
-                <span className="text-[13.5px] text-[#C9C6BE] dark:text-[#57544D] tabular">
+              <div className="relative z-10 mt-10 flex items-center justify-between gap-4 pt-5 border-t border-white/[0.12] dark:border-[#141311]/[0.16]">
+                <span className="text-[13.5px] text-[#C9C6BE] dark:text-[#2D2B27] tabular">
                   {count > 0
                     ? `${count} ${count === 1 ? "course" : "courses"}`
                     : "Curriculum in preparation"}
                 </span>
 
-                <span className="inline-flex items-center gap-2.5 text-[13.5px] font-medium text-[#F9F8F4] dark:text-[#111110]">
+                <span className="inline-flex items-center gap-2.5 text-[13.5px] font-medium text-[#F9F8F4] dark:text-[#141311]">
                   <span>Explore</span>
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-white/[0.08] backdrop-blur-md dark:border-[#111110]/20 dark:bg-white/75 transition-all duration-250 ease-out group-hover:border-[#E8D5A3]/70 group-hover:bg-[#BD9953]/25 dark:group-hover:border-[#8A692F]/55 dark:group-hover:bg-[#BD9953]/20">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-white/[0.08] backdrop-blur-md dark:border-[#141311]/25 dark:bg-black/[0.06] transition-all duration-250 ease-out group-hover:border-[#E8D5A3]/70 group-hover:bg-[#BD9953]/25 dark:group-hover:border-[#5C4419]/55 dark:group-hover:bg-black/[0.12]">
                     <ArrowUpRight
-                      className="h-4 w-4 text-[#F9F8F4] dark:text-[#111110] transition-transform duration-250 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      className="h-4 w-4 text-[#F9F8F4] dark:text-[#141311] transition-transform duration-250 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                       strokeWidth={1.65}
                     />
                   </span>
