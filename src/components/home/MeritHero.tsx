@@ -133,7 +133,10 @@ export function MeritHero() {
         </h1>
 
         <p className="mwHeroDesc">
-          Learn at your own pace. Pass the final assessment to earn a verifiable certificate.
+          Structured, self-paced courses designed to build lasting understanding across
+          technology, engineering, and business. Study with curated learning materials, complete
+          graded assessments when you are ready, and earn permanent, independently verifiable
+          certificates.
         </p>
 
         <div className="mwHeroCtaWrap">

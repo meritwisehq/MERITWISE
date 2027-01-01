@@ -420,12 +420,12 @@
 /* 04 — Supporting Description (single crisp line on wide desktop) */
 .mwHeroDesc {
   margin: 0;
-  max-width: 1100px;
+  max-width: 62ch;
   font-family: var(--font-sans);
-  font-size: clamp(15.5px, 1.38vw, 21px);
+  font-size: clamp(15px, 1.25vw, 18.5px);
   font-weight: 400;
-  line-height: 1.54;
-  letter-spacing: -0.01em;
+  line-height: 1.64;
+  letter-spacing: -0.008em;
   color: var(--mw-h-sub);
   text-wrap: balance;
   transition:
