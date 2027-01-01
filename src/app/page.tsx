@@ -406,8 +406,8 @@ export default async function HomePage() {
               <p className="text-[11.5px] font-medium tabular tracking-[0.08em] text-[#BD9953]">03</p>
               <h3 className="text-[17px] font-medium text-[#F7F7F5]">Transparent terms</h3>
               <p className="text-[14.5px] leading-[1.62] text-[#B5B5B5]">
-                All published course fees, syllabus outlines, and certification criteria are clearly
-                displayed in INR before enrollment.
+                All syllabus outlines, learning formats, and certification criteria are clearly
+                presented before enrollment.
               </p>
             </div>
           </div>
@@ -497,20 +497,20 @@ export default async function HomePage() {
               One honest enrollment.
             </h2>
             <p className="text-[15.5px] leading-[1.6] text-[var(--mw-ink-muted)] max-w-[330px]">
-              Clear pricing, calm tooling, and verifiable outcomes — without upsells or hidden exam
-              charges.
+              Complete access, calm tooling, and verifiable outcomes — everything you need in one
+              place.
             </p>
           </div>
 
           <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 border-y border-[var(--mw-border)] divide-y sm:divide-y-0 divide-[var(--mw-border)]">
             {[
               {
-                title: "All-inclusive INR fee",
+                title: "Complete course access",
                 body: "Every module, reading note, audio briefing, assessment, and certificate is included upfront.",
               },
               {
                 title: "Reassessment included",
-                body: "Retake the final assessment after the published cooldown period at zero additional cost.",
+                body: "Retake the final assessment after the published cooldown period whenever you are ready.",
               },
               {
                 title: "Private study workspace",

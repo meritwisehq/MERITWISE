@@ -7,8 +7,8 @@ import { Plus } from "lucide-react";
 
 const FAQ_ITEMS = [
   {
-    q: "What is included in my course fee?",
-    a: "One all-inclusive payment unlocks complete access to the course: every module, video lesson, audio briefing, PDF note, presentation deck, resource, progress tracking, final assessment, reassessment under course policy, and your verified Certificate of Completion upon passing.",
+    q: "What is included in a course?",
+    a: "Every enrollment unlocks complete access to the course: every module, video lesson, audio briefing, PDF note, presentation deck, resource, progress tracking, final assessment, reassessment under course policy, and your verified Certificate of Completion upon passing.",
   },
   {
     q: "How long can I access my course?",
@@ -20,7 +20,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "How do I earn my certificate?",
-    a: "Complete the required lessons and pass the included final assessment according to the course's published passing criteria. Your personalised Certificate of Completion unlocks automatically upon passing at no extra fee.",
+    a: "Complete the required lessons and pass the included final assessment according to the course's published passing criteria. Your personalised Certificate of Completion unlocks automatically upon passing.",
   },
   {
     q: "How can someone verify my certificate?",
@@ -46,8 +46,7 @@ export function EditorialFaq() {
             Questions, answered.
           </h2>
           <p className="text-[15.5px] leading-[1.6] text-[var(--mw-ink-muted)] max-w-[320px]">
-            Clear details on all-inclusive course enrollment, assessments, and credential
-            verification.
+            Clear details on course enrollment, assessments, and credential verification.
           </p>
           <div className="pt-1">
             <Link

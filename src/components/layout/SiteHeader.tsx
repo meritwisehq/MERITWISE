@@ -154,6 +154,15 @@ export function SiteHeader() {
           compact ? "pt-2" : "pt-3.5 sm:pt-4"
         )}
       >
+        {/* Mobile-only progressive liquid blur veil above & behind top half of pill when scrolled */}
+        <span
+          aria-hidden="true"
+          className={cn(
+            "mw-top-blur-veil md:hidden pointer-events-none fixed top-0 inset-x-0 -z-10 transition-all duration-300 ease-out",
+            compact ? "h-[36px]" : "h-[46px]",
+            elevated ? "opacity-100" : "opacity-0"
+          )}
+        />
         <div
           className={cn(
             "mx-auto max-w-[1440px] flex items-center justify-between gap-3 pl-4 sm:pl-5 pr-2 sm:pr-2.5 rounded-full transition-all duration-300 ease-out",

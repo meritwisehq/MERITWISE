@@ -65,6 +65,8 @@ export function LessonStudioClient({
   const [splitView, setSplitView] = useState(false);
   const [docTab, setDocTab] = useState<"notes" | "slides">("notes");
   const [activeTab, setActiveTab] = useState("overview");
+  const [compact, setCompact] = useState(false);
+  const [elevated, setElevated] = useState(false);
   const [saveState, setSaveState] = useState<"saved" | "saving" | "local">(
     hasEnrollment ? "saved" : "local"
   );
@@ -554,38 +556,114 @@ export function LessonStudioClient({
     }
   }, [docTab, notesPdf, slidesPdf]);
 
+  // Mirror homepage header elevation & compact-on-scroll behavior
+  useEffect(() => {
+    let lastY = window.scrollY;
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const y = window.scrollY;
+        setElevated(y > 20);
+        if (y > lastY + 14 && y > 140) {
+          setCompact(true);
+        } else if (y < lastY - 10 || y < 90) {
+          setCompact(false);
+        }
+        lastY = y;
+        ticking = false;
+      });
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   const progressPercent = Math.round(courseProgress.fraction * 100);
 
   return (
     <div className="min-h-screen bg-[var(--mw-bg)] pb-10">
-      {/* Single distraction-free Studio Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-[var(--mw-border)] bg-[var(--mw-bg)]/90 backdrop-blur-xl">
-        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 xl:px-14 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
+      {/* Floating Liquid Glass Studio Top Bar — matches homepage SiteHeader UI */}
+      <header
+        className={cn(
+          "fixed top-0 inset-x-0 z-40 transition-all duration-300 ease-out no-print px-3 sm:px-6",
+          compact ? "pt-2" : "pt-3.5 sm:pt-4"
+        )}
+      >
+        {/* Mobile-only progressive liquid blur veil above & behind top half of pill when scrolled */}
+        <span
+          aria-hidden="true"
+          className={cn(
+            "mw-top-blur-veil md:hidden pointer-events-none fixed top-0 inset-x-0 -z-10 transition-all duration-300 ease-out",
+            compact ? "h-[36px]" : "h-[46px]",
+            elevated ? "opacity-100" : "opacity-0"
+          )}
+        />
+        <div
+          className={cn(
+            "mx-auto max-w-[1440px] flex items-center justify-between gap-3 pl-2.5 sm:pl-3 pr-2 sm:pr-2.5 rounded-full transition-all duration-300 ease-out",
+            compact ? "h-[48px]" : "h-[56px]",
+            elevated ? "mw-glass mw-glass-elevated" : "mw-glass"
+          )}
+        >
+          <span className="mw-glass-lens-bg" aria-hidden="true" />
+
+          {/* Left: Back to course + Course title */}
+          <div className="flex items-center gap-2.5 min-w-0">
             <Link
               href={`/course/${course.slug}`}
-              className="w-9 h-9 rounded-full flex items-center justify-center border border-[var(--mw-border)] text-[var(--mw-ink)] hover:bg-[var(--mw-surface-muted)] transition-colors shrink-0"
+              className={cn(
+                "rounded-full flex items-center justify-center border border-[var(--mw-border)] bg-[var(--mw-ink)]/[0.03] dark:bg-white/[0.05] text-[var(--mw-ink)] hover:border-[var(--mw-border-strong)] hover:bg-[var(--mw-ink)]/[0.06] dark:hover:bg-white/[0.1] transition-colors shrink-0 mw-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mw-gold)]/55",
+                compact ? "w-8 h-8" : "w-9 h-9"
+              )}
               aria-label="Back to course overview"
               title="Back to course overview"
             >
-              <ArrowLeft className="w-4 h-4" />
+              <ArrowLeft className="w-4 h-4" strokeWidth={1.75} />
             </Link>
             <div className="min-w-0">
-              <p className="text-[13.5px] sm:text-[14px] font-semibold text-[var(--mw-ink)] truncate leading-tight">
+              <p
+                className={cn(
+                  "font-semibold text-[var(--mw-ink)] truncate leading-tight transition-all",
+                  compact ? "text-[13px]" : "text-[13.5px] sm:text-[14px]"
+                )}
+              >
                 {course.title}
               </p>
-              <p className="hidden sm:block text-[11.5px] text-[var(--mw-ink-subtle)] tabular leading-tight mt-0.5">
-                Lesson {currentIndex >= 0 ? currentIndex + 1 : 1} of {allLessons.length}
-                <span className="mx-1.5 opacity-50">·</span>
-                {progressPercent}% complete
-              </p>
+              {!compact && (
+                <p className="hidden sm:block text-[11.5px] text-[var(--mw-ink-subtle)] tabular leading-tight mt-0.5 truncate">
+                  Lesson {currentIndex >= 0 ? currentIndex + 1 : 1} of {allLessons.length}
+                  <span className="mx-1.5 opacity-50">·</span>
+                  {progressPercent}% complete
+                </p>
+              )}
             </div>
           </div>
 
+          {/* Center: Quiet inline course progress pill (desktop) */}
+          <div className="hidden xl:flex items-center gap-2.5 px-3.5 h-[34px] rounded-full bg-[var(--mw-ink)]/[0.04] dark:bg-white/[0.06] border border-[var(--mw-border)]/80 shrink-0">
+            <span className="text-[12px] font-medium text-[var(--mw-ink-muted)] tabular whitespace-nowrap">
+              {currentIndex >= 0 ? currentIndex + 1 : 1} / {allLessons.length}
+            </span>
+            <span className="w-24 h-1.5 rounded-full bg-[var(--mw-ink)]/[0.1] dark:bg-white/[0.12] overflow-hidden">
+              <span
+                className="block h-full rounded-full bg-[var(--mw-deep-gold)] dark:bg-[var(--mw-gold)] transition-all duration-500 ease-out"
+                style={{ width: `${Math.min(100, Math.max(0, progressPercent))}%` }}
+              />
+            </span>
+            <span className="text-[12px] font-semibold text-[var(--mw-ink)] tabular whitespace-nowrap">
+              {progressPercent}%
+            </span>
+          </div>
+
+          {/* Right: Sync state, theme toggle, divider, view controls */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <span
               aria-live="polite"
-              className="hidden md:inline-flex items-center gap-1.5 text-[11.5px] text-[var(--mw-ink-subtle)] px-2.5 h-8 rounded-full"
+              aria-label={saveState === "saved" ? "Synced" : saveState === "saving" ? "Saving…" : "Saved locally"}
+              title={saveState === "saved" ? "Synced" : saveState === "saving" ? "Saving…" : "Saved locally"}
+              className="hidden md:inline-flex items-center justify-center w-6 h-8 rounded-full"
             >
               <span
                 className={cn(
@@ -597,7 +675,6 @@ export function LessonStudioClient({
                       : "bg-[#BD9953]"
                 )}
               />
-              {saveState === "saved" ? "Synced" : saveState === "saving" ? "Saving…" : "Saved locally"}
             </span>
 
             <button
@@ -605,23 +682,33 @@ export function LessonStudioClient({
               onClick={() => setPreference(resolved === "dark" ? "light" : "dark")}
               aria-label={resolved === "dark" ? "Switch to light mode" : "Switch to dark mode"}
               title={resolved === "dark" ? "Light mode" : "Dark mode"}
-              className="w-9 h-9 rounded-full flex items-center justify-center border border-[var(--mw-border)] text-[var(--mw-ink-muted)] hover:text-[var(--mw-ink)] hover:bg-[var(--mw-surface-muted)] transition-colors"
+              className="min-w-[36px] min-h-[36px] rounded-full flex items-center justify-center text-[var(--mw-ink-muted)] hover:text-[var(--mw-ink)] hover:bg-[var(--mw-ink)]/[0.05] dark:hover:bg-white/[0.08] transition-colors mw-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mw-gold)]/55"
             >
-              {resolved === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              {resolved === "dark" ? (
+                <Moon className="w-[16.5px] h-[16.5px]" strokeWidth={1.75} />
+              ) : (
+                <Sun className="w-[16.5px] h-[16.5px]" strokeWidth={1.75} />
+              )}
             </button>
+
+            <span
+              aria-hidden="true"
+              className="hidden lg:inline-block h-4 w-px bg-[var(--mw-border-strong)] mx-0.5"
+            />
 
             <button
               type="button"
               onClick={() => setSplitView((s) => !s)}
               title="Toggle split view (M)"
               className={cn(
-                "hidden lg:inline-flex items-center gap-1.5 h-9 px-3 rounded-full border text-[12.5px] font-medium transition-colors",
+                "hidden lg:inline-flex items-center gap-1.5 rounded-full border text-[13px] font-medium transition-colors whitespace-nowrap mw-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mw-gold)]/55",
+                compact ? "h-[34px] px-3" : "h-[36px] px-3.5",
                 splitView
                   ? "border-[var(--mw-ink)] bg-[var(--mw-ink)] text-[var(--mw-bg)]"
-                  : "border-[var(--mw-border)] text-[var(--mw-ink)] hover:bg-[var(--mw-surface-muted)]"
+                  : "border-[var(--mw-border)] bg-[var(--mw-ink)]/[0.03] dark:bg-white/[0.05] text-[var(--mw-ink-muted)] hover:text-[var(--mw-ink)] hover:border-[var(--mw-border-strong)] hover:bg-[var(--mw-ink)]/[0.055] dark:hover:bg-white/[0.08]"
               )}
             >
-              <Columns2 className="w-3.5 h-3.5" />
+              <Columns2 className="w-[15px] h-[15px]" strokeWidth={1.75} />
               {splitView ? "Single view" : "Split view"}
             </button>
 
@@ -629,40 +716,36 @@ export function LessonStudioClient({
               type="button"
               onClick={() => setSidebarOpen((s) => !s)}
               className={cn(
-                "hidden lg:inline-flex items-center gap-1.5 h-9 px-3 rounded-full border text-[12.5px] font-medium transition-colors",
+                "hidden lg:inline-flex items-center gap-1.5 rounded-full text-[13px] font-medium transition-all whitespace-nowrap mw-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mw-gold)]/55",
+                compact ? "h-[34px] px-3.5" : "h-[36px] px-4",
                 sidebarOpen && !splitView
-                  ? "border-[var(--mw-border-strong)] bg-[var(--mw-surface-muted)] text-[var(--mw-ink)]"
-                  : "border-[var(--mw-border)] text-[var(--mw-ink)] hover:bg-[var(--mw-surface-muted)]"
+                  ? "bg-[var(--mw-ink)] text-[var(--mw-bg)] hover:opacity-90"
+                  : "border border-[var(--mw-border)] bg-[var(--mw-ink)]/[0.03] dark:bg-white/[0.05] text-[var(--mw-ink)] hover:border-[var(--mw-border-strong)] hover:bg-[var(--mw-ink)]/[0.055] dark:hover:bg-white/[0.08]"
               )}
             >
-              <List className="w-3.5 h-3.5" />
+              <List className="w-[15px] h-[15px]" strokeWidth={1.75} />
               {sidebarOpen && !splitView ? "Hide list" : "Modules"}
             </button>
 
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              className="lg:hidden inline-flex items-center gap-1.5 h-9 px-3 rounded-full border border-[var(--mw-border)] text-[12.5px] font-medium hover:bg-[var(--mw-surface-muted)]"
+              className={cn(
+                "lg:hidden inline-flex items-center gap-1.5 rounded-full bg-[var(--mw-ink)] text-[var(--mw-bg)] text-[13px] font-medium hover:opacity-90 transition-all whitespace-nowrap mw-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mw-gold)]/55",
+                compact ? "h-[34px] px-3" : "h-[36px] px-3.5"
+              )}
             >
-              <List className="w-4 h-4" />
+              <List className="w-[15px] h-[15px]" strokeWidth={1.75} />
               Modules
             </button>
           </div>
-        </div>
-
-        {/* Hairline course progress indicator */}
-        <div className="h-[2px] w-full bg-[var(--mw-border)]/60 overflow-hidden">
-          <div
-            className="h-full bg-[var(--mw-deep-gold)] dark:bg-[var(--mw-gold)] transition-all duration-500 ease-out"
-            style={{ width: `${Math.min(100, Math.max(0, progressPercent))}%` }}
-          />
         </div>
       </header>
 
       {/* Content-first Learning Workspace */}
       <div
         className={cn(
-          "mx-auto px-5 sm:px-8 lg:px-12 xl:px-14 pt-6 sm:pt-8 lg:pt-10 pb-6 grid grid-cols-1 gap-8 lg:gap-10 items-start",
+          "mx-auto px-5 sm:px-8 lg:px-12 xl:px-14 pt-[84px] sm:pt-[96px] pb-6 grid grid-cols-1 gap-8 lg:gap-10 items-start",
           splitView
             ? "max-w-[1480px] xl:grid-cols-[minmax(0,1.2fr)_minmax(420px,0.8fr)]"
             : sidebarOpen
