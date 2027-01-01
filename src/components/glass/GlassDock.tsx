@@ -3,7 +3,16 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, BookOpen, Award, User } from "lucide-react";
+import { motion } from "motion/react";
+import {
+  Award,
+  BookOpen,
+  Compass,
+  Home,
+  LayoutDashboard,
+  ShieldCheck,
+  User,
+} from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
@@ -21,7 +30,9 @@ const WORKSPACE_PREFIXES = [
   "/support",
 ] as const;
 
-const DOCK_ITEMS = [
+const HIDDEN_PREFIXES = ["/admin", "/attempt/", "/learn/", "/checkout/"] as const;
+
+const WORKSPACE_ITEMS = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/my-learning", label: "Learning", icon: BookOpen },
   { href: "/certificates", label: "Wallet", icon: Award },
@@ -29,14 +40,18 @@ const DOCK_ITEMS = [
 ] as const;
 
 /**
- * Floating mobile bottom dock reserved exclusively for signed-in learners
- * inside authenticated workspace routes. Never rendered for public visitors.
+ * Floating WWDC25 Liquid Glass mobile bottom navigation bar.
+ * - On authenticated workspace routes: Overview · Learning · Wallet · Profile
+ * - On public routes: Home · Courses · Verify · Account/Sign in
+ * - Hidden on focused flows (/admin, /attempt/, /learn/, /checkout/)
+ * - Spring-animated active pill matching SquashToggle across the site.
  */
 export function GlassDock() {
   const pathname = usePathname();
   const [compact, setCompact] = useState(false);
   const [isSignedIn, setIsSignedIn] = useState(false);
 
+  const isHiddenRoute = HIDDEN_PREFIXES.some((prefix) => pathname.startsWith(prefix));
   const isWorkspaceRoute = WORKSPACE_PREFIXES.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
   );
@@ -74,22 +89,39 @@ export function GlassDock() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  if (!isSignedIn || !isWorkspaceRoute) {
+  if (isHiddenRoute) {
     return null;
   }
 
+  const useWorkspaceNav = isSignedIn && isWorkspaceRoute;
+  const items = useWorkspaceNav
+    ? WORKSPACE_ITEMS
+    : ([
+        { href: "/", label: "Home", icon: Home },
+        { href: "/courses", label: "Courses", icon: Compass },
+        { href: "/verify", label: "Verify", icon: ShieldCheck },
+        {
+          href: isSignedIn ? "/dashboard" : "/login",
+          label: isSignedIn ? "Account" : "Sign in",
+          icon: User,
+        },
+      ] as const);
+
   return (
     <nav
-      aria-label="Learner navigation"
+      aria-label={useWorkspaceNav ? "Learner navigation" : "Mobile navigation"}
       onFocus={() => setCompact(false)}
       className={cn(
-        "md:hidden fixed bottom-[max(12px,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 mw-glass mw-glass-elevated rounded-full px-2 w-max max-w-[calc(100vw-24px)] transition-all duration-250 no-print",
-        compact ? "py-1 scale-[0.95]" : "py-1.5 scale-100"
+        "md:hidden fixed bottom-[max(12px,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 mw-glass mw-glass-elevated rounded-full px-1.5 w-max max-w-[calc(100vw-24px)] transition-all duration-250 no-print",
+        compact ? "py-1 scale-[0.94]" : "py-1.5 scale-100"
       )}
     >
-      <ul className="flex items-center justify-center gap-1">
-        {DOCK_ITEMS.map(({ href, label, icon: Icon }) => {
-          const active = pathname === href || pathname.startsWith(`${href}/`);
+      <ul className="flex items-center justify-center gap-0.5">
+        {items.map(({ href, label, icon: Icon }) => {
+          const active =
+            href === "/"
+              ? pathname === "/"
+              : pathname === href || pathname.startsWith(`${href}/`);
           return (
             <li key={href}>
               <Link
@@ -97,16 +129,27 @@ export function GlassDock() {
                 aria-current={active ? "page" : undefined}
                 aria-label={label}
                 className={cn(
-                  "flex flex-col items-center justify-center min-h-[44px] rounded-full text-[11px] font-medium transition-all",
-                  compact ? "w-[48px] px-0" : "min-w-[66px] px-3",
+                  "relative flex flex-col items-center justify-center min-h-[44px] rounded-full text-[11px] font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mw-gold)]/60",
+                  compact ? "w-[50px] px-0" : "min-w-[68px] px-3",
                   active
-                    ? "bg-[var(--mw-gold-soft)] text-[var(--mw-ink)]"
+                    ? "text-[var(--mw-ink)]"
                     : "text-[var(--mw-ink-muted)] hover:text-[var(--mw-ink)]"
                 )}
               >
+                {active && (
+                  <motion.span
+                    layoutId="mw-mobile-dock-active"
+                    transition={{ type: "spring", stiffness: 520, damping: 28, mass: 0.72 }}
+                    className="mw-squash-droplet absolute inset-0 rounded-full -z-10"
+                    aria-hidden="true"
+                  />
+                )}
                 <Icon
-                  className={cn("w-[17px] h-[17px]", active && "text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)]")}
-                  strokeWidth={1.75}
+                  className={cn(
+                    "w-[17px] h-[17px] transition-colors",
+                    active && "text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)]"
+                  )}
+                  strokeWidth={1.8}
                 />
                 {!compact && <span className="mt-0.5 leading-none">{label}</span>}
               </Link>
