@@ -521,3 +521,272 @@ body {
   font-family: var(--font-serif);
   letter-spacing: -0.015em;
 }
+
+/*
+ * Optical Apple-inspired Liquid Glass circular droplet button (.mw-liquid-orb)
+ * Layered physics: meniscus lens refraction + spherical dome + dynamic specular caustic
+ * + directional Fresnel bevel rim + magnetic surface tension + fluid press squish.
+ */
+@layer components {
+  .mw-liquid-orb {
+    --orb-mx: 30%;
+    --orb-my: 22%;
+    --orb-cx: 72%;
+    --orb-cy: 82%;
+    --orb-angle: 138deg;
+    --orb-tx: 0px;
+    --orb-ty: 0px;
+    --orb-ix: 0px;
+    --orb-iy: 0px;
+    --orb-glint: 0;
+
+    /* Default: auto light-mode (clear porcelain water droplet on light canvas) */
+    --orb-lens-bg: rgba(255, 255, 255, 0.22);
+    --orb-dome-bg:
+      radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.22) 42%, rgba(17, 17, 16, 0.04) 76%, rgba(17, 17, 16, 0.14) 100%);
+    --orb-rim-bg: conic-gradient(
+      from var(--orb-angle, 138deg) at 50% 50%,
+      rgba(255, 255, 255, 0.98) 0deg,
+      rgba(255, 255, 255, 0.36) 55deg,
+      rgba(17, 17, 16, 0.16) 130deg,
+      rgba(232, 213, 163, 0.65) 205deg,
+      rgba(17, 17, 16, 0.12) 275deg,
+      rgba(255, 255, 255, 0.92) 360deg
+    );
+    --orb-spec-core: rgba(255, 255, 255, 0.96);
+    --orb-caustic: rgba(230, 201, 135, 0.42);
+    --orb-fg: #141412;
+    --orb-shadow:
+      0 8px 22px -6px rgba(17, 17, 16, 0.22),
+      0 2px 5px -1px rgba(17, 17, 16, 0.12),
+      inset 0 1.5px 1.5px rgba(255, 255, 255, 0.95),
+      inset 0 -3px 6px rgba(17, 17, 16, 0.1),
+      inset 0 0 10px rgba(255, 255, 255, 0.55);
+    --orb-shadow-hover:
+      0 12px 28px -6px rgba(17, 17, 16, 0.28),
+      0 3px 8px -1px rgba(189, 153, 83, 0.26),
+      inset 0 1.5px 2px rgba(255, 255, 255, 1),
+      inset 0 -4px 8px rgba(189, 153, 83, 0.22),
+      inset 0 0 12px rgba(255, 255, 255, 0.72);
+    --orb-hover-tint: rgba(230, 201, 135, 0.26);
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    isolation: isolate;
+    color: var(--orb-fg);
+    box-shadow: var(--orb-shadow);
+    transform: translate3d(var(--orb-tx), var(--orb-ty), 0) scale(1);
+    transition:
+      transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 360ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 260ms ease;
+    will-change: transform;
+  }
+
+  /* Dark-mode smoked crystal liquid droplet */
+  :root[data-theme="dark"] .mw-liquid-orb[data-tone="auto"],
+  .mw-liquid-orb[data-tone="dark"],
+  :root:not([data-theme="dark"]) .mw-liquid-orb[data-tone="inverted"] {
+    --orb-lens-bg: rgba(255, 255, 255, 0.045);
+    --orb-dome-bg:
+      radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.06) 36%, rgba(8, 8, 9, 0.16) 72%, rgba(0, 0, 0, 0.44) 100%);
+    --orb-rim-bg: conic-gradient(
+      from var(--orb-angle, 138deg) at 50% 50%,
+      rgba(255, 255, 255, 0.88) 0deg,
+      rgba(255, 255, 255, 0.22) 52deg,
+      rgba(255, 255, 255, 0.06) 132deg,
+      rgba(232, 213, 163, 0.52) 198deg,
+      rgba(255, 255, 255, 0.08) 276deg,
+      rgba(255, 255, 255, 0.72) 360deg
+    );
+    --orb-spec-core: rgba(255, 255, 255, 0.84);
+    --orb-caustic: rgba(232, 213, 163, 0.4);
+    --orb-fg: #f7f6f2;
+    --orb-shadow:
+      0 10px 26px -6px rgba(0, 0, 0, 0.78),
+      0 2px 6px -1px rgba(0, 0, 0, 0.55),
+      inset 0 1.25px 1.25px rgba(255, 255, 255, 0.44),
+      inset 0 -3px 7px rgba(0, 0, 0, 0.6),
+      inset 0 0 10px rgba(255, 255, 255, 0.1);
+    --orb-shadow-hover:
+      0 14px 32px -6px rgba(0, 0, 0, 0.85),
+      0 2px 10px -1px rgba(232, 213, 163, 0.28),
+      inset 0 1.5px 2px rgba(255, 255, 255, 0.62),
+      inset 0 -4px 10px rgba(189, 153, 83, 0.34),
+      inset 0 0 14px rgba(232, 213, 163, 0.2);
+    --orb-hover-tint: rgba(232, 213, 163, 0.22);
+  }
+
+  /* Explicit light override (e.g. inverted dark mode card) */
+  .mw-liquid-orb[data-tone="light"],
+  :root[data-theme="dark"] .mw-liquid-orb[data-tone="inverted"] {
+    --orb-lens-bg: rgba(255, 255, 255, 0.28);
+    --orb-dome-bg:
+      radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.24) 42%, rgba(17, 17, 16, 0.04) 76%, rgba(17, 17, 16, 0.14) 100%);
+    --orb-rim-bg: conic-gradient(
+      from var(--orb-angle, 138deg) at 50% 50%,
+      rgba(255, 255, 255, 0.98) 0deg,
+      rgba(255, 255, 255, 0.38) 55deg,
+      rgba(17, 17, 16, 0.16) 130deg,
+      rgba(232, 213, 163, 0.65) 205deg,
+      rgba(17, 17, 16, 0.12) 275deg,
+      rgba(255, 255, 255, 0.92) 360deg
+    );
+    --orb-spec-core: rgba(255, 255, 255, 0.96);
+    --orb-caustic: rgba(230, 201, 135, 0.44);
+    --orb-fg: #141412;
+    --orb-shadow:
+      0 8px 22px -6px rgba(17, 17, 16, 0.24),
+      0 2px 5px -1px rgba(17, 17, 16, 0.12),
+      inset 0 1.5px 1.5px rgba(255, 255, 255, 0.95),
+      inset 0 -3px 6px rgba(17, 17, 16, 0.1),
+      inset 0 0 10px rgba(255, 255, 255, 0.55);
+    --orb-shadow-hover:
+      0 12px 28px -6px rgba(17, 17, 16, 0.3),
+      0 3px 8px -1px rgba(189, 153, 83, 0.28),
+      inset 0 1.5px 2px rgba(255, 255, 255, 1),
+      inset 0 -4px 8px rgba(189, 153, 83, 0.22),
+      inset 0 0 12px rgba(255, 255, 255, 0.72);
+    --orb-hover-tint: rgba(230, 201, 135, 0.28);
+  }
+
+  .mw-liquid-orb-lens {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--orb-lens-bg);
+    -webkit-backdrop-filter: blur(2.5px) saturate(180%) brightness(1.06);
+    backdrop-filter: blur(2.5px) saturate(180%) brightness(1.06);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Chromium GPU-accelerated radial meniscus refraction + chromatic edge dispersion */
+  @supports (backdrop-filter: url(#mw-liquid-lens-orb)) {
+    .mw-liquid-orb-lens {
+      backdrop-filter: url(#mw-liquid-lens-orb) saturate(190%) brightness(1.08) contrast(1.04);
+    }
+  }
+
+  .mw-liquid-orb-dome {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--orb-dome-bg);
+    pointer-events: none;
+    z-index: 1;
+    transition: background 320ms ease, opacity 320ms ease;
+  }
+
+  /* Warm antique-gold internal liquid bloom on parent hover */
+  .mw-liquid-orb-dome::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      circle at var(--orb-cx, 72%) var(--orb-cy, 82%),
+      var(--orb-hover-tint) 0%,
+      transparent 70%
+    );
+    opacity: 0;
+    transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .group:hover .mw-liquid-orb-dome::after,
+  .mw-liquid-orb:hover .mw-liquid-orb-dome::after {
+    opacity: 1;
+  }
+
+  .mw-liquid-orb-specular {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 2;
+    overflow: hidden;
+    background:
+      radial-gradient(
+        46% 36% at var(--orb-mx, 30%) var(--orb-my, 22%),
+        var(--orb-spec-core) 0%,
+        rgba(255, 255, 255, 0.22) 44%,
+        transparent 78%
+      ),
+      radial-gradient(
+        52% 40% at var(--orb-cx, 72%) var(--orb-cy, 82%),
+        var(--orb-caustic) 0%,
+        transparent 72%
+      );
+    opacity: calc(0.68 + var(--orb-glint, 0) * 0.28);
+    transition: opacity 280ms ease;
+  }
+
+  /* Crisp curved studio softbox crescent along the top-left lens crown */
+  .mw-liquid-orb-specular::before {
+    content: "";
+    position: absolute;
+    top: 4px;
+    left: 20%;
+    width: 46%;
+    height: 22%;
+    border-radius: 9999px;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.78) 0%,
+      rgba(255, 255, 255, 0.0) 100%
+    );
+    transform: rotate(-16deg);
+    filter: blur(0.6px);
+    opacity: 0.72;
+  }
+
+  /* Directional Fresnel meniscus bevel rim */
+  .mw-liquid-orb-rim {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.25px;
+    pointer-events: none;
+    z-index: 3;
+    background: var(--orb-rim-bg);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    opacity: 0.94;
+  }
+
+  .mw-liquid-orb-icon {
+    position: relative;
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transform: translate3d(var(--orb-ix), var(--orb-iy), 0);
+    transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .group:hover .mw-liquid-orb,
+  .mw-liquid-orb:hover {
+    box-shadow: var(--orb-shadow-hover);
+    transform: translate3d(var(--orb-tx), var(--orb-ty), 0) scale(1.06);
+  }
+
+  /* Organic droplet squish on press with spring rebound on release */
+  .group:active .mw-liquid-orb,
+  .mw-liquid-orb:active {
+    transform: translate3d(var(--orb-tx), var(--orb-ty), 0) scale(1.08, 0.88);
+    transition: transform 120ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mw-liquid-orb,
+  .mw-liquid-orb-icon {
+    transform: none !important;
+    transition: box-shadow 200ms ease, color 200ms ease !important;
+  }
+}
