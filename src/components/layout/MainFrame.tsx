@@ -15,7 +15,8 @@ export function MainFrame({ children }: { children: React.ReactNode }) {
     pathname === "/" ||
     pathname.startsWith("/concepts/") ||
     pathname.startsWith("/admin") ||
-    pathname.startsWith("/attempt/");
+    pathname.startsWith("/attempt/") ||
+    pathname.startsWith("/learn/");
 
   return (
     <main

@@ -133,7 +133,11 @@ export function SiteHeader() {
   }, []);
 
   // Dedicated workspace layouts render their own focused chrome
-  if (pathname.startsWith("/admin") || pathname.startsWith("/attempt/")) {
+  if (
+    pathname.startsWith("/admin") ||
+    pathname.startsWith("/attempt/") ||
+    pathname.startsWith("/learn/")
+  ) {
     return null;
   }
 

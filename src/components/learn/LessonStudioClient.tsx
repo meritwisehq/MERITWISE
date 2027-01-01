@@ -13,14 +13,17 @@ import {
   Flag,
   Headphones,
   List,
+  Moon,
   PlayCircle,
   RotateCcw,
   RotateCw,
+  Sun,
 } from "lucide-react";
 import type { CourseDTO, LessonDTO } from "@/lib/data/catalogue-source";
 import { AdaptiveSheet } from "@/components/glass/AdaptiveSheet";
 import { MorphTabs } from "@/components/glass/MorphTabs";
 import { ProgressTrack } from "@/components/glass/ProgressTrack";
+import { useTheme } from "@/components/layout/ThemeProvider";
 import { computeCourseProgress } from "@/lib/domain/progress";
 import { buildYouTubeEmbedUrl, resolveLessonPdf } from "@/lib/domain/media";
 import { formatClock, formatDuration } from "@/lib/format";
@@ -57,8 +60,10 @@ export function LessonStudioClient({
   const [coverageMap, setCoverageMap] = useState<Record<string, number>>(initialCoverageMap);
   const [justCompleted, setJustCompleted] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const { resolved, setPreference } = useTheme();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [splitView, setSplitView] = useState(false);
+  const [docTab, setDocTab] = useState<"notes" | "slides">("notes");
   const [activeTab, setActiveTab] = useState("overview");
   const [saveState, setSaveState] = useState<"saved" | "saving" | "local">(
     hasEnrollment ? "saved" : "local"
@@ -530,142 +535,171 @@ export function LessonStudioClient({
     );
   };
 
+  const notesPdf = useMemo(
+    () => resolveLessonPdf(currentLesson.notesDriveFileId, "notes"),
+    [currentLesson.notesDriveFileId]
+  );
+  const slidesPdf = useMemo(
+    () => resolveLessonPdf(currentLesson.slidesDriveFileId, "slides"),
+    [currentLesson.slidesDriveFileId]
+  );
+  const activeDeskPdf = docTab === "slides" ? slidesPdf : notesPdf;
+
+  // Keep split-view document switcher pointed at an available PDF
+  useEffect(() => {
+    if (docTab === "notes" && !notesPdf && slidesPdf) {
+      setDocTab("slides");
+    } else if (docTab === "slides" && !slidesPdf && notesPdf) {
+      setDocTab("notes");
+    }
+  }, [docTab, notesPdf, slidesPdf]);
+
+  const progressPercent = Math.round(courseProgress.fraction * 100);
+
   return (
-    <div className="min-h-screen bg-[var(--mw-bg)] pb-12">
-      {/* Compact Lesson Studio header */}
-      <div className="sticky top-0 z-30 border-b border-[var(--mw-border)] bg-[var(--mw-bg)]/92 backdrop-blur-lg px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <Link
-            href={`/course/${course.slug}`}
-            className="min-w-[38px] min-h-[38px] rounded-full flex items-center justify-center border border-[var(--mw-border)] text-[var(--mw-ink)] hover:bg-[var(--mw-surface-muted)] shrink-0"
-            aria-label="Back to course overview"
-          >
-            <ArrowLeft className="w-4 h-4" />
-          </Link>
-          <p className="text-[13.5px] font-medium text-[var(--mw-ink-muted)] truncate">
-            {course.title}
-          </p>
-        </div>
+    <div className="min-h-screen bg-[var(--mw-bg)] pb-10">
+      {/* Single distraction-free Studio Top Bar */}
+      <header className="sticky top-0 z-30 border-b border-[var(--mw-border)] bg-[var(--mw-bg)]/90 backdrop-blur-xl">
+        <div className="mx-auto max-w-[1640px] px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <Link
+              href={`/course/${course.slug}`}
+              className="w-9 h-9 rounded-full flex items-center justify-center border border-[var(--mw-border)] text-[var(--mw-ink)] hover:bg-[var(--mw-surface-muted)] transition-colors shrink-0"
+              aria-label="Back to course overview"
+              title="Back to course overview"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </Link>
+            <div className="min-w-0">
+              <p className="text-[13.5px] sm:text-[14px] font-semibold text-[var(--mw-ink)] truncate leading-tight">
+                {course.title}
+              </p>
+              <p className="hidden sm:block text-[11.5px] text-[var(--mw-ink-subtle)] tabular leading-tight mt-0.5">
+                Lesson {currentIndex >= 0 ? currentIndex + 1 : 1} of {allLessons.length}
+                <span className="mx-1.5 opacity-50">·</span>
+                {progressPercent}% complete
+              </p>
+            </div>
+          </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <span
-            aria-live="polite"
-            className="hidden sm:inline-flex items-center gap-1.5 text-[12px] text-[var(--mw-ink-subtle)] px-2.5 py-1 rounded-full border border-[var(--mw-border)]"
-          >
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <span
+              aria-live="polite"
+              className="hidden md:inline-flex items-center gap-1.5 text-[11.5px] text-[var(--mw-ink-subtle)] px-2.5 h-8 rounded-full"
+            >
+              <span
+                className={cn(
+                  "w-1.5 h-1.5 rounded-full",
+                  saveState === "saved"
+                    ? "bg-emerald-500"
+                    : saveState === "saving"
+                      ? "bg-amber-500"
+                      : "bg-[#BD9953]"
+                )}
+              />
+              {saveState === "saved" ? "Synced" : saveState === "saving" ? "Saving…" : "Saved locally"}
+            </span>
+
+            <button
+              type="button"
+              onClick={() => setPreference(resolved === "dark" ? "light" : "dark")}
+              aria-label={resolved === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+              title={resolved === "dark" ? "Light mode" : "Dark mode"}
+              className="w-9 h-9 rounded-full flex items-center justify-center border border-[var(--mw-border)] text-[var(--mw-ink-muted)] hover:text-[var(--mw-ink)] hover:bg-[var(--mw-surface-muted)] transition-colors"
+            >
+              {resolved === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setSplitView((s) => !s)}
+              title="Toggle split view (M)"
               className={cn(
-                "w-1.5 h-1.5 rounded-full",
-                saveState === "saved"
-                  ? "bg-emerald-500"
-                  : saveState === "saving"
-                    ? "bg-amber-500"
-                    : "bg-[#BD9953]"
+                "hidden lg:inline-flex items-center gap-1.5 h-9 px-3 rounded-full border text-[12.5px] font-medium transition-colors",
+                splitView
+                  ? "border-[var(--mw-ink)] bg-[var(--mw-ink)] text-[var(--mw-bg)]"
+                  : "border-[var(--mw-border)] text-[var(--mw-ink)] hover:bg-[var(--mw-surface-muted)]"
               )}
-            />
-            {saveState === "saved" ? "Synced" : saveState === "saving" ? "Saving…" : "Saved locally"}
-          </span>
+            >
+              <Columns2 className="w-3.5 h-3.5" />
+              {splitView ? "Single view" : "Split view"}
+            </button>
 
-          <button
-            type="button"
-            onClick={() => setSplitView((s) => !s)}
-            className="hidden lg:inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-full border border-[var(--mw-border)] text-[12.5px] font-medium hover:bg-[var(--mw-surface-muted)]"
-          >
-            <Columns2 className="w-3.5 h-3.5" />
-            {splitView ? "Single view" : "Split view"}
-          </button>
+            <button
+              type="button"
+              onClick={() => setSidebarOpen((s) => !s)}
+              className={cn(
+                "hidden lg:inline-flex items-center gap-1.5 h-9 px-3 rounded-full border text-[12.5px] font-medium transition-colors",
+                sidebarOpen && !splitView
+                  ? "border-[var(--mw-border-strong)] bg-[var(--mw-surface-muted)] text-[var(--mw-ink)]"
+                  : "border-[var(--mw-border)] text-[var(--mw-ink)] hover:bg-[var(--mw-surface-muted)]"
+              )}
+            >
+              <List className="w-3.5 h-3.5" />
+              {sidebarOpen && !splitView ? "Hide list" : "Modules"}
+            </button>
 
-          <button
-            type="button"
-            onClick={() => setSidebarOpen((s) => !s)}
-            className="hidden lg:inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-full border border-[var(--mw-border)] text-[12.5px] font-medium hover:bg-[var(--mw-surface-muted)]"
-          >
-            <List className="w-3.5 h-3.5" />
-            {sidebarOpen ? "Hide list" : "Modules"}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setDrawerOpen(true)}
-            className="lg:hidden inline-flex items-center gap-1.5 min-h-[38px] px-3.5 rounded-full border border-[var(--mw-border)] text-[13px] font-medium"
-          >
-            <List className="w-4 h-4" />
-            Modules
-          </button>
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              className="lg:hidden inline-flex items-center gap-1.5 h-9 px-3 rounded-full border border-[var(--mw-border)] text-[12.5px] font-medium hover:bg-[var(--mw-surface-muted)]"
+            >
+              <List className="w-4 h-4" />
+              Modules
+            </button>
+          </div>
         </div>
-      </div>
 
-      {/* Main studio body */}
-      <div className="mx-auto max-w-[1560px] px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div
-          className={cn(
-            "space-y-5",
-            sidebarOpen && !splitView ? "lg:col-span-8" : "lg:col-span-12"
-          )}
-        >
-          {/* Proper H1 landmark for lesson title */}
-          <div className="space-y-1">
-            <p className="text-[12px] font-medium text-[var(--mw-deep-gold)] uppercase tracking-[0.14em]">
-              {currentLesson.moduleTitle}
-              {!currentLesson.required ? " · Optional" : ""}
-            </p>
-            <h1 className="font-editorial text-[28px] sm:text-[36px] leading-tight text-[var(--mw-ink)]">
-              {currentLesson.title}
-            </h1>
+        {/* Hairline course progress indicator */}
+        <div className="h-[2px] w-full bg-[var(--mw-border)]/60 overflow-hidden">
+          <div
+            className="h-full bg-[var(--mw-deep-gold)] dark:bg-[var(--mw-gold)] transition-all duration-500 ease-out"
+            style={{ width: `${Math.min(100, Math.max(0, progressPercent))}%` }}
+          />
+        </div>
+      </header>
+
+      {/* Content-first Learning Workspace */}
+      <div
+        className={cn(
+          "mx-auto max-w-[1640px] px-4 sm:px-6 pt-5 sm:pt-6 grid grid-cols-1 gap-6 items-start",
+          splitView
+            ? "xl:grid-cols-[minmax(0,1.22fr)_minmax(420px,0.78fr)]"
+            : sidebarOpen
+              ? "lg:grid-cols-[minmax(0,1fr)_340px]"
+              : "max-w-[1160px]"
+        )}
+      >
+        {/* Primary Learning Stage */}
+        <div className="min-w-0 space-y-4">
+          {/* Compact, quiet lesson heading */}
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div className="min-w-0 space-y-1">
+              <p className="text-[11px] font-semibold text-[var(--mw-deep-gold)] uppercase tracking-[0.14em] truncate">
+                {currentLesson.moduleTitle}
+                {!currentLesson.required ? " · Optional" : ""}
+              </p>
+              <h1 className="font-editorial text-[24px] sm:text-[28px] leading-[1.2] text-[var(--mw-ink)] tracking-[-0.015em]">
+                {currentLesson.title}
+              </h1>
+            </div>
+            <span className="text-[12px] text-[var(--mw-ink-subtle)] tabular shrink-0 sm:pb-0.5">
+              {formatDuration(currentLesson.durationSeconds)}
+            </span>
           </div>
 
-          <div className={cn(splitView && "grid grid-cols-1 xl:grid-cols-2 gap-6 items-stretch")}>
-            <div className="min-w-0">{renderMediaArea()}</div>
+          {/* Focal Media Player */}
+          <div className="min-w-0">{renderMediaArea()}</div>
 
-            {splitView && (
-              <div className="mw-surface rounded-[22px] p-4 sm:p-5 flex flex-col gap-3 min-w-0 min-h-[300px] xl:min-h-0 h-full">
-                {(() => {
-                  const notesPdf = resolveLessonPdf(currentLesson.notesDriveFileId, "notes");
-                  return (
-                    <>
-                      <div className="flex items-center justify-between gap-3 shrink-0">
-                        <h2 className="text-[15px] font-semibold text-[var(--mw-ink)] truncate">
-                          Lesson Notes &amp; Slides
-                        </h2>
-                        {notesPdf && (
-                          <a
-                            href={notesPdf.openUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[var(--mw-deep-gold)] hover:underline shrink-0"
-                          >
-                            Open PDF <ExternalLink className="w-3.5 h-3.5" />
-                          </a>
-                        )}
-                      </div>
-                      {notesPdf ? (
-                        <div className="relative flex-1 min-h-[360px] xl:min-h-0 w-full rounded-[12px] overflow-hidden border border-[var(--mw-border)] bg-[var(--mw-surface-muted)]">
-                          <iframe
-                            src={notesPdf.previewUrl}
-                            title="Lesson PDF Notes"
-                            className="w-full h-full xl:absolute xl:inset-0 border-0"
-                          />
-                        </div>
-                      ) : (
-                        <p className="text-[14px] text-[var(--mw-ink-muted)]">
-                          No accompanying PDF notes are attached to this lesson yet.
-                        </p>
-                      )}
-                    </>
-                  );
-                })()}
-              </div>
-            )}
-          </div>
-
-          {/* Clean responsive action bar (no orphaned mobile rows) */}
-          <div className="mw-surface rounded-[20px] p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          {/* Streamlined Action Strip */}
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 pt-1 pb-2 border-b border-[var(--mw-border)]">
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={markComplete}
                 disabled={isLessonComplete}
                 className={cn(
-                  "flex-1 sm:flex-none min-h-[44px] px-5 rounded-full text-[14px] font-semibold inline-flex items-center justify-center gap-2 transition-colors mw-press",
+                  "flex-1 sm:flex-none h-10 px-4.5 rounded-full text-[13.5px] font-semibold inline-flex items-center justify-center gap-2 transition-colors mw-press",
                   justCompleted && "mw-complete-pop",
                   isLessonComplete
                     ? "bg-[var(--mw-success-bg)] text-[var(--mw-success)] cursor-default"
@@ -673,14 +707,15 @@ export function LessonStudioClient({
                 )}
               >
                 <CheckCircle2 className="w-4 h-4" />
-                {isLessonComplete ? "Completed" : "Mark as completed"}
+                {isLessonComplete ? "Completed" : "Mark complete"}
               </button>
 
               <button
                 type="button"
                 onClick={addBookmark}
                 aria-label="Bookmark this lesson"
-                className="min-w-[44px] min-h-[44px] px-3.5 rounded-full border border-[var(--mw-border)] text-[13.5px] font-medium inline-flex items-center justify-center gap-1.5 hover:bg-[var(--mw-surface-muted)]"
+                title="Bookmark this lesson"
+                className="h-10 px-3.5 rounded-full border border-[var(--mw-border)] text-[13px] font-medium text-[var(--mw-ink)] inline-flex items-center justify-center gap-1.5 hover:bg-[var(--mw-surface-muted)] transition-colors"
               >
                 <Bookmark className="w-4 h-4" />
                 <span className="hidden sm:inline">Bookmark</span>
@@ -689,7 +724,8 @@ export function LessonStudioClient({
               <Link
                 href="/support?category=media"
                 aria-label="Report a playback issue"
-                className="min-w-[44px] min-h-[44px] px-3 rounded-full border border-[var(--mw-border)] text-[13px] text-[var(--mw-ink-muted)] inline-flex items-center justify-center gap-1.5 hover:text-[var(--mw-ink)]"
+                title="Report an issue"
+                className="h-10 w-10 sm:w-auto sm:px-3 rounded-full text-[12.5px] text-[var(--mw-ink-subtle)] inline-flex items-center justify-center gap-1.5 hover:text-[var(--mw-ink)] hover:bg-[var(--mw-surface-muted)] transition-colors"
               >
                 <Flag className="w-3.5 h-3.5" />
                 <span className="hidden md:inline">Report</span>
@@ -700,122 +736,124 @@ export function LessonStudioClient({
               {prevLesson && (
                 <Link
                   href={`/learn/${course.slug}/${prevLesson.id}`}
-                  className="flex-1 sm:flex-none min-h-[44px] px-4 rounded-full border border-[var(--mw-border)] text-[13.5px] font-medium inline-flex items-center justify-center gap-1.5 hover:bg-[var(--mw-surface-muted)]"
+                  className="flex-1 sm:flex-none h-10 px-3.5 rounded-full border border-[var(--mw-border)] text-[13px] font-medium text-[var(--mw-ink)] inline-flex items-center justify-center gap-1.5 hover:bg-[var(--mw-surface-muted)] transition-colors"
                 >
-                  <ArrowLeft className="w-4 h-4" /> Previous
+                  <ArrowLeft className="w-3.5 h-3.5" /> Previous
                 </Link>
               )}
               {nextLesson && (
                 <Link
                   href={`/learn/${course.slug}/${nextLesson.id}`}
-                  className="flex-1 sm:flex-none min-h-[44px] px-5 rounded-full bg-[var(--mw-gold-soft)] text-[var(--mw-ink)] text-[13.5px] font-semibold inline-flex items-center justify-center gap-1.5 hover:bg-[var(--mw-gold)]/25"
+                  className="flex-1 sm:flex-none h-10 px-4 rounded-full bg-[var(--mw-gold-soft)] text-[var(--mw-ink)] text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 hover:bg-[var(--mw-gold)]/25 transition-colors"
                 >
-                  Next lesson <ArrowRight className="w-4 h-4" />
+                  Next lesson <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               )}
             </div>
           </div>
 
-          {/* Resource Tabs */}
-          <div className="space-y-4">
+          {/* Focused Supporting Tabs (hide redundant PDF tabs when Split View desk is open) */}
+          <div className="space-y-4 pt-1">
             <MorphTabs
               layoutId="lesson-studio-tabs"
-              activeId={activeTab}
+              activeId={
+                splitView && (activeTab === "notes_pdf" || activeTab === "slides_pdf")
+                  ? "overview"
+                  : activeTab
+              }
               onChange={setActiveTab}
-              items={[
-                { id: "overview", label: "Overview" },
-                { id: "notes_pdf", label: "PDF notes" },
-                { id: "slides_pdf", label: "Slides (PDF)" },
-                { id: "bookmarks", label: "Bookmarks", count: bookmarks.length },
-              ]}
+              items={
+                splitView
+                  ? [
+                      { id: "overview", label: "Overview" },
+                      { id: "bookmarks", label: "Bookmarks", count: bookmarks.length },
+                    ]
+                  : [
+                      { id: "overview", label: "Overview" },
+                      { id: "notes_pdf", label: "PDF notes" },
+                      { id: "slides_pdf", label: "Slides (PDF)" },
+                      { id: "bookmarks", label: "Bookmarks", count: bookmarks.length },
+                    ]
+              }
             />
 
-            <div role="tabpanel" className="mw-surface rounded-[22px] p-6">
-              {activeTab === "overview" && (
-                <div className="space-y-3 max-w-[68ch]">
-                  <h2 className="text-[17px] font-semibold text-[var(--mw-ink)]">
-                    About this lesson
-                  </h2>
-                  <p className="text-[15px] text-[var(--mw-ink-muted)] leading-relaxed">
+            <div role="tabpanel" className="py-1">
+              {(activeTab === "overview" ||
+                (splitView && (activeTab === "notes_pdf" || activeTab === "slides_pdf"))) && (
+                <div className="space-y-3 max-w-[70ch]">
+                  <p className="text-[15px] text-[var(--mw-ink-muted)] leading-[1.7]">
                     {currentLesson.summary}
                   </p>
-                  <p className="text-[13px] text-[var(--mw-ink-subtle)] pt-3 border-t border-[var(--mw-border)]">
-                    Take your time — you can pause, revisit lessons, and mark completed once you
-                    finish studying this section.
+                  <p className="text-[12.5px] text-[var(--mw-ink-subtle)]">
+                    Press <kbd className="px-1.5 py-0.5 rounded border border-[var(--mw-border)] text-[11px]">M</kbd> to toggle split reading view.
                   </p>
                 </div>
               )}
 
-              {activeTab === "notes_pdf" && (
+              {!splitView && activeTab === "notes_pdf" && (
                 <div className="space-y-3">
-                  {(() => {
-                    const notesPdf = resolveLessonPdf(currentLesson.notesDriveFileId, "notes");
-                    return notesPdf ? (
-                      <>
-                        <div className="flex justify-end">
-                          <a
-                            href={notesPdf.openUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--mw-deep-gold)] hover:underline"
-                          >
-                            Open original PDF <ExternalLink className="w-3.5 h-3.5" />
-                          </a>
-                        </div>
-                        <iframe
-                          src={notesPdf.previewUrl}
-                          title="PDF notes preview"
-                          className="w-full h-[520px] rounded-[12px] border border-[var(--mw-border)]"
-                        />
-                      </>
-                    ) : (
-                      <p className="text-[14px] text-[var(--mw-ink-muted)]">
-                        No downloadable PDF notes accompany this lesson yet.
-                      </p>
-                    );
-                  })()}
+                  {notesPdf ? (
+                    <>
+                      <div className="flex justify-end">
+                        <a
+                          href={notesPdf.openUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--mw-deep-gold)] hover:underline"
+                        >
+                          Open original PDF <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      </div>
+                      <iframe
+                        src={notesPdf.previewUrl}
+                        title="PDF notes preview"
+                        className="w-full h-[640px] rounded-[16px] border border-[var(--mw-border)] bg-[var(--mw-surface-muted)]"
+                      />
+                    </>
+                  ) : (
+                    <p className="text-[14px] text-[var(--mw-ink-muted)]">
+                      No downloadable PDF notes accompany this lesson yet.
+                    </p>
+                  )}
                 </div>
               )}
 
-              {activeTab === "slides_pdf" && (
+              {!splitView && activeTab === "slides_pdf" && (
                 <div className="space-y-3">
-                  {(() => {
-                    const slidesPdf = resolveLessonPdf(currentLesson.slidesDriveFileId, "slides");
-                    return slidesPdf ? (
-                      <>
-                        <div className="flex justify-end">
-                          <a
-                            href={slidesPdf.openUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--mw-deep-gold)] hover:underline"
-                          >
-                            Open original slides <ExternalLink className="w-3.5 h-3.5" />
-                          </a>
-                        </div>
-                        <iframe
-                          src={slidesPdf.previewUrl}
-                          title="Presentation slides PDF preview"
-                          className="w-full h-[520px] rounded-[12px] border border-[var(--mw-border)]"
-                        />
-                      </>
-                    ) : (
-                      <p className="text-[14px] text-[var(--mw-ink-muted)]">
-                        No presentation slide deck accompanies this lesson yet.
-                      </p>
-                    );
-                  })()}
+                  {slidesPdf ? (
+                    <>
+                      <div className="flex justify-end">
+                        <a
+                          href={slidesPdf.openUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--mw-deep-gold)] hover:underline"
+                        >
+                          Open original slides <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      </div>
+                      <iframe
+                        src={slidesPdf.previewUrl}
+                        title="Presentation slides PDF preview"
+                        className="w-full h-[640px] rounded-[16px] border border-[var(--mw-border)] bg-[var(--mw-surface-muted)]"
+                      />
+                    </>
+                  ) : (
+                    <p className="text-[14px] text-[var(--mw-ink-muted)]">
+                      No presentation slide deck accompanies this lesson yet.
+                    </p>
+                  )}
                 </div>
               )}
 
               {activeTab === "bookmarks" && (
-                <div className="space-y-4">
+                <div className="space-y-3">
                   {bookmarks.length > 0 ? (
-                    <ul className="space-y-2 text-[14px] text-[var(--mw-ink-muted)]">
+                    <ul className="space-y-2 text-[14px] text-[var(--mw-ink-muted)] max-w-[68ch]">
                       {bookmarks.map((b) => (
                         <li
                           key={b.id}
-                          className="p-3.5 rounded-[12px] bg-[var(--mw-surface-muted)]/70 flex items-center gap-2.5"
+                          className="px-4 py-3 rounded-[12px] bg-[var(--mw-surface)] border border-[var(--mw-border)] flex items-center gap-2.5"
                         >
                           <Bookmark className="w-4 h-4 text-[var(--mw-deep-gold)] shrink-0" />
                           <span className="text-[var(--mw-ink)]">{b.label}</span>
@@ -824,8 +862,8 @@ export function LessonStudioClient({
                     </ul>
                   ) : (
                     <p className="text-[14px] text-[var(--mw-ink-muted)]">
-                      No bookmarks saved for this lesson yet. Use the bookmark button in the player
-                      to save timestamps or lessons for quick review.
+                      No bookmarks saved for this lesson yet. Use the bookmark button above to save
+                      lessons or audio timestamps for quick review.
                     </p>
                   )}
                 </div>
@@ -834,9 +872,74 @@ export function LessonStudioClient({
           </div>
         </div>
 
+        {/* Split View: Full-height sticky Reading Desk */}
+        {splitView && (
+          <aside className="mw-surface rounded-[20px] p-3.5 sm:p-4 flex flex-col gap-3 min-w-0 h-[560px] xl:h-[calc(100svh-96px)] xl:sticky xl:top-[76px]">
+            <div className="flex items-center justify-between gap-2 shrink-0">
+              <div className="inline-flex items-center p-0.5 rounded-full bg-[var(--mw-surface-muted)] border border-[var(--mw-border)]">
+                <button
+                  type="button"
+                  onClick={() => setDocTab("notes")}
+                  className={cn(
+                    "px-3 h-7 rounded-full text-[12px] font-medium transition-colors",
+                    docTab === "notes"
+                      ? "bg-[var(--mw-surface)] text-[var(--mw-ink)] shadow-sm"
+                      : "text-[var(--mw-ink-muted)] hover:text-[var(--mw-ink)]"
+                  )}
+                >
+                  Notes
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDocTab("slides")}
+                  className={cn(
+                    "px-3 h-7 rounded-full text-[12px] font-medium transition-colors",
+                    docTab === "slides"
+                      ? "bg-[var(--mw-surface)] text-[var(--mw-ink)] shadow-sm"
+                      : "text-[var(--mw-ink-muted)] hover:text-[var(--mw-ink)]"
+                  )}
+                >
+                  Slides
+                </button>
+              </div>
+
+              {activeDeskPdf && (
+                <a
+                  href={activeDeskPdf.openUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--mw-deep-gold)] hover:underline shrink-0"
+                >
+                  Open PDF <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              )}
+            </div>
+
+            {activeDeskPdf ? (
+              <div className="relative flex-1 min-h-0 w-full rounded-[12px] overflow-hidden border border-[var(--mw-border)] bg-[var(--mw-surface-muted)]">
+                <iframe
+                  src={activeDeskPdf.previewUrl}
+                  title={docTab === "slides" ? "Presentation slides PDF" : "Lesson PDF Notes"}
+                  className="absolute inset-0 w-full h-full border-0"
+                />
+              </div>
+            ) : (
+              <div className="flex-1 flex flex-col items-center justify-center text-center px-6 rounded-[12px] border border-dashed border-[var(--mw-border)]">
+                <FileText className="w-7 h-7 text-[var(--mw-ink-subtle)] mb-2" />
+                <p className="text-[13.5px] font-medium text-[var(--mw-ink)]">
+                  No {docTab === "slides" ? "slides" : "PDF notes"} attached
+                </p>
+                <p className="text-[12.5px] text-[var(--mw-ink-muted)] mt-1">
+                  This lesson doesn&apos;t have accompanying {docTab === "slides" ? "slides" : "notes"} yet.
+                </p>
+              </div>
+            )}
+          </aside>
+        )}
+
         {/* Desktop Curriculum Rail */}
         {sidebarOpen && !splitView && (
-          <aside className="hidden lg:block lg:col-span-4 lg:sticky lg:top-20 max-h-[calc(100svh-104px)] overflow-y-auto pr-1">
+          <aside className="hidden lg:block lg:sticky lg:top-[76px] max-h-[calc(100svh-96px)] overflow-y-auto pr-1">
             {renderCurriculumList()}
           </aside>
         )}
