@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowRight, Search, SlidersHorizontal, X } from "lucide-react";
+import { ArrowRight, LayoutGrid, Rows3, Search, SlidersHorizontal, X } from "lucide-react";
 import type { CategoryDTO, CourseDTO, SchoolDTO } from "@/lib/data/catalogue-source";
 import { AdaptiveSheet } from "@/components/glass/AdaptiveSheet";
 import { CourseArtwork } from "@/components/courses/CourseArtwork";
@@ -32,9 +32,42 @@ export function CourseCatalogClient({
   const [level, setLevel] = useState(params.get("level") ?? "all");
   const [language, setLanguage] = useState(params.get("language") ?? "all");
   const [sort, setSort] = useState(params.get("sort") ?? "featured");
+  const [viewMode, setViewMode] = useState<"grid" | "domain">("grid");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [savedIds, setSavedIds] = useState<string[]>([]);
   const [recentSlugs, setRecentSlugs] = useState<string[]>([]);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  // Keep filter state synchronized when navigating between /courses?category=... links
+  useEffect(() => {
+    setQuery(params.get("q") ?? "");
+    setSchool(params.get("school") ?? "all");
+    setCategory(params.get("category") ?? "all");
+    setLevel(params.get("level") ?? "all");
+    setLanguage(params.get("language") ?? "all");
+    setSort(params.get("sort") ?? "featured");
+  }, [params]);
+
+  // Quick focus with "/" on the catalogue search bar (Esc clears)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName;
+      if (
+        tag === "INPUT" ||
+        tag === "TEXTAREA" ||
+        tag === "SELECT" ||
+        target?.isContentEditable === true
+      ) {
+        return;
+      }
+      e.preventDefault();
+      searchInputRef.current?.focus();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   useEffect(() => {
     try {
@@ -325,17 +358,62 @@ export function CourseCatalogClient({
               strokeWidth={1.65}
             />
             <input
+              ref={searchInputRef}
               type="search"
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value);
                 updateUrl({ q: e.target.value });
               }}
+              onKeyDown={(e) => {
+                if (e.key === "Escape" && query.length > 0) {
+                  e.preventDefault();
+                  setQuery("");
+                  updateUrl({ q: "" });
+                }
+              }}
               placeholder="Search by course, discipline, skill, or tool…"
               aria-label="Search courses"
               className="w-full h-[48px] pl-8 pr-3 bg-transparent text-[15.5px] sm:text-[16px] text-[var(--mw-ink)] placeholder:text-[var(--mw-ink-subtle)] focus:outline-none"
             />
           </div>
+
+          {categories.length > 1 && (
+            <div
+              className="hidden sm:inline-flex items-center p-1 rounded-full border border-[var(--mw-border)] bg-[var(--mw-bg-alt)]/70 shrink-0"
+              role="group"
+              aria-label="Course view mode"
+            >
+              <button
+                type="button"
+                onClick={() => setViewMode("grid")}
+                aria-pressed={viewMode === "grid"}
+                title="Grid view"
+                className={`inline-flex items-center gap-1.5 h-[32px] px-3 rounded-full text-[12.5px] font-medium transition-colors ${
+                  viewMode === "grid"
+                    ? "bg-[var(--mw-surface)] text-[var(--mw-ink)] shadow-sm"
+                    : "text-[var(--mw-ink-muted)] hover:text-[var(--mw-ink)]"
+                }`}
+              >
+                <LayoutGrid className="w-3.5 h-3.5" />
+                Grid
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("domain")}
+                aria-pressed={viewMode === "domain"}
+                title="Group by domain"
+                className={`inline-flex items-center gap-1.5 h-[32px] px-3 rounded-full text-[12.5px] font-medium transition-colors ${
+                  viewMode === "domain"
+                    ? "bg-[var(--mw-surface)] text-[var(--mw-ink)] shadow-sm"
+                    : "text-[var(--mw-ink-muted)] hover:text-[var(--mw-ink)]"
+                }`}
+              >
+                <Rows3 className="w-3.5 h-3.5" />
+                By domain
+              </button>
+            </div>
+          )}
 
           {showFilterButton && (
             <button
@@ -465,12 +543,32 @@ export function CourseCatalogClient({
           )}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="py-20 text-center space-y-4 border-t border-[var(--mw-border)]">
-          <h2 className="font-editorial text-[32px] text-[var(--mw-ink)]">No courses found.</h2>
-          <p className="text-[15.5px] text-[var(--mw-ink-muted)]">
-            Try another keyword or adjust your filters.
-          </p>
-          <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+        <div className="py-20 text-center space-y-5 border-t border-[var(--mw-border)]">
+          <div className="space-y-2">
+            <h2 className="font-editorial text-[32px] text-[var(--mw-ink)]">No courses found.</h2>
+            <p className="text-[15.5px] text-[var(--mw-ink-muted)]">
+              Try another keyword, pick a domain below, or request a program.
+            </p>
+          </div>
+          {categories.length > 0 && (
+            <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+              {categories.map((cat) => (
+                <button
+                  key={cat.slug}
+                  type="button"
+                  onClick={() => {
+                    setQuery("");
+                    setCategory(cat.slug);
+                    updateUrl({ q: "", category: cat.slug });
+                  }}
+                  className="px-4 py-2 rounded-full border border-[var(--mw-border-strong)] bg-[var(--mw-surface)] text-[13px] font-medium text-[var(--mw-ink)] hover:border-[var(--mw-gold)] transition-colors"
+                >
+                  {cat.name}
+                </button>
+              ))}
+            </div>
+          )}
+          <div className="pt-2 flex flex-wrap items-center justify-center gap-4">
             <button
               type="button"
               onClick={clearFilters}
@@ -478,7 +576,54 @@ export function CourseCatalogClient({
             >
               Clear filters
             </button>
+            <Link
+              href="/contact"
+              className="text-[14.5px] font-medium text-[var(--mw-ink)] underline underline-offset-4 hover:text-[var(--mw-deep-gold)] dark:hover:text-[var(--mw-champagne)]"
+            >
+              Request a course
+            </Link>
           </div>
+        </div>
+      ) : viewMode === "domain" && categories.length > 1 ? (
+        <div className="space-y-14">
+          {categories
+            .map((cat) => ({
+              cat,
+              items: filtered.filter((c) => c.categorySlug === cat.slug),
+            }))
+            .filter((g) => g.items.length > 0)
+            .map(({ cat, items }, idx) => (
+              <section key={cat.slug} className="space-y-6 border-t border-[var(--mw-border)] pt-10 first:border-t-0 first:pt-0">
+                <div className="flex flex-wrap items-end justify-between gap-3">
+                  <div>
+                    <p className="text-[11.5px] font-medium uppercase tracking-[0.14em] text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)]">
+                      {String(idx + 1).padStart(2, "0")} · {cat.schoolName ?? "MERITWISE School"}
+                    </p>
+                    <h2 className="font-editorial text-[30px] sm:text-[38px] leading-[1.08] text-[var(--mw-ink)] mt-1">
+                      {cat.name}
+                    </h2>
+                  </div>
+                  <span className="text-[13px] text-[var(--mw-ink-subtle)] tabular">
+                    {items.length} {items.length === 1 ? "course" : "courses"}
+                  </span>
+                </div>
+                <div className="flex gap-6 sm:gap-7 overflow-x-auto snap-x snap-mandatory pb-3 -mx-5 px-5 sm:-mx-8 sm:px-8 lg:-mx-12 lg:px-12">
+                  {items.map((course) => (
+                    <div
+                      key={course.id}
+                      className="shrink-0 w-[84vw] sm:w-[60vw] md:w-[46%] lg:w-[36%] max-w-[460px] snap-start"
+                    >
+                      <CourseCard
+                        course={course}
+                        isSaved={savedIds.includes(course.id)}
+                        onToggleSave={toggleSave}
+                        headingAs="h3"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </section>
+            ))}
         </div>
       ) : filtered.length === 1 ? (
         /* Single-course editorial featured horizontal layout — avoids empty grid columns */
