@@ -3,6 +3,7 @@ import { ArrowRight, Award, FileText, Play } from "lucide-react";
 import { Bodoni_Moda } from "next/font/google";
 import markGeometry from "@/lib/brand/mark-geometry.json";
 import { MeritHeroInteractive } from "./MeritHeroInteractive";
+import { EdgeNotifications } from "@/components/notifications/EdgeNotifications";
 import "./merit-hero.css";
 
 const heroWordmarkFont = Bodoni_Moda({
@@ -162,6 +163,9 @@ export function MeritHero() {
           </li>
         </ul>
       </div>
+
+      {/* Edge updates rail scoped strictly inside the hero section */}
+      <EdgeNotifications />
     </MeritHeroInteractive>
   );
 }
