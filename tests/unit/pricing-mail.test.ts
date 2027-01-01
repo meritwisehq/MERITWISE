@@ -8,9 +8,15 @@ import {
 } from "@/lib/domain/pricing";
 import {
   assertAllowedMailEvent,
+  buildMailBusinessKey,
+  buildResendIdempotencyKey,
   LocalMailTransport,
   renderTransactionalMail,
 } from "@/lib/domain/mail";
+import {
+  isResendLiveConfigured,
+  mapResendWebhookStatus,
+} from "@/lib/domain/mail-outbox";
 
 describe("Pricing, coupons & Razorpay verification (§09)", () => {
   it("rejects 100% coupon reducing payable total to ₹0 under Option B paid-only model", () => {
@@ -130,5 +136,38 @@ describe("Strict two-email contract (§11)", () => {
     expect((await transport.send(unlock)).status).toBe("accepted");
     expect((await transport.send(unlock)).status).toBe("duplicate_ignored");
     expect(transport.count).toBe(2);
+  });
+
+  it("derives distinct certificate idempotency keys from originalLineageId", () => {
+    const a = buildMailBusinessKey({
+      event: "certificate_issued",
+      originalLineageId: "lin_001",
+      credentialCode: "MW-AAAA-BBBB-CCCC",
+      recipientEmail: "a@example.com",
+      recipientName: "Learner A",
+      courseTitle: "Course",
+      issuedAtIso: "2026-12-20T05:00:00Z",
+    });
+    const b = buildMailBusinessKey({
+      event: "certificate_issued",
+      originalLineageId: "lin_002",
+      credentialCode: "MW-DDDD-EEEE-FFFF",
+      recipientEmail: "b@example.com",
+      recipientName: "Learner B",
+      courseTitle: "Course",
+      issuedAtIso: "2026-12-20T05:00:00Z",
+    });
+    expect(a).toBe("unlock:lin_001");
+    expect(b).toBe("unlock:lin_002");
+    expect(buildResendIdempotencyKey(a)).not.toBe(buildResendIdempotencyKey(b));
+  });
+
+  it("maps Resend webhook events to mail_outbox statuses and gates live mode", () => {
+    expect(mapResendWebhookStatus("email.delivered")).toBe("delivered");
+    expect(mapResendWebhookStatus("email.bounced")).toBe("bounced");
+    expect(mapResendWebhookStatus("email.failed")).toBe("failed");
+    expect(mapResendWebhookStatus("email.complained")).toBe("failed");
+    expect(mapResendWebhookStatus("email.sent")).toBeNull();
+    expect(isResendLiveConfigured()).toBe(false);
   });
 });

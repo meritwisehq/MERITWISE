@@ -1,5 +1,6 @@
 import { apiError, apiSuccess, AppError } from "@/lib/errors";
 import { verifyRazorpayWebhookSignature } from "@/lib/domain/pricing";
+import { dispatchQueuedMailByBusinessKey } from "@/lib/domain/mail-outbox";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 
 /**
@@ -143,6 +144,8 @@ export async function POST(request: Request) {
             console.error("Webhook mw_fulfill_course_purchase failed:", fulfillError.message);
             throw new AppError("INTERNAL_ERROR", "Unable to fulfill captured order.", 500);
           }
+
+          await dispatchQueuedMailByBusinessKey(adminDb, `receipt:${paymentEntity.id}`);
         }
       }
     }

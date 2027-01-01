@@ -4,6 +4,8 @@ import { getCurrentUser } from "@/lib/supabase/server";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { gradeAttempt, type PrivateQuestion, type PublicQuestionSnapshot } from "@/lib/domain/assessments";
 import { generateCertificatePdf, generateCredentialCode } from "@/lib/domain/credentials";
+import { buildMailBusinessKey, buildResendIdempotencyKey } from "@/lib/domain/mail";
+import { dispatchQueuedMailByBusinessKey } from "@/lib/domain/mail-outbox";
 import { toISTDayKey } from "@/lib/format";
 
 /**
@@ -171,7 +173,7 @@ export async function POST(
             status: "issued",
             issued_at: nowIso,
           })
-          .select("id, public_code")
+          .select("id, public_code, lineage_id")
           .single();
 
         if (credRow) {
@@ -182,20 +184,28 @@ export async function POST(
 
           // Queue strictly Email #2 (`certificate_issued`) into mail_outbox
           if (user.email) {
-            const idemHash = crypto
-              .createHash("sha256")
-              .update(`meritwise:cert:${publicCode}`, "utf8")
-              .digest("hex");
+            const originalLineageId = String(credRow.lineage_id);
+            const businessKey = buildMailBusinessKey({
+              event: "certificate_issued",
+              originalLineageId,
+              credentialCode: publicCode,
+              recipientEmail: user.email,
+              recipientName,
+              courseTitle,
+              issuedAtIso: nowIso,
+            });
+            const idempotencyKey = buildResendIdempotencyKey(businessKey);
 
-            await adminDb
+            const { error: mailInsertErr } = await adminDb
               .schema("mw_private")
               .from("mail_outbox")
               .insert({
                 event_type: "certificate_issued",
-                business_key: `cert:${publicCode}`,
-                idempotency_key: idemHash,
+                business_key: businessKey,
+                idempotency_key: idempotencyKey,
                 recipient_email: user.email,
                 payload: {
+                  originalLineageId,
                   recipientName,
                   courseTitle,
                   credentialCode: publicCode,
@@ -203,6 +213,10 @@ export async function POST(
                 },
                 status: "queued",
               });
+
+            if (!mailInsertErr) {
+              await dispatchQueuedMailByBusinessKey(adminDb, businessKey);
+            }
           }
 
           // Update IST daily_activity assessments_passed

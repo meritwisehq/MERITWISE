@@ -1,5 +1,7 @@
 import crypto from "node:crypto";
 import { apiError, apiSuccess, AppError } from "@/lib/errors";
+import { createAdminSupabaseClient } from "@/lib/supabase/admin";
+import { mapResendWebhookStatus } from "@/lib/domain/mail-outbox";
 
 const MAX_TIMESTAMP_DRIFT_SECONDS = 5 * 60;
 
@@ -80,8 +82,36 @@ export async function POST(request: Request) {
       throw new AppError("UNAUTHORIZED", "Invalid webhook signature.", 401);
     }
 
-    const payload = JSON.parse(rawBody) as { type?: string };
-    return apiSuccess({ received: true, eventType: payload.type ?? "unknown" });
+    const payload = JSON.parse(rawBody) as {
+      type?: string;
+      data?: { email_id?: string; bounce?: { message?: string } };
+    };
+    const nextStatus = mapResendWebhookStatus(payload.type);
+    const emailId = payload.data?.email_id?.trim();
+
+    if (nextStatus && emailId) {
+      const adminDb = createAdminSupabaseClient();
+      if (adminDb) {
+        const update: Record<string, string> = {
+          status: nextStatus,
+          updated_at: new Date().toISOString(),
+        };
+        if (nextStatus !== "delivered" && payload.data?.bounce?.message) {
+          update.last_error = payload.data.bounce.message;
+        }
+        await adminDb
+          .schema("mw_private")
+          .from("mail_outbox")
+          .update(update)
+          .eq("provider_message_id", emailId);
+      }
+    }
+
+    return apiSuccess({
+      received: true,
+      eventType: payload.type ?? "unknown",
+      updatedStatus: nextStatus,
+    });
   } catch (err) {
     return apiError(err);
   }

@@ -3,6 +3,7 @@ import { apiError, apiSuccess, AppError } from "@/lib/errors";
 import { verifyRazorpayCallbackSignature } from "@/lib/domain/pricing";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { createRazorpayClient } from "@/lib/razorpay";
+import { dispatchQueuedMailByBusinessKey } from "@/lib/domain/mail-outbox";
 import { getCurrentUser } from "@/lib/supabase/server";
 
 const verifySchema = z.object({
@@ -123,17 +124,30 @@ export async function POST(request: Request) {
           }
 
           if (orderRow && (!user || String(orderRow.user_id) === user.id)) {
+            let recipientEmail = user?.email ?? "";
+            if (!recipientEmail && typeof payment.email === "string" && payment.email !== "void@razorpay.com") {
+              recipientEmail = payment.email;
+            }
+            if (!recipientEmail) {
+              const { data: userRes } = await adminDb.auth.admin.getUserById(String(orderRow.user_id));
+              if (userRes?.user?.email) recipientEmail = userRes.user.email;
+            }
+
             const { error: fulfillError } = await adminDb.rpc("mw_fulfill_course_purchase", {
               p_order_id: orderRow.id,
               p_provider_payment_id: parsed.data.razorpay_payment_id,
               p_amount_paise: Number(payment.amount),
               p_method: payment.method ?? null,
-              p_recipient_email: user?.email ?? "",
+              p_recipient_email: recipientEmail,
             });
             if (fulfillError) {
               console.error("mw_fulfill_course_purchase failed:", fulfillError.message);
             } else {
               fulfilled = true;
+              await dispatchQueuedMailByBusinessKey(
+                adminDb,
+                `receipt:${parsed.data.razorpay_payment_id}`
+              );
             }
           }
         }

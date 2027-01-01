@@ -2,10 +2,10 @@ import crypto from "node:crypto";
 import { apiError, apiSuccess, AppError } from "@/lib/errors";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import {
-  dispatchMailViaResend,
-  renderTransactionalMail,
-  type MailEventPayload,
-} from "@/lib/domain/mail";
+  dispatchClaimedOutboxRow,
+  MAX_MAIL_ATTEMPTS,
+  type MailOutboxRow,
+} from "@/lib/domain/mail-outbox";
 
 /**
  * Scheduled Background Worker — POST /api/jobs/reconcile
@@ -35,9 +35,9 @@ export async function POST(request: Request) {
     const { data: pending } = await adminDb
       .schema("mw_private")
       .from("mail_outbox")
-      .select("*")
+      .select("id, event_type, business_key, idempotency_key, recipient_email, payload, status, attempts")
       .eq("status", "queued")
-      .lt("attempts", 5)
+      .lt("attempts", MAX_MAIL_ATTEMPTS)
       .order("created_at", { ascending: true })
       .limit(20);
 
@@ -45,38 +45,22 @@ export async function POST(request: Request) {
     let failed = 0;
 
     for (const row of pending ?? []) {
-      const payload = {
-        event: row.event_type,
-        recipientEmail: row.recipient_email,
-        ...(row.payload as Record<string, unknown>),
-      } as MailEventPayload;
+      const { data: claimed } = await adminDb
+        .schema("mw_private")
+        .from("mail_outbox")
+        .update({ status: "claimed", updated_at: new Date().toISOString() })
+        .eq("id", row.id)
+        .eq("status", "queued")
+        .select("id, event_type, business_key, idempotency_key, recipient_email, payload, status, attempts")
+        .maybeSingle();
 
-      const rendered = renderTransactionalMail(payload);
-      const res = await dispatchMailViaResend(rendered);
+      if (!claimed) continue;
 
-      if (res.status === "accepted") {
+      const outcome = await dispatchClaimedOutboxRow(adminDb, claimed as MailOutboxRow);
+      if (outcome === "accepted") {
         dispatched++;
-        await adminDb
-          .schema("mw_private")
-          .from("mail_outbox")
-          .update({
-            status: "accepted",
-            provider_message_id: res.providerMessageId ?? null,
-            attempts: Number(row.attempts ?? 0) + 1,
-            updated_at: new Date().toISOString(),
-          })
-          .eq("id", row.id);
       } else {
         failed++;
-        await adminDb
-          .schema("mw_private")
-          .from("mail_outbox")
-          .update({
-            attempts: Number(row.attempts ?? 0) + 1,
-            last_error: res.error ?? "Delivery failed",
-            updated_at: new Date().toISOString(),
-          })
-          .eq("id", row.id);
       }
     }
 
