@@ -560,7 +560,7 @@ export function LessonStudioClient({
     <div className="min-h-screen bg-[var(--mw-bg)] pb-10">
       {/* Single distraction-free Studio Top Bar */}
       <header className="sticky top-0 z-30 border-b border-[var(--mw-border)] bg-[var(--mw-bg)]/90 backdrop-blur-xl">
-        <div className="mx-auto max-w-[1640px] px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 xl:px-14 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <Link
               href={`/course/${course.slug}`}
@@ -662,12 +662,12 @@ export function LessonStudioClient({
       {/* Content-first Learning Workspace */}
       <div
         className={cn(
-          "mx-auto max-w-[1640px] px-4 sm:px-6 pt-5 sm:pt-6 grid grid-cols-1 gap-6 items-start",
+          "mx-auto px-5 sm:px-8 lg:px-12 xl:px-14 pt-6 sm:pt-8 lg:pt-10 pb-6 grid grid-cols-1 gap-8 lg:gap-10 items-start",
           splitView
-            ? "xl:grid-cols-[minmax(0,1.22fr)_minmax(420px,0.78fr)]"
+            ? "max-w-[1480px] xl:grid-cols-[minmax(0,1.2fr)_minmax(420px,0.8fr)]"
             : sidebarOpen
-              ? "lg:grid-cols-[minmax(0,1fr)_340px]"
-              : "max-w-[1160px]"
+              ? "max-w-[1440px] lg:grid-cols-[minmax(0,1fr)_360px]"
+              : "max-w-[1080px]"
         )}
       >
         {/* Primary Learning Stage */}
@@ -874,7 +874,7 @@ export function LessonStudioClient({
 
         {/* Split View: Full-height sticky Reading Desk */}
         {splitView && (
-          <aside className="mw-surface rounded-[20px] p-3.5 sm:p-4 flex flex-col gap-3 min-w-0 h-[560px] xl:h-[calc(100svh-96px)] xl:sticky xl:top-[76px]">
+          <aside className="mw-surface rounded-[20px] p-3.5 sm:p-4 flex flex-col gap-3 min-w-0 h-[560px] xl:h-[calc(100svh-112px)] xl:sticky xl:top-[88px]">
             <div className="flex items-center justify-between gap-2 shrink-0">
               <div className="inline-flex items-center p-0.5 rounded-full bg-[var(--mw-surface-muted)] border border-[var(--mw-border)]">
                 <button
@@ -939,7 +939,7 @@ export function LessonStudioClient({
 
         {/* Desktop Curriculum Rail */}
         {sidebarOpen && !splitView && (
-          <aside className="hidden lg:block lg:sticky lg:top-[76px] max-h-[calc(100svh-96px)] overflow-y-auto pr-1">
+          <aside className="hidden lg:block lg:sticky lg:top-[88px] max-h-[calc(100svh-112px)] overflow-y-auto rounded-[20px] border border-[var(--mw-border)] bg-[var(--mw-surface)] p-4">
             {renderCurriculumList()}
           </aside>
         )}
