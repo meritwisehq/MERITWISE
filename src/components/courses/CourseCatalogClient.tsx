@@ -3,7 +3,16 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowRight, LayoutGrid, Rows3, Search, SlidersHorizontal, X } from "lucide-react";
+import {
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  LayoutGrid,
+  Rows3,
+  Search,
+  SlidersHorizontal,
+  X,
+} from "lucide-react";
 import type { CategoryDTO, CourseDTO, SchoolDTO } from "@/lib/data/catalogue-source";
 import { AdaptiveSheet } from "@/components/glass/AdaptiveSheet";
 import { CourseArtwork } from "@/components/courses/CourseArtwork";
@@ -16,6 +25,125 @@ interface CourseCatalogClientProps {
   categories: readonly CategoryDTO[];
   schools?: readonly SchoolDTO[];
   isLiveDatabase: boolean;
+}
+
+interface DomainCatalogRailProps {
+  category: CategoryDTO;
+  items: readonly CourseDTO[];
+  index: number;
+  savedIds: readonly string[];
+  onToggleSave: (courseId: string) => void;
+}
+
+function DomainCatalogRail({
+  category,
+  items,
+  index,
+  savedIds,
+  onToggleSave,
+}: DomainCatalogRailProps) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [canPrev, setCanPrev] = useState(false);
+  const [canNext, setCanNext] = useState(items.length > 1);
+
+  const syncScrollButtons = () => {
+    const el = trackRef.current;
+    if (!el) return;
+    setCanPrev(el.scrollLeft > 4);
+    setCanNext(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  };
+
+  useEffect(() => {
+    syncScrollButtons();
+    window.addEventListener("resize", syncScrollButtons);
+    return () => window.removeEventListener("resize", syncScrollButtons);
+  }, [items.length]);
+
+  const scrollTrack = (direction: "prev" | "next") => {
+    const el = trackRef.current;
+    if (!el) return;
+    const distance = Math.max(320, Math.round(el.clientWidth * 0.72));
+    el.scrollBy({
+      left: direction === "next" ? distance : -distance,
+      behavior: "smooth",
+    });
+  };
+
+  return (
+    <section
+      id={`domain-${category.slug}`}
+      className="space-y-6 border-t border-[var(--mw-border)] pt-10 first:border-t-0 first:pt-0 scroll-mt-24"
+      aria-labelledby={`catalog-domain-${category.slug}`}
+    >
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="space-y-1.5 max-w-[640px]">
+          <p className="text-[11.5px] font-medium uppercase tracking-[0.14em] text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)]">
+            {String(index + 1).padStart(2, "0")} · {category.schoolName ?? "MERITWISE School"}
+          </p>
+          <h2
+            id={`catalog-domain-${category.slug}`}
+            className="font-editorial text-[32px] sm:text-[42px] leading-[1.06] text-[var(--mw-ink)]"
+          >
+            {category.name}
+          </h2>
+          {category.description && (
+            <p className="text-[14.5px] leading-[1.58] text-[var(--mw-ink-muted)]">
+              {category.description}
+            </p>
+          )}
+        </div>
+
+        <div className="flex items-center gap-4 shrink-0">
+          <span className="text-[13px] text-[var(--mw-ink-subtle)] tabular">
+            {items.length} {items.length === 1 ? "course" : "courses"}
+          </span>
+
+          {items.length > 1 && (
+            <div className="inline-flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => scrollTrack("prev")}
+                disabled={!canPrev}
+                aria-label={`Scroll ${category.name} courses left`}
+                className="w-9 h-9 rounded-full border border-[var(--mw-border-strong)] bg-[var(--mw-surface)] flex items-center justify-center text-[var(--mw-ink)] hover:border-[var(--mw-gold)] disabled:opacity-35 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mw-gold)]/55"
+              >
+                <ChevronLeft className="w-4 h-4" strokeWidth={1.75} />
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollTrack("next")}
+                disabled={!canNext}
+                aria-label={`Scroll ${category.name} courses right`}
+                className="w-9 h-9 rounded-full border border-[var(--mw-border-strong)] bg-[var(--mw-surface)] flex items-center justify-center text-[var(--mw-ink)] hover:border-[var(--mw-gold)] disabled:opacity-35 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mw-gold)]/55"
+              >
+                <ChevronRight className="w-4 h-4" strokeWidth={1.75} />
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div
+        ref={trackRef}
+        onScroll={syncScrollButtons}
+        className="flex gap-6 sm:gap-7 overflow-x-auto snap-x snap-mandatory pb-4 -mx-5 px-5 sm:-mx-8 sm:px-8 lg:-mx-12 lg:px-12 scroll-pl-5 sm:scroll-pl-8 lg:scroll-pl-12"
+      >
+        {items.map((course) => (
+          <div
+            key={course.id}
+            className="shrink-0 w-[84vw] sm:w-[60vw] md:w-[46%] lg:w-[36%] max-w-[460px] snap-start"
+          >
+            <CourseCard
+              course={course}
+              isSaved={savedIds.includes(course.id)}
+              onToggleSave={onToggleSave}
+              headingAs="h3"
+            />
+          </div>
+        ))}
+      </div>
+    </section>
+  );
 }
 
 export function CourseCatalogClient({
@@ -32,7 +160,7 @@ export function CourseCatalogClient({
   const [level, setLevel] = useState(params.get("level") ?? "all");
   const [language, setLanguage] = useState(params.get("language") ?? "all");
   const [sort, setSort] = useState(params.get("sort") ?? "featured");
-  const [viewMode, setViewMode] = useState<"grid" | "domain">("grid");
+  const [viewMode, setViewMode] = useState<"grid" | "domain">("domain");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [savedIds, setSavedIds] = useState<string[]>([]);
   const [recentSlugs, setRecentSlugs] = useState<string[]>([]);
@@ -584,7 +712,7 @@ export function CourseCatalogClient({
             </Link>
           </div>
         </div>
-      ) : viewMode === "domain" && categories.length > 1 ? (
+      ) : viewMode === "domain" ? (
         <div className="space-y-14">
           {categories
             .map((cat) => ({
@@ -593,36 +721,14 @@ export function CourseCatalogClient({
             }))
             .filter((g) => g.items.length > 0)
             .map(({ cat, items }, idx) => (
-              <section key={cat.slug} className="space-y-6 border-t border-[var(--mw-border)] pt-10 first:border-t-0 first:pt-0">
-                <div className="flex flex-wrap items-end justify-between gap-3">
-                  <div>
-                    <p className="text-[11.5px] font-medium uppercase tracking-[0.14em] text-[var(--mw-deep-gold)] dark:text-[var(--mw-champagne)]">
-                      {String(idx + 1).padStart(2, "0")} · {cat.schoolName ?? "MERITWISE School"}
-                    </p>
-                    <h2 className="font-editorial text-[30px] sm:text-[38px] leading-[1.08] text-[var(--mw-ink)] mt-1">
-                      {cat.name}
-                    </h2>
-                  </div>
-                  <span className="text-[13px] text-[var(--mw-ink-subtle)] tabular">
-                    {items.length} {items.length === 1 ? "course" : "courses"}
-                  </span>
-                </div>
-                <div className="flex gap-6 sm:gap-7 overflow-x-auto snap-x snap-mandatory pb-3 -mx-5 px-5 sm:-mx-8 sm:px-8 lg:-mx-12 lg:px-12">
-                  {items.map((course) => (
-                    <div
-                      key={course.id}
-                      className="shrink-0 w-[84vw] sm:w-[60vw] md:w-[46%] lg:w-[36%] max-w-[460px] snap-start"
-                    >
-                      <CourseCard
-                        course={course}
-                        isSaved={savedIds.includes(course.id)}
-                        onToggleSave={toggleSave}
-                        headingAs="h3"
-                      />
-                    </div>
-                  ))}
-                </div>
-              </section>
+              <DomainCatalogRail
+                key={cat.slug}
+                category={cat}
+                items={items}
+                index={idx}
+                savedIds={savedIds}
+                onToggleSave={toggleSave}
+              />
             ))}
         </div>
       ) : filtered.length === 1 ? (
