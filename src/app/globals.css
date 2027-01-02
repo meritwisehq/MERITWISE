@@ -22,6 +22,10 @@
 
 :root {
   color-scheme: light;
+  --font-inter-tight: "Inter Tight";
+  --font-instrument-serif: "Instrument Serif";
+  --font-bodoni-moda: "Bodoni Moda";
+  --font-playfair: "Playfair Display";
   --mw-bg: #faf9f6;
   --mw-hero-bg: #f5f5f2;
   --mw-bg-alt: #f5f4f0;

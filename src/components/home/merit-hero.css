@@ -197,7 +197,7 @@
   align-items: baseline;
   justify-content: center;
   gap: 0.012em;
-  font-family: var(--font-hero-wordmark), var(--font-serif), Georgia, serif;
+  font-family: var(--font-bodoni-moda), var(--font-serif), Georgia, serif;
   font-size: clamp(42px, min(10.8vw, 18.2dvh), 172px);
   font-weight: 500;
   line-height: 0.94;

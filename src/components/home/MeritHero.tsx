@@ -1,17 +1,9 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { Bodoni_Moda } from "next/font/google";
 import markGeometry from "@/lib/brand/mark-geometry.json";
 import { MeritHeroInteractive } from "./MeritHeroInteractive";
 import { EdgeNotifications } from "@/components/notifications/EdgeNotifications";
 import "./merit-hero.css";
-
-const heroWordmarkFont = Bodoni_Moda({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-hero-wordmark",
-  display: "swap",
-});
 
 const WORDMARK_LETTERS = ["M", "E", "R", "I", "T", "W", "I", "S", "E"] as const;
 
@@ -21,7 +13,7 @@ const LOGO_GOLD_ACCENT_PATH =
 
 export function MeritHero() {
   return (
-    <MeritHeroInteractive className={`mwBrandHero ${heroWordmarkFont.variable}`}>
+    <MeritHeroInteractive className="mwBrandHero">
       {/* Architectural ivory porcelain surface with subtle daylight wash, grain & embossed logo watermark */}
       <div className="mwHeroCanvas" aria-hidden="true">
         <div className="mwHeroDaylight" />

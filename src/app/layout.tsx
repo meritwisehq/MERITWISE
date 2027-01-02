@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { Inter_Tight, Instrument_Serif, Bodoni_Moda, Playfair_Display } from "next/font/google";
 import { BRAND, OPERATOR_ORIGIN, PRODUCTION_ORIGIN } from "@/lib/constants";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -12,35 +11,8 @@ import { ScrollProgressRail } from "@/components/motion/ScrollProgressRail";
 import { MaintenanceBanner } from "@/components/layout/MaintenanceBanner";
 import "./globals.css";
 
-const interTight = Inter_Tight({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-inter-tight",
-  display: "swap",
-});
-
-const instrumentSerif = Instrument_Serif({
-  subsets: ["latin"],
-  weight: ["400"],
-  style: ["normal", "italic"],
-  variable: "--font-instrument-serif",
-  display: "swap",
-});
-
-const bodoniModa = Bodoni_Moda({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-bodoni-moda",
-  display: "swap",
-});
-
-const playfairDisplay = Playfair_Display({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  style: ["normal", "italic"],
-  variable: "--font-playfair",
-  display: "swap",
-});
+const GOOGLE_FONTS_HREF =
+  "https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..600&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400..700;1,400..700&display=swap";
 
 export const metadata: Metadata = {
   metadataBase: new URL(PRODUCTION_ORIGIN),
@@ -157,12 +129,11 @@ const themeInitScript = `
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="en-IN"
-      suppressHydrationWarning
-      className={`${interTight.variable} ${instrumentSerif.variable} ${bodoniModa.variable} ${playfairDisplay.variable}`}
-    >
+    <html lang="en-IN" suppressHydrationWarning>
       <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="stylesheet" href={GOOGLE_FONTS_HREF} />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <script
           type="application/ld+json"

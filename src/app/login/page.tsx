@@ -3,19 +3,11 @@
 import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Playfair_Display } from "next/font/google";
 import { motion } from "motion/react";
 import { ArrowRight, Info, Loader2 } from "lucide-react";
 import { BrandMark } from "@/components/glass/BrandMark";
 import { safeLocalPath } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
-
-const loginSerif = Playfair_Display({
-  subsets: ["latin"],
-  weight: ["400"],
-  variable: "--font-login-serif",
-  display: "swap",
-});
 
 /** Official multicoloured Google "G" mark per Google Identity Branding Guidelines. */
 function GoogleLogo() {
@@ -148,7 +140,7 @@ function LoginCard() {
           <div className="space-y-2.5">
             <h1
               className="font-normal text-[28px] sm:text-[35px] leading-[1.12] tracking-[-0.02em] text-[var(--mw-ink)]"
-              style={{ fontFamily: "var(--font-login-serif), var(--font-serif), Georgia, serif" }}
+              style={{ fontFamily: "var(--font-playfair), var(--font-serif), Georgia, serif" }}
             >
               Welcome to MERITWISE
             </h1>
@@ -253,7 +245,7 @@ function LoginCard() {
 export default function LoginPage() {
   return (
     <div
-      className={`${loginSerif.variable} relative mx-auto w-full px-5 sm:px-8 py-12 sm:py-16 flex items-center justify-center min-h-[calc(100svh-112px)]`}
+      className="relative mx-auto w-full px-5 sm:px-8 py-12 sm:py-16 flex items-center justify-center min-h-[calc(100svh-112px)]"
       style={{
         background:
           "radial-gradient(62% 52% at 50% 44%, color-mix(in srgb, var(--mw-champagne) 22%, transparent) 0%, transparent 100%)",
